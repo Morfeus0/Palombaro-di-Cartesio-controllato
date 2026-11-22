@@ -33,7 +33,9 @@ const t = {
   // tutti e due i pezzi e non avrebbe potuto stringerli). Il gioco nell'asola (0,2 mm per lato) è circa 0,7° a 17 mm.
   braccio: { raggio: q.cinematica.raggio, sopra_squadretta: 5, mozzo_r: 9, punta_r: 5.5, corto_lungo: 21,
     corto_r: 5, foro_centrale: 10, asola_larga: 2.6, asola_da: 7.5, asola_a: 19 },
-  biella: { larga: 10, spessa: 5, foro: 3.3 },
+  // Fori da 3,1 mm (erano 3,3: fino a 0,6 mm di gioco complessivo, circa 1° al centro della corsa): stampati escono
+  // di solito un po' più stretti; si rifiniscono a mano con una punta da 3 mm per un accoppiamento senza gioco.
+  biella: { larga: 10, spessa: 5, foro: 3.1 },
   // Perni: vite M3×20 serrata al pezzo fisso con un dado, la biella gira sul gambo, autobloccante sopra non serrato.
   perno: { diam: 3, lunga: 20, lunga_pinza: 25, testa_alta: 3, testa_diam: 5.6, dado_alto: 2.4, nyloc_alto: 4, rondella: 0.5,
     foro_passante: 3.4, chiave_dado: 5.5 },
@@ -49,7 +51,9 @@ const t = {
     sotto_asse: 24,
     // Due pioli sotto il disco (viti M3×16 autofilettanti nel retro) al posto del bullone di chiusura della T02, che
     // non attraversava niente davanti: impediscono alla pinza di sfilarsi verso l'alto dal disco.
-    piolo_dy: 8.5, piolo_dz: -14.2,
+    // 8,0 mm dall'asse (seconda controanalisi del 22 nov): a 8,5 il gambo toccava a filo la parete del labbro
+    // (|y| = 10); così restano 0,5 mm dal labbro e circa 0,8 mm dal disco Ø28.
+    piolo_dy: 8.0, piolo_dz: -14.2,
     orecchia_lunga: 14, orecchia_larga: 10, orecchia_alta: 7,
     registro_dy: 9, registro_dz: -2, foro_autofilettante: 2.6, svasatura_testa: 7,
   },

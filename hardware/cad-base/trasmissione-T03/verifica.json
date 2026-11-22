@@ -25,7 +25,7 @@
     "biella": {
       "larga": 10,
       "spessa": 5,
-      "foro": 3.3
+      "foro": 3.1
     },
     "perno": {
       "diam": 3,
@@ -49,7 +49,7 @@
       "parete": 2.5,
       "apertura_stelo": 20,
       "sotto_asse": 24,
-      "piolo_dy": 8.5,
+      "piolo_dy": 8,
       "piolo_dz": -14.2,
       "orecchia_lunga": 14,
       "orecchia_larga": 10,
@@ -872,7 +872,7 @@
         5
       ],
       "raggio_stampa_mm": 50.08,
-      "volume_cm3": 4.81,
+      "volume_cm3": 4.82,
       "mesh_verificata": true,
       "senza_zone_sospese": true
     },
@@ -901,6 +901,32 @@
     "obliquita_massima_gradi": 8.61,
     "differenza_massima_ml_dalla_03": 0.125
   },
+  "luci_gambi": [
+    {
+      "nome": "piolo",
+      "dy": -8,
+      "luce_minima_mm": 0.3,
+      "esito": "ok"
+    },
+    {
+      "nome": "piolo",
+      "dy": 8,
+      "luce_minima_mm": 0.3,
+      "esito": "ok"
+    },
+    {
+      "nome": "registro",
+      "dy": -9,
+      "luce_minima_mm": 0.3,
+      "esito": "ok"
+    },
+    {
+      "nome": "registro",
+      "dy": 9,
+      "luce_minima_mm": 0.3,
+      "esito": "ok"
+    }
+  ],
   "stime": {
     "braccio_flessione_MPa": 10.4,
     "biella_carico_critico_N": 316,

@@ -23,5 +23,7 @@ DA CONTROLLARE NELL'ANTEPRIMA DELLO SLICER
   - Pinza: la sede del disco e l'apertura per lo stelo sono aperte verso il
     piatto; sotto l'orecchia del perno c'e' un foro da 7 mm che finisce con
     un cono a 45 gradi: deve restare vuoto.
-  - Fori da 3,3-3,4 mm per i perni M3; fori da 2,6 mm (volutamente stretti)
-    per viti che si filettano da sole. Non allargarli.
+  - Biella: due fori da 3,1 mm, volutamente stretti (si rifiniscono a mano
+    con una punta da 3 mm). Fori da 3,4 mm per i perni nel braccio; fori
+    da 2,6 mm (volutamente stretti) per viti che si filettano da sole.
+    Non allargarli.

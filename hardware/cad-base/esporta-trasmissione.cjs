@@ -59,6 +59,25 @@ report.collisioni = { posizioni: report.cinematica.length, coppie_controllate: c
   obliquita_massima_gradi: Math.max(...obl),
   differenza_massima_ml_dalla_03: Math.max(...report.cinematica.map(r => Math.abs(r.ml - r.ml_revisione_03))) };
 
+// 1b. Luce minima dei gambi che escono dal retro della pinza (pioli e viti di registro): la coppia vite/pinza è
+// esclusa sopra perché nel retro la vite si filetta apposta, quindi qui si controlla a parte che, davanti al retro,
+// il gambo ingrossato di LUCE_MM non tocchi la pinza (seconda controanalisi del 22 novembre: piolo a filo del labbro).
+const LUCE_MM = 0.3;
+{
+  const P = T.posa(q.cinematica.centro), kp = T.t.pinza, d = P.d, z = P.z;
+  const davanti = P.k.discoX + kp.fessura;                       // faccia interna del retro
+  const gambi = [...[-1, 1].map(sg => ['piolo', sg * kp.piolo_dy, kp.piolo_dz, 16 - kp.retro]),
+    ...[-1, 1].map(sg => ['registro', sg * kp.registro_dy, kp.registro_dz, 0])];
+  report.luci_gambi = gambi.map(([nome, dy, dz, sporge]) => {
+    const r = T.t.perno.diam / 2 + LUCE_MM;
+    const gambo = m.transforms.translate([davanti - sporge / 2 - 0.05, d.ySiringa + dy, z.asse + dz],
+      m.transforms.rotateY(Math.PI / 2, m.primitives.cylinder({ radius: r, height: sporge + 0.1, segments: 32 })));
+    const v = sporge > 0 ? volumeComune(gambo, P.pinza) : 0;
+    if (v > SOGLIA_MM3) throw new Error(`Gambo del ${nome} a meno di ${LUCE_MM} mm dalla pinza (${v.toFixed(3)} mm³)`);
+    return { nome, dy, luce_minima_mm: LUCE_MM, esito: 'ok' };
+  });
+}
+
 // 2. Pezzi stampabili: mesh chiusa, piatto Ø200, orientamento senza supporti.
 const centro = T.posa(q.cinematica.centro);
 const daStampare = [

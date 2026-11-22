@@ -149,10 +149,14 @@ La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 1
 | Problema della T02 | Correzione nella T03 |
 |---|---|
 | Pinza: le due punte inferiori del labbro anteriore nascevano nel vuoto a 4,5 mm dal piatto (il corpo era largo 16 mm sul fondo, le cave 20 e 29 mm) | Fianchi dritti fino al piatto, larghi quanto il corpo (34 mm): labbro e fianchi poggiano sul piatto dal primo strato |
-| Pinza: il bullone di chiusura sotto il disco non attraversava niente davanti (lì c'è l'apertura per lo stelo) | Due **pioli** (M3×16 avvitate nel retro) appena sotto il disco: la pinza non si sfila verso l'alto |
+| Pinza: il bullone di chiusura sotto il disco non attraversava niente davanti (lì c'è l'apertura per lo stelo) | Due **pioli** (M3×16 avvitate nel retro) appena sotto il disco, a 8 mm dall'asse: 0,5 mm dal labbro e circa 0,8 mm dal disco (seconda controanalisi: a 8,5 mm toccavano a filo il labbro) |
 | Pinza: soffitto piatto della svasatura da 7 mm sotto l'orecchia | Svasatura che finisce con un cono a 45°; la vite del perno (M3×25) si filetta nell'orecchia e si blocca con un dado sopra, così la testa non deve appoggiare |
 | Braccio: il foro centrale da 7,5 mm batteva sulla corona rialzata attorno alla vite centrale della squadretta (circa 9 mm) | Foro centrale da **10 mm** |
 | Braccio: con l'asola da 2 mm l'autofilettante si filettava anche nel braccio, e non poteva tirare la squadretta a pacco | Asole **passanti da 2,6 mm**: la vite morde solo nel forellino della squadretta e la testa stringe il braccio contro la squadretta (gioco nell'asola circa 0,7° a 17 mm, tenuto dall'attrito del serraggio) |
+| Biella: fori da 3,3 mm, fino a 0,6 mm di gioco complessivo (circa 1° al centro della corsa) | Fori da **3,1 mm**, rifiniti a mano con una punta da 3 mm: accoppiamento senza gioco sul gambo della vite |
+| Braccio sul **disco** del kit: i suoi fori stanno su un solo cerchio, non due per asola | Si usa la squadretta a **croce** (39 mm, quattro bracci con i forellini in fila): due bracci opposti cadono nelle due asole. Anche la stella va bene; il disco no |
+
+**Nuovo controllo delle luci dei gambi:** fuori dal retro della pinza, il gambo di pioli e viti di registro deve restare ad almeno 0,3 mm dalla plastica (con i pioli a 8,5 mm l'esportazione si blocca). Serviva perché la coppia vite/pinza è esclusa dal controllo delle collisioni (nel retro la vite si filetta apposta).
 
 **Nuovo controllo di stampabilità** (`isoleSospese` in `mesh.cjs`): il pezzo orientato si campiona a colonne ogni 0,4 mm e strati di 0,2 mm, come in uno slicer; ogni zona di materiale di uno strato deve poggiare sullo strato sotto o sul piatto. Provato su forme note (cubo e ponte passano, una «stalattite» viene trovata); trova il difetto della pinza T02 a 4,7 mm. **I sei pezzi della base già inviata passano.** È nell'esportazione: una zona sospesa blocca la scrittura dei file.
 
@@ -177,8 +181,11 @@ La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 1
 | Perno sulla pinza | 1 vite M3×**25**, 1 dado M3 normale, 1 dado M3 autobloccante, 2 rondelle M3 |
 | Viti di registro della pinza | 2 viti M3×16 con 2 dadi M3 come controdadi |
 | Pioli sotto il disco | 2 viti M3×16 |
+| Rifinitura dei fori della biella | 1 punta da trapano da 3 mm (si gira a mano, con le dita o con una pinza) |
 
-**Montaggio del braccio:** squadretta originale (croce o disco) sull'alberino con la sua vite centrale, stretta dall'alto attraverso il foro da 10 mm; braccio appoggiato sopra, con le asole sopra due file opposte di forellini della squadretta; due autofilettanti per asola, nei forellini più lontani dal centro. Avvitare piano: la prima volta tagliano il filetto nel forellino; stringere finché il braccio non si muove più rispetto alla squadretta.
+**Montaggio del braccio:** squadretta originale **a croce** (non il disco) sull'alberino con la sua vite centrale, stretta dall'alto attraverso il foro da 10 mm; braccio appoggiato sopra, con le asole sopra due file opposte di forellini della squadretta; due autofilettanti per asola, nei forellini più lontani dal centro. Avvitare piano: la prima volta tagliano il filetto nel forellino; stringere finché il braccio non si muove più rispetto alla squadretta.
+
+**Fori della biella:** prima del montaggio passare a mano la punta da 3 mm nei due fori, girandola finché la vite M3 entra e la biella ci gira attorno senza ballare.
 
 **Montaggio dei perni.** Sul braccio: la M3×20 entra da sotto e si serra con il dado normale sopra il braccio. Sulla pinza: la M3×25 si avvita da sotto nell'orecchia (si filetta da sola) finché sporge abbastanza, poi si blocca con il dado normale sopra l'orecchia. In tutti e due: rondella, biella, rondella e autobloccante, stretto solo finché la biella non ha più gioco in altezza ma gira libera. La biella gira sul gambo della vite: nessun incollaggio.
 
