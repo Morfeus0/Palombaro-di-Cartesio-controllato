@@ -547,7 +547,8 @@ Sono le sottofasi che, se ritardano, fanno slittare la consegna. Le altre hanno 
   - [ ] Prova a secco dei pezzi con il servo di riserva e la siringa nuova, senza toccare il banco: servo che scende nella sede, dadi nelle cave, siringa nelle selle, squadretta nella tasca del braccio. Il banco vecchio resta montato finché la prova non è superata.
   - [ ] Smontaggio del montaggio vecchio (foto prima; circuito pneumatico aperto prima di sganciare la siringa).
   - [ ] Base fissata alla tavoletta con le 8 viti da legno (prefori).
-  - [ ] Prima accensione con la rampa dalla posizione reale; corsa 36–146° a circuito aperto senza urti; volume letto sulla scala a 36°, 86° e 146° (modello: circa 18,1 / 10,3 / 1,9 ml).
+  - [ ] **Messa in fase della squadretta** (aggiunta il 22 novembre): la croce entra sull'alberino a scatti di 14,4° (25 dentini), quindi l'angolo vero del braccio può differire fino a ±7° da quello del progetto. Servo in MANUALE a 86° (`S,860`), croce infilata nello scatto che mette il braccio più vicino alla perpendicolare all'asse della siringa (biella parallela allo stantuffo), poi la vite centrale.
+  - [ ] Prima accensione con la rampa dalla posizione reale; corsa a circuito aperto senza urti, ritrovando i limiti veri del firmware (oggi 36–146°): volume letto sulla scala a 36°, 86° e 146° (modello: circa 18,1 / 10,3 / 1,9 ml). Nel modello nessun urto fra 20° e 160°; oltre circa 150° braccio e biella si avvicinano al punto morto (a circa 161°) e lo stantuffo quasi non si muove più (0,17 mm/° a 150°, 0,61 al centro): il limite alto conviene tenerlo intorno a 146°.
   - [ ] Tenuta dopo aver staccato e riattaccato il tubo (prova breve della 1.6: almeno 70 % dopo 10 minuti).
   - [ ] Nuova tabella comando → kPa e ripetibilità su 5 andate e ritorni.
   - [ ] Gioco a passi di 2° nei due versi, confrontato con i 22° del 10 novembre e i 10° del 23 ottobre.
