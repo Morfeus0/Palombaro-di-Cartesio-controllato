@@ -1,7 +1,7 @@
 # Bozza: secondo messaggio al prof con i tre pezzi della trasmissione
 
-Preparata il 19 novembre (Claude). **La manda Gabriele.** Revisione T02 del 22 novembre: braccio universale, nessuna misura da prendere. Allegare la cartella `hardware/cad-base/da-stampare-trasmissione/`
-compressa (3 STL, `LEGGIMI-STAMPA.txt`) e l'immagine `hardware/cad-base/trasmissione-T02/anteprima-trasmissione-dettaglio.png`.
+**Non più necessaria (22 novembre): Gabriele stampa i pezzi in autonomia, arrivo previsto venerdì 27.** Preparata il 19 novembre; file della revisione T03. Allegare la cartella `hardware/cad-base/da-stampare-trasmissione/`
+compressa (3 STL, `LEGGIMI-STAMPA.txt`) e l'immagine `hardware/cad-base/trasmissione-T03/anteprima-trasmissione-dettaglio.png`.
 
 - **A:** Alessandro Giuseppi (stesso thread del supporto)
 - **Oggetto:** Re: supporto servo-siringa, tre pezzi piccoli in aggiunta

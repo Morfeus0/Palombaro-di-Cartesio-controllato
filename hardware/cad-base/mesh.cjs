@@ -76,4 +76,71 @@ function stlBinario(forma) {
   return { dati, controllo };
 }
 
-module.exports = { triangola, verifica, stlBinario };
+// Stampabilità senza supporti (aggiunto il 22 novembre). Il pezzo, già orientato sul piatto, si campiona come fa
+// uno slicer: colonne verticali ogni `passo` mm, strati alti `strato` mm. In ogni strato le zone di materiale
+// (celle piene collegate fra loro) devono appoggiare su materiale dello strato sotto, o sul piatto: una zona che
+// nasce nel vuoto è una «stalattite» e senza supporti l'ugello estruderebbe nel nulla. Ponti e sbalzi collegati a
+// materiale appoggiato passano (si giudicano nello slicer). Si lavora sui triangoli, non sulla topologia della mesh.
+function isoleSospese(stampa, passo = 0.4, strato = 0.2) {
+  const tri = m.geometries.geom3.toPolygons(stampa).map(p => p.vertices);
+  const b = m.measurements.measureBoundingBox(stampa);
+  const sfasa = 0.0137;   // le colonne non passano mai esattamente su uno spigolo
+  const nx = Math.ceil((b[1][0] - b[0][0]) / passo), ny = Math.ceil((b[1][1] - b[0][1]) / passo);
+  const nz = Math.ceil(b[1][2] / strato);
+  const cx = i => b[0][0] + (i + 0.5) * passo + sfasa, cy = j => b[0][1] + (j + 0.5) * passo + sfasa;
+  const cesti = Array.from({ length: nx * ny }, () => []);
+  for (const [k, t] of tri.entries()) {
+    const xs = t.map(v => v[0]), ys = t.map(v => v[1]);
+    const i0 = Math.max(0, Math.floor((Math.min(...xs) - b[0][0] - sfasa) / passo - 0.5));
+    const i1 = Math.min(nx - 1, Math.ceil((Math.max(...xs) - b[0][0] - sfasa) / passo - 0.5));
+    const j0 = Math.max(0, Math.floor((Math.min(...ys) - b[0][1] - sfasa) / passo - 0.5));
+    const j1 = Math.min(ny - 1, Math.ceil((Math.max(...ys) - b[0][1] - sfasa) / passo - 0.5));
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) cesti[i * ny + j].push(k);
+  }
+  const pieno = Array.from({ length: nz }, () => new Uint8Array(nx * ny));
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const x = cx(i), y = cy(j), quote = [];
+    for (const k of cesti[i * ny + j]) {
+      const [a, c, d] = tri[k];
+      const den = (c[1] - d[1]) * (a[0] - d[0]) + (d[0] - c[0]) * (a[1] - d[1]);
+      if (Math.abs(den) < 1e-12) continue;                         // triangolo verticale
+      const l1 = ((c[1] - d[1]) * (x - d[0]) + (d[0] - c[0]) * (y - d[1])) / den;
+      const l2 = ((d[1] - a[1]) * (x - d[0]) + (a[0] - d[0]) * (y - d[1])) / den;
+      const l3 = 1 - l1 - l2;
+      if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+      quote.push(l1 * a[2] + l2 * c[2] + l3 * d[2]);
+    }
+    quote.sort((p, q) => p - q);
+    for (let s = 0; s + 1 < quote.length; s += 2) {
+      for (let z = Math.max(0, Math.ceil(quote[s] / strato - 0.5)); z < nz && (z + 0.5) * strato < quote[s + 1]; z++) {
+        pieno[z][i * ny + j] = 1;
+      }
+    }
+  }
+  for (let z = 1; z < nz; z++) {
+    const visto = new Uint8Array(nx * ny);
+    for (let s = 0; s < nx * ny; s++) {
+      if (!pieno[z][s] || visto[s]) continue;
+      const zona = [s];
+      visto[s] = 1;
+      let appoggiata = false;
+      for (let q = 0; q < zona.length; q++) {
+        const c = zona[q];
+        if (pieno[z - 1][c]) appoggiata = true;
+        const i = Math.floor(c / ny), j = c % ny;
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const ii = i + di, jj = j + dj, n = ii * ny + jj;
+          if (ii >= 0 && ii < nx && jj >= 0 && jj < ny && pieno[z][n] && !visto[n]) { visto[n] = 1; zona.push(n); }
+        }
+      }
+      if (!appoggiata && zona.length >= 3) {
+        const c = zona[0];
+        return { quota_mm: +((z + 0.5) * strato).toFixed(2), celle: zona.length,
+          x_mm: +cx(Math.floor(c / ny)).toFixed(1), y_mm: +cy(c % ny).toFixed(1) };
+      }
+    }
+  }
+  return null;
+}
+
+module.exports = { triangola, verifica, stlBinario, isoleSospese };

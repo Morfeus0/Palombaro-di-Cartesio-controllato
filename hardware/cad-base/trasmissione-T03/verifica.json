@@ -1,8 +1,8 @@
 {
-  "revisione": "T02",
+  "revisione": "T03",
   "base": "revisione 03 (invariata)",
   "quote": {
-    "revisione": "T02",
+    "revisione": "T03",
     "squadretta": {
       "lunga": 37,
       "larga_mozzo": 9.5,
@@ -13,13 +13,13 @@
     "braccio": {
       "raggio": 35,
       "sopra_squadretta": 5,
-      "mozzo_r": 8,
+      "mozzo_r": 9,
       "punta_r": 5.5,
       "corto_lungo": 21,
       "corto_r": 5,
-      "foro_centrale": 7.5,
-      "asola_larga": 2,
-      "asola_da": 6.5,
+      "foro_centrale": 10,
+      "asola_larga": 2.6,
+      "asola_da": 7.5,
       "asola_a": 19
     },
     "biella": {
@@ -30,6 +30,7 @@
     "perno": {
       "diam": 3,
       "lunga": 20,
+      "lunga_pinza": 25,
       "testa_alta": 3,
       "testa_diam": 5.6,
       "dado_alto": 2.4,
@@ -48,8 +49,8 @@
       "parete": 2.5,
       "apertura_stelo": 20,
       "sotto_asse": 24,
-      "larga_sotto": 8,
-      "bullone_sotto_asse": 19.5,
+      "piolo_dy": 8.5,
+      "piolo_dz": -14.2,
       "orecchia_lunga": 14,
       "orecchia_larga": 10,
       "orecchia_alta": 7,
@@ -854,13 +855,14 @@
     {
       "nome": "braccio",
       "ingombro_stampa_mm": [
-        16,
+        18,
         66.5,
         5
       ],
       "raggio_stampa_mm": 33.25,
-      "volume_cm3": 3.63,
-      "mesh_verificata": true
+      "volume_cm3": 3.69,
+      "mesh_verificata": true,
+      "senza_zone_sospese": true
     },
     {
       "nome": "biella",
@@ -871,7 +873,8 @@
       ],
       "raggio_stampa_mm": 50.08,
       "volume_cm3": 4.81,
-      "mesh_verificata": true
+      "mesh_verificata": true,
+      "senza_zone_sospese": true
     },
     {
       "nome": "pinza-stantuffo",
@@ -881,8 +884,9 @@
         41
       ],
       "raggio_stampa_mm": 21.71,
-      "volume_cm3": 9.23,
-      "mesh_verificata": true
+      "volume_cm3": 11.23,
+      "mesh_verificata": true,
+      "senza_zone_sospese": true
     }
   ],
   "collisioni": {

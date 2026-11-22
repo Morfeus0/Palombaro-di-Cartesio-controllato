@@ -1,26 +1,27 @@
-PALOMBARO - TRASMISSIONE SERVO-STANTUFFO (T02) - FILE PER LA STAMPA
+PALOMBARO - TRASMISSIONE SERVO-STANTUFFO (T03) - FILE PER LA STAMPA
 
-Tre pezzi piccoli che completano il supporto servo-siringa inviato prima.
+Tre pezzi piccoli che completano il supporto servo-siringa (base revisione 03).
 3 file STL in MILLIMETRI, da importare a SCALA 100 %, gia' orientati: non vanno ruotati.
 Se possibile, DUE COPIE di ciascun pezzo (sono pochi grammi): la seconda e' di scorta.
 
 PEZZI (uno per file)
-  palombaro-braccio.stl          67 x 16 mm sul piatto, alto 5 mm
+  palombaro-braccio.stl          67 x 18 mm sul piatto, alto 5 mm
   palombaro-biella.stl           100 x 14 mm sul piatto, alta 5 mm
   palombaro-pinza-stantuffo.stl  27 x 34 mm sul piatto, alta 41 mm
+Ogni pezzo sta su un piatto di 180 x 180 mm o su uno circolare da 200 mm.
 
 IMPOSTAZIONI PROPOSTE
   - PLA, ugello 0,4 mm, strato 0,2 mm
   - 4 pareti, 5 strati pieni sopra e sotto, riempimento 40 %
     (pezzi piccoli che lavorano a spinta e trazione: piu' pieni della base)
-  - NESSUN SUPPORTO
+  - NESSUN SUPPORTO: controllato al computer, nessuna parte nasce nel vuoto
   - brim facoltativo sulla biella (lunga e stretta)
 
 DA CONTROLLARE NELL'ANTEPRIMA DELLO SLICER
-  - Braccio: piatto sul piatto di stampa; le due asole larghe 2 mm sono
-    volutamente strette (le viti vi si filettano da sole). Non allargarle.
+  - Braccio: piatto sul piatto di stampa, foro centrale da 10 mm e due
+    asole da 2,6 mm.
   - Pinza: la sede del disco e l'apertura per lo stelo sono aperte verso il
-    piatto; sotto l'orecchia del perno c'e' uno svaso a 45 gradi e un foro
-    da 7 mm per la testa della vite: devono restare vuoti.
+    piatto; sotto l'orecchia del perno c'e' un foro da 7 mm che finisce con
+    un cono a 45 gradi: deve restare vuoto.
   - Fori da 3,3-3,4 mm per i perni M3; fori da 2,6 mm (volutamente stretti)
     per viti che si filettano da sole. Non allargarli.

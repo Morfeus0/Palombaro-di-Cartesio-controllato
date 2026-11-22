@@ -1,4 +1,4 @@
-// TRASMISSIONE T02 (22 novembre 2026): i tre pezzi mobili fra servo e stantuffo, da stampare insieme alla base.
+// TRASMISSIONE T03 (22 novembre 2026, corretta dopo la controanalisi): i tre pezzi mobili fra servo e stantuffo, da stampare insieme alla base.
 //   - braccio UNIVERSALE: piatto sotto, con due asole radiali; si appoggia su qualunque squadretta originale del
 //     sacchetto (croce, disco, stella) e si avvita con autofilettanti nei suoi forellini (niente dentatura stampata).
 //     T01 aveva una tasca sagomata sulla barretta a doppio braccio, che però è finita tutta nella prolunga incollata;
@@ -8,7 +8,7 @@
 // della biella è scelta perché lo stantuffo percorra esattamente la stessa corsa della revisione 03 (36–146°).
 // Quote in mm. Nessuna misura nuova richiesta: il braccio non dipende dalla forma della squadretta.
 const jscad = require('@jscad/modeling');
-const { cuboid, cylinder } = jscad.primitives;
+const { cuboid, cylinder, cylinderElliptic } = jscad.primitives;
 const { union, subtract } = jscad.booleans;
 const { translate, rotateY, rotateZ } = jscad.transforms;
 const { hull } = jscad.hulls;
@@ -16,7 +16,7 @@ const M = require('./modello.cjs');
 const { q } = M;
 
 const t = {
-  revisione: 'T02',
+  revisione: 'T03',
   // Squadretta originale: solo ingombro di riferimento per i controlli (disegnata come la barretta del 18 ottobre).
   squadretta: {
     lunga: 37, larga_mozzo: 9.5, larga_punta: 5.5,
@@ -27,11 +27,15 @@ const t = {
   },
   // Asole radiali larghe 2 mm: l'autofilettante da 2,2 mm intaglia le pareti, quindi il braccio non può ruotare
   // rispetto alla squadretta qualunque sia la distanza dei suoi forellini dal centro (fra 6,5 e 19 mm).
-  braccio: { raggio: q.cinematica.raggio, sopra_squadretta: 5, mozzo_r: 8, punta_r: 5.5, corto_lungo: 21,
-    corto_r: 5, foro_centrale: 7.5, asola_larga: 2.0, asola_da: 6.5, asola_a: 19 },
+  // T03: foro centrale da 10 mm, che scavalca la corona rialzata attorno alla vite centrale della squadretta (circa
+  // 9 mm); asole PASSANTI da 2,6 mm: l'autofilettante da 2,2 morde solo nel forellino della squadretta, così la testa
+  // tira la squadretta a pacco contro il braccio (con l'asola stretta della T02 la vite sarebbe stata filettata in
+  // tutti e due i pezzi e non avrebbe potuto stringerli). Il gioco nell'asola (0,2 mm per lato) è circa 0,7° a 17 mm.
+  braccio: { raggio: q.cinematica.raggio, sopra_squadretta: 5, mozzo_r: 9, punta_r: 5.5, corto_lungo: 21,
+    corto_r: 5, foro_centrale: 10, asola_larga: 2.6, asola_da: 7.5, asola_a: 19 },
   biella: { larga: 10, spessa: 5, foro: 3.3 },
   // Perni: vite M3×20 serrata al pezzo fisso con un dado, la biella gira sul gambo, autobloccante sopra non serrato.
-  perno: { diam: 3, lunga: 20, testa_alta: 3, testa_diam: 5.6, dado_alto: 2.4, nyloc_alto: 4, rondella: 0.5,
+  perno: { diam: 3, lunga: 20, lunga_pinza: 25, testa_alta: 3, testa_diam: 5.6, dado_alto: 2.4, nyloc_alto: 4, rondella: 0.5,
     foro_passante: 3.4, chiave_dado: 5.5 },
   pinza: {
     disco_r: q.siringa.disco / 2,         // Ø28 misurato
@@ -40,7 +44,12 @@ const t = {
     fessura: 4.5,                         // le viti di registro spingono il disco contro il labbro anteriore
     labbro: 3.5, retro: 5, parete: 2.5,
     apertura_stelo: 20,                   // come l'asola del fermo: passa qualunque stelo che entri nel cilindro
-    sotto_asse: 24, larga_sotto: 8, bullone_sotto_asse: 19.5,
+    // T03: fianchi dritti fino al piatto (larghi quanto il corpo): il labbro anteriore poggia sul piatto fin dal primo
+    // strato. Nella T02 le sue due punte nascevano nel vuoto a 4,5 mm dal piatto (controanalisi del 22 novembre).
+    sotto_asse: 24,
+    // Due pioli sotto il disco (viti M3×16 autofilettanti nel retro) al posto del bullone di chiusura della T02, che
+    // non attraversava niente davanti: impediscono alla pinza di sfilarsi verso l'alto dal disco.
+    piolo_dy: 8.5, piolo_dz: -14.2,
     orecchia_lunga: 14, orecchia_larga: 10, orecchia_alta: 7,
     registro_dy: 9, registro_dz: -2, foro_autofilettante: 2.6, svasatura_testa: 7,
   },
@@ -141,7 +150,8 @@ function pinzaLocale(z) {
   const k = t.pinza, ra = k.disco_r + k.gioco_disco, ro = ra + k.parete;
   const xF = -k.labbro, xR = k.fessura + k.retro, xP = pernoDaDisco();
   const zL0 = z.zL0 - z.asse, zL1 = z.zL1 - z.asse;
-  const corpo = hull(cilX(ro, xF, xR, 0, 0), bb(xF, xR, -k.larga_sotto, k.larga_sotto, -k.sotto_asse, 0));
+  const cono = (k.svasatura_testa - t.perno.foro_passante) / 2;
+  const corpo = hull(cilX(ro, xF, xR, 0, 0), bb(xF, xR, -ro, ro, -k.sotto_asse, 0));
   // Orecchia del perno, sostenuta da uno svaso a 45° verso il retro: si stampa senza supporti.
   const orecchia = hull(bb(xR - E, xR + k.orecchia_lunga, -k.orecchia_larga / 2, k.orecchia_larga / 2, zL0, zL1),
     bb(xR - E, xR, -k.orecchia_larga / 2, k.orecchia_larga / 2, zL0 - k.orecchia_lunga, zL1));
@@ -151,12 +161,16 @@ function pinzaLocale(z) {
     // Apertura del labbro per lo stelo a croce, aperta in basso come la sede.
     cilX(k.apertura_stelo / 2, xF - 1, E, 0, 0), bb(xF - 1, E, -k.apertura_stelo / 2, k.apertura_stelo / 2,
       -k.sotto_asse - 1, 0),
-    // Perno della biella: foro passante, con lo spazio per testa e cacciavite da sotto.
-    cilZ(t.perno.foro_passante / 2, xP, 0, zL0 - k.orecchia_lunga - 1, zL1 + 1, 24),
-    cilZ(k.svasatura_testa / 2, xP, 0, zL0 - k.orecchia_lunga - 1, zL0, 32),
-    // Viti di registro autofilettanti nel retro e bullone di chiusura sotto il disco.
+    // Perno della biella (T03): M3×25 che si filetta da sola nell'orecchia (foro da 2,6 mm) e si blocca con un dado
+    // sopra; la testa resta libera nella svasatura, che finisce con un cono a 45°: niente soffitto piatto nel vuoto.
+    cilZ(k.foro_autofilettante / 2, xP, 0, zL0 - k.orecchia_lunga - 1, zL1 + 1, 24),
+    cilZ(k.svasatura_testa / 2, xP, 0, zL0 - k.orecchia_lunga - 1, zL0 - cono, 32),
+    translate([xP, 0, zL0 - cono / 2], cylinderElliptic({ height: cono + E,
+      startRadius: [k.svasatura_testa / 2, k.svasatura_testa / 2],
+      endRadius: [t.perno.foro_passante / 2, t.perno.foro_passante / 2], segments: 32 })),
+    // Viti di registro e pioli: autofilettanti nel retro.
     ...[-1, 1].map(s => cilX(k.foro_autofilettante / 2, k.fessura - 1, xR + 1, s * k.registro_dy, k.registro_dz, 24)),
-    cilX(t.perno.foro_passante / 2, xF - 1, xR + 1, 0, -k.bullone_sotto_asse, 24),
+    ...[-1, 1].map(s => cilX(k.foro_autofilettante / 2, k.fessura - 1, xR + 1, s * k.piolo_dy, k.piolo_dz, 24)),
   ];
   return subtract(union(corpo, orecchia), ...tagli);
 }
@@ -171,10 +185,12 @@ function posa(comando = q.cinematica.centro) {
 }
 
 // ---- Riferimenti non stampati: squadretta originale, perni con dadi, viti di registro ----
-function perno(x, y, zTesta, zDado, zBiellaSopra) {
+// gambo: per una vite che si filetta da sola si disegna con il diametro del foro (il filetto lo intaglia), come in
+// modello.cjs.
+function perno(x, y, zTesta, zDado, zBiellaSopra, lunga = t.perno.lunga, gambo = t.perno.diam) {
   const p = t.perno, rd = p.chiave_dado / Math.sqrt(3);
   return union(cilZ(p.testa_diam / 2, x, y, zTesta - p.testa_alta, zTesta),
-    cilZ(p.diam / 2, x, y, zTesta - E, zTesta + p.lunga),
+    cilZ(gambo / 2, x, y, zTesta - E, zTesta + lunga),
     cilZ(rd, x, y, zDado, zDado + p.dado_alto, 6),
     cilZ(rd, x, y, zBiellaSopra + p.rondella, zBiellaSopra + p.rondella + p.nyloc_alto, 6));
 }
@@ -183,11 +199,16 @@ function riferimentiMobili(P) {
   const { z, d, k } = P, kp = t.pinza;
   const squadretta = translate([0, d.servoY, 0], rotateZ(k.phi, profiloSquadretta(0, z.zSqSotto, z.zSqSopra)));
   const perni = union(perno(k.punta[0], k.punta[1], z.zA0, z.zA1, z.zB1),
-    perno(k.perno[0], k.perno[1], z.zL0, z.zL1, z.zB1));
+    perno(k.perno[0], k.perno[1], z.zL0 - (kp.svasatura_testa - t.perno.foro_passante) / 2 - 0.2, z.zL1, z.zB1,
+      t.perno.lunga_pinza, kp.foro_autofilettante - 0.1));
   // Viti di registro: la punta tocca la faccia posteriore del disco, la testa sporge dietro la pinza.
   const xR = k.discoX + kp.fessura + kp.retro;
   const registro = union(...[-1, 1].map(sg => cilX(t.perno.diam / 2, k.discoX + kp.disco_spesso, xR + 8,
-    d.ySiringa + sg * kp.registro_dy, z.asse + kp.registro_dz)));
+    d.ySiringa + sg * kp.registro_dy, z.asse + kp.registro_dz)),
+  // Pioli: M3×16 avvitate dal retro, la testa fuori e il gambo che attraversa la fessura sotto il disco.
+  ...[-1, 1].map(sg => union(cilX(t.perno.diam / 2, xR - t.perno.lunga + 4, xR, d.ySiringa + sg * kp.piolo_dy,
+    z.asse + kp.piolo_dz), cilX(t.perno.testa_diam / 2, xR, xR + t.perno.testa_alta, d.ySiringa + sg * kp.piolo_dy,
+    z.asse + kp.piolo_dz))));
   return { squadretta, perni, registro };
 }
 

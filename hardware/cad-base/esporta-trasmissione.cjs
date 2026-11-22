@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const m = require('@jscad/modeling');
-const { triangola, verifica, stlBinario } = require('./mesh.cjs');
+const { triangola, verifica, stlBinario, isoleSospese } = require('./mesh.cjs');
 const M = require('./modello.cjs');
 const T = require('./trasmissione.cjs');
 const { volumeComune } = require('./controlli.cjs');
@@ -79,11 +79,14 @@ for (const p of daStampare) {
   const ingombro = b2[0].map((v, i) => +(b2[1][i] - v).toFixed(2));
   const raggio = Math.max(...m.geometries.geom3.toPolygons(s).flatMap(f => f.vertices.map(v => Math.hypot(v[0], v[1]))));
   if (raggio > q.stampa.diametro / 2 - q.stampa.margine_radiale) throw new Error(`${p.nome} fuori dal piatto`);
+  // Stampabilità senza supporti (22 novembre): nessuna zona che nasce nel vuoto.
+  const sospesa = isoleSospese(s);
+  if (sospesa) throw new Error(`${p.nome}: zona sospesa nel vuoto a ${sospesa.quota_mm} mm dal piatto`);
   const volume = m.measurements.measureVolume(forma);
   const raw = stlBinario(s);
   file.push([`palombaro-${p.nome}.stl`, raw.dati]);
   report.pezzi.push({ nome: p.nome, ingombro_stampa_mm: ingombro, raggio_stampa_mm: +raggio.toFixed(2),
-    volume_cm3: +(volume / 1000).toFixed(2), mesh_verificata: true });
+    volume_cm3: +(volume / 1000).toFixed(2), mesh_verificata: true, senza_zone_sospese: true });
 }
 
 // 3. Stime di resistenza a mano (PLA 2500 MPa, rottura circa 50 MPa, forza massima sulla biella 30 N).
