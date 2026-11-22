@@ -1,5 +1,5 @@
-// Genera e verifica la trasmissione T01 (trasmissione.cjs). Se un controllo fallisce non scrive alcun file.
-// Uscita: trasmissione-T01/ (STL, scena.json, verifica.json) e da-stampare-trasmissione/ (file per il professore).
+// Genera e verifica la trasmissione (trasmissione.cjs, revisione in t.revisione). Se un controllo fallisce non scrive alcun file.
+// Uscita: trasmissione-<revisione>/ (STL, scena.json, verifica.json) e da-stampare-trasmissione/ (file per il professore).
 const fs = require('node:fs');
 const path = require('node:path');
 const m = require('@jscad/modeling');
@@ -62,7 +62,7 @@ report.collisioni = { posizioni: report.cinematica.length, coppie_controllate: c
 // 2. Pezzi stampabili: mesh chiusa, piatto Ø200, orientamento senza supporti.
 const centro = T.posa(q.cinematica.centro);
 const daStampare = [
-  { nome: 'braccio', forma: centro.braccio, capovolgi: true },   // faccia superiore sul piatto: tasca verso l'alto
+  { nome: 'braccio', forma: centro.braccio, capovolgi: false },  // faccia piatta sul piatto, asole verticali
   { nome: 'biella', forma: centro.biella, capovolgi: false },
   { nome: 'pinza-stantuffo', forma: centro.pinza, capovolgi: false }, // base piatta sotto, sede aperta in basso
 ];
@@ -97,7 +97,8 @@ report.stime = {
   nota: 'Stime a mano, non prove: sezione minima del braccio alla punta, biella incernierata agli estremi.',
 };
 report.limiti = [
-  'Squadretta, spessore del disco e quota della squadretta sono IPOTESI fino alle misure A–F del 19 novembre.',
+  'Quota della squadretta presa dalla prolunga attuale (8 mm sopra la scatola) e spessore 2,5 mm: un errore di ±1 mm alza o abbassa la biella, assorbito dai perni.',
+  'Il braccio si blocca sulla squadretta con le autofilettanti nelle asole: va serrato prima del primo uso.',
   'I perni hanno 0,3–0,4 mm di gioco radiale nei fori: circa 0,5° per perno al centro della corsa.',
   'Il gioco degli ingranaggi del servo non si elimina con la stampa.',
   'Collisioni controllate ogni grado su geometrie semplificate; tubo e cavo non rappresentati.',

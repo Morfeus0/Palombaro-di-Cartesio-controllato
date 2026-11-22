@@ -1,10 +1,12 @@
-// TRASMISSIONE T01 (19 novembre 2026): i tre pezzi mobili fra servo e stantuffo, da stampare insieme alla base.
-//   - braccio: si avvita dall'alto su una squadretta a doppio braccio ORIGINALE e nuova (niente dentatura stampata);
+// TRASMISSIONE T02 (22 novembre 2026): i tre pezzi mobili fra servo e stantuffo, da stampare insieme alla base.
+//   - braccio UNIVERSALE: piatto sotto, con due asole radiali; si appoggia su qualunque squadretta originale del
+//     sacchetto (croce, disco, stella) e si avvita con autofilettanti nei suoi forellini (niente dentatura stampata).
+//     T01 aveva una tasca sagomata sulla barretta a doppio braccio, che però è finita tutta nella prolunga incollata;
 //   - biella: barra rigida con due perni M3 (al posto dell'asticella di filo con i ganci a Z e a L);
 //   - pinza: abbraccia il disco di spinta dello stantuffo sulle due facce, con due viti di registro.
 // Non modifica la base della revisione 03 (già inviata): ne riusa coordinate e quote da modello.cjs. La lunghezza
 // della biella è scelta perché lo stantuffo percorra esattamente la stessa corsa della revisione 03 (36–146°).
-// Quote in mm. Le voci segnate IPOTESI aspettano le misure di Gabriele (lettere A–H del 19 novembre).
+// Quote in mm. Nessuna misura nuova richiesta: il braccio non dipende dalla forma della squadretta.
 const jscad = require('@jscad/modeling');
 const { cuboid, cylinder } = jscad.primitives;
 const { union, subtract } = jscad.booleans;
@@ -14,18 +16,19 @@ const M = require('./modello.cjs');
 const { q } = M;
 
 const t = {
-  revisione: 'T01',
+  revisione: 'T02',
+  // Squadretta originale: solo ingombro di riferimento per i controlli (disegnata come la barretta del 18 ottobre).
   squadretta: {
-    lunga: 37,            // misura del 18 ottobre (calibrazione-servo.md)
-    larga_mozzo: 9.5,     // IPOTESI, misura A
-    larga_punta: 5.5,     // IPOTESI, misura B
-    spessa: 2.5,          // IPOTESI, misura C
-    // Faccia inferiore della parte piatta sopra la scatola: 8 mm misurati il 13 novembre sulla prolunga attuale.
-    sotto_da_cassa: 8,    // da riconfermare con la misura D
-    fori_r: [10.75, 16.75], foro_corto_r: 16.75,  // forellini a 7,75/10,75/13,75/16,75 mm dall'asse (18 ottobre)
+    lunga: 37, larga_mozzo: 9.5, larga_punta: 5.5,
+    spessa: 2.5,          // fra 1,5 e 3,5 mm cambia solo l'altezza del braccio di ±1 mm (assorbita dai perni)
+    // Faccia inferiore della parte piatta sopra la scatola: 8 mm misurati il 13 novembre sulla prolunga attuale,
+    // che usa squadrette dello stesso sacchetto (stesso mozzo).
+    sotto_da_cassa: 8,
   },
-  braccio: { raggio: q.cinematica.raggio, sopra_squadretta: 5, tasca_gioco: 0.3, tasca_lascia: 0.5,
-    bordo_mozzo: 3, bordo_corto: 2.5, punta_r: 5.5, foro_centrale: 7.5, foro_vite_squadretta: 2.6 },
+  // Asole radiali larghe 2 mm: l'autofilettante da 2,2 mm intaglia le pareti, quindi il braccio non può ruotare
+  // rispetto alla squadretta qualunque sia la distanza dei suoi forellini dal centro (fra 6,5 e 19 mm).
+  braccio: { raggio: q.cinematica.raggio, sopra_squadretta: 5, mozzo_r: 8, punta_r: 5.5, corto_lungo: 21,
+    corto_r: 5, foro_centrale: 7.5, asola_larga: 2.0, asola_da: 6.5, asola_a: 19 },
   biella: { larga: 10, spessa: 5, foro: 3.3 },
   // Perni: vite M3×20 serrata al pezzo fisso con un dado, la biella gira sul gambo, autobloccante sopra non serrato.
   perno: { diam: 3, lunga: 20, testa_alta: 3, testa_diam: 5.6, dado_alto: 2.4, nyloc_alto: 4, rondella: 0.5,
@@ -58,7 +61,7 @@ function quote() {
   const s = t.squadretta, b = t.braccio, p = t.perno;
   const zSqSotto = d.zCassa + s.sotto_da_cassa;
   const zSqSopra = zSqSotto + s.spessa;
-  const zA0 = zSqSotto + b.tasca_lascia;              // il braccio non tocca la faccia inferiore della squadretta
+  const zA0 = zSqSopra;                               // il braccio poggia sulla faccia piatta della squadretta
   const zA1 = zSqSopra + b.sopra_squadretta;
   const zB0 = zA1 + p.dado_alto + p.rondella;         // dado di serraggio e rondella sopra il pezzo fisso
   const zB1 = zB0 + t.biella.spessa;
@@ -116,18 +119,15 @@ function profiloSquadretta(gioco, z0, z1) {
 
 // Braccio nel suo sistema: asse del servo nell'origine, punta su +X.
 function braccioLocale(z) {
-  const s = t.squadretta, b = t.braccio, p = t.perno;
-  const rMozzo = s.larga_mozzo / 2 + b.bordo_mozzo;
-  const rCorto = s.larga_punta / 2 + b.bordo_corto, xCorto = s.lunga / 2 - s.larga_punta / 2;
-  const corpo = union(hull(cilZ(rMozzo, 0, 0, z.zA0, z.zA1), cilZ(b.punta_r, b.raggio, 0, z.zA0, z.zA1)),
-    hull(cilZ(rMozzo, 0, 0, z.zA0, z.zA1), cilZ(rCorto, -xCorto, 0, z.zA0, z.zA1)));
-  const fori = [cilZ(b.foro_centrale / 2, 0, 0, z.zA0 - 1, z.zA1 + 1),
-    ...s.fori_r.map(r => cilZ(b.foro_vite_squadretta / 2, r, 0, z.zA0 - 1, z.zA1 + 1, 24)),
-    cilZ(b.foro_vite_squadretta / 2, -s.foro_corto_r, 0, z.zA0 - 1, z.zA1 + 1, 24),
-    cilZ(p.foro_passante / 2, b.raggio, 0, z.zA0 - 1, z.zA1 + 1, 24)];
-  // Tasca sotto il braccio: la squadretta vi entra e non può ruotare rispetto al braccio.
-  const tasca = profiloSquadretta(b.tasca_gioco, z.zA0 - 1, z.zSqSopra);
-  return subtract(corpo, tasca, ...fori);
+  const b = t.braccio, p = t.perno;
+  const corpo = union(hull(cilZ(b.mozzo_r, 0, 0, z.zA0, z.zA1), cilZ(b.punta_r, b.raggio, 0, z.zA0, z.zA1)),
+    hull(cilZ(b.mozzo_r, 0, 0, z.zA0, z.zA1), cilZ(b.corto_r, -b.corto_lungo, 0, z.zA0, z.zA1)));
+  const asola = (da, a) => hull(cilZ(b.asola_larga / 2, da, 0, z.zA0 - 1, z.zA1 + 1, 24),
+    cilZ(b.asola_larga / 2, a, 0, z.zA0 - 1, z.zA1 + 1, 24));
+  return subtract(corpo,
+    cilZ(b.foro_centrale / 2, 0, 0, z.zA0 - 1, z.zA1 + 1),          // vite centrale della squadretta e cacciavite
+    asola(b.asola_da, b.asola_a), asola(-b.asola_a, -b.asola_da),
+    cilZ(p.foro_passante / 2, b.raggio, 0, z.zA0 - 1, z.zA1 + 1, 24));
 }
 
 function biellaLocale(L, z) {

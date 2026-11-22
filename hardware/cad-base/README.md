@@ -1,6 +1,6 @@
 # Supporto servo–siringa: revisione 03 pronta per la stampa
 
-**19 novembre 2026 · base inviata al professore.** I file inviati sono in [`da-stampare 2/`](<da-stampare 2/LEGGIMI-STAMPA.txt>) (stessi STL dello zip `palombaro-da-stampare.zip`, controllati byte per byte il 19 novembre). Nuovi pezzi della trasmissione in preparazione: sezione [Trasmissione T01](#trasmissione-t01-braccio-biella-e-pinza-19-novembre) in fondo.
+**19 novembre 2026 · base inviata al professore.** I file inviati sono in [`da-stampare 2/`](<da-stampare 2/LEGGIMI-STAMPA.txt>) (stessi STL dello zip `palombaro-da-stampare.zip`, controllati byte per byte il 19 novembre). Nuovi pezzi della trasmissione in preparazione: sezione [Trasmissione T02](#trasmissione-t02-braccio-universale-biella-e-pinza-22-novembre) in fondo.
 
 **13 novembre 2026 · REVISIONE 03 con tutte le misure del servo confermate.** Resta solo l'anteprima nello slicer, a cura di chi stampa. Le bozze 01 e 02 restano nelle loro cartelle con i rispettivi sorgenti. La 03 conserva l’allineamento al centro della 02 (servo arretrato di 19 mm, asticella parallela allo scorrimento a 86°) e corregge i difetti emersi dalla verifica ingegneristica.
 
@@ -140,33 +140,37 @@ MPLCONFIGDIR=/private/tmp/palombaro-matplotlib .venv/bin/python hardware/cad-bas
 
 Le dipendenze sono bloccate nel lockfile. Motore geometrico [JSCAD](https://github.com/jscad/OpenJSCAD.org), visualizzazione con [Three.js e OrbitControls](https://threejs.org/docs/pages/OrbitControls). La triangolazione evita lo snap prematuro di JSCAD 2.13 che rompeva alcuni spigoli obliqui; ogni STL viene verificato anche dopo la conversione delle coordinate in float32. L’esportatore verifica anche, ogni grado, braccio/biella/stantuffo contro i supporti e biella contro braccio/stantuffo, con tolleranza volumetrica 0,01 mm³. Sono controlli sul modello semplificato; non sostituiscono verifica degli accoppiamenti reali, preparazione nello slicer o collaudo meccanico.
 
-## Trasmissione T01: braccio, biella e pinza (19 novembre)
+## Trasmissione T02: braccio universale, biella e pinza (22 novembre)
 
-La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 10 novembre dipende anche dalla prolunga (due squadrette incollate con l'epossidica, che cede) e dal filo piegato a Z e a L nella nervatura dello stantuffo. La T01 sostituisce queste due parti con tre pezzi stampati, **senza cambiare la base già inviata**: la biella ha la lunghezza che riproduce la stessa corsa della revisione 03 (differenza massima 0,13 ml su tutta la corsa).
+La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 10 novembre dipende anche dalla prolunga (due squadrette incollate con l'epossidica, che cede) e dal filo piegato a Z e a L nella nervatura dello stantuffo. La trasmissione sostituisce queste due parti con tre pezzi stampati, **senza cambiare la base già inviata**: la biella ha la lunghezza che riproduce la stessa corsa della revisione 03 (differenza massima 0,13 ml su tutta la corsa). Sorgente `trasmissione.cjs`, esportazione `npm run build:trasmissione`, uscita in `trasmissione-T02/` e `da-stampare-trasmissione/`.
+
+**T01 → T02.** La T01 (19 novembre, conservata in `trasmissione-T01/`) aveva sotto il braccio una tasca sagomata sulla squadretta a doppio braccio: le due del sacchetto però sono già entrambe nella prolunga incollata, e la tasca avrebbe richiesto le misure di un'altra squadretta. Nella T02 il braccio è **piatto sotto con due asole radiali larghe 2 mm**: si appoggia su qualunque squadretta originale (croce, disco o stella) e si avvita con autofilettanti da 2,2 mm nei suoi forellini. L'asola è più stretta della vite, che ne intaglia le pareti: il braccio non può ruotare rispetto alla squadretta, a qualunque distanza dal centro (fra 6,5 e 19 mm) siano i forellini. Nessuna misura nuova.
 
 | Pezzo | Cosa fa | Ingombro di stampa, mm |
 |---|---|---:|
-| Braccio | Si avvita dall'alto su una squadretta a doppio braccio **originale e nuova** (sacchetto del servo di riserva), che entra in una tasca sagomata: non può ruotare rispetto al braccio. Foro del perno a 35 mm dall'asse. La dentatura sull'alberino resta quella originale | 62 × 16 × 7 |
+| Braccio | Piatto, foro centrale per la vite della squadretta, due asole radiali, foro del perno a 35 mm dall'asse | 67 × 16 × 5 |
 | Biella | Barra rigida, 90,15 mm fra i perni (era l'asticella di filo da 110 mm) | 100 × 14 × 5 |
-| Pinza dello stantuffo | Abbraccia il disco Ø28 sulle due facce; due viti di registro spingono il disco contro il labbro anteriore e tolgono il gioco nei due versi. Perno sull'asse dello stantuffo, dietro il disco | 27 × 34 × 41 |
+| Pinza dello stantuffo | Abbraccia il disco Ø28 sulle due facce; due viti di registro spingono il disco contro il labbro anteriore e tolgono il gioco nei due versi; accetta dischi fino a 4,2 mm di spessore. Perno sull'asse dello stantuffo, dietro il disco | 27 × 34 × 41 |
 
-**Perché non si stampa la dentatura:** i dentini dell'alberino sono di qualche decimo di millimetro; in PLA, con la tolleranza di 1 mm suggerita dal professore, si spanerebbero subito.
+**Perché non si stampa la dentatura:** i dentini dell'alberino sono di qualche decimo di millimetro; in PLA, con la tolleranza di 1 mm suggerita dal professore, si spanerebbero subito. Si usa sempre una squadretta originale.
 
-**Controlli eseguiti** (`node esporta-trasmissione.cjs`, esito in `trasmissione-T01/verifica.json`): mesh chiuse; ogni pezzo entro il piatto Ø200; nessuna interferenza a ogni grado fra 36° e 146° fra braccio, biella, pinza, perni, viti di registro, squadretta e stantuffo, e contro i sei pezzi della base, la sua viteria, il servo e il cilindro (9102 coppie); prova di controllo: spostando la pinza di 1 mm verso il disco l'errore viene rilevato. Margini di fine corsa 6,75 mm per parte, obliquità della biella fra −8,6° e +2,5° (nella 03: 0–9,2°). Stime a mano: braccio 7 MPa a 30 N, carico critico della biella circa 316 N.
+**Controlli eseguiti** (esito in `trasmissione-T02/verifica.json`): mesh chiuse; ogni pezzo entro il piatto Ø200; nessuna interferenza a ogni grado fra 36° e 146° fra braccio, biella, pinza, perni, viti di registro, squadretta e stantuffo, e contro i sei pezzi della base, la sua viteria, il servo e il cilindro (9102 coppie); prova di controllo: spostando la pinza di 1 mm verso il disco l'errore viene rilevato. Margini di fine corsa 6,75 mm per parte, obliquità della biella fra −8,6° e +2,5° (nella 03: 0–9,2°). Stime a mano: carico critico della biella circa 316 N contro 30 N di lavoro.
 
-**Ipotesi ancora da confermare (misure del 19 novembre):** larghezza della squadretta al mozzo (A, 9,5 mm) e in punta (B, 5,5 mm), spessore (C, 2,5 mm), quota sotto la squadretta (D, 8 mm sopra la scatola), viti nei forellini (E), spessore del disco (F, 3 mm: la fessura ne accetta fino a 4,2). Si correggono in `trasmissione.cjs` (oggetto `t`) e si rigenera con `npm run build:trasmissione`.
+**Ipotesi rimaste:** faccia inferiore della squadretta 8 mm sopra la scatola (misurata il 13 novembre sulla prolunga, stesse squadrette) e spessore 2,5 mm. Un errore di ±1 mm alza o abbassa la biella di altrettanto: i perni lo assorbono, al limite con una rondella in più.
 
 **Viteria della trasmissione** (in aggiunta a quella della base):
 
 | Dove | Pezzi |
 |---|---|
+| Braccio sulla squadretta | 4 viti autofilettanti per plastica 2,2 × 9,5 mm, testa tonda (due per asola) |
 | Perni (punta del braccio e pinza) | 2 viti M3×20 a testa cilindrica, 2 dadi M3 normali, 2 dadi M3 **autobloccanti**, 4 rondelle M3 |
 | Viti di registro della pinza | 2 viti M3×16 con 2 dadi M3 come controdadi |
 | Chiusura della pinza sotto il disco | 1 vite M3×16, 1 dado M3, 1 rondella |
-| Braccio sulla squadretta | 3 viti autofilettanti per plastica circa 2,2 × 9,5 mm (o quelle del sacchetto del servo, se entrano nei forellini) |
+
+**Montaggio del braccio:** squadretta originale sull'alberino con la sua vite centrale; braccio appoggiato sopra, con un'asola sopra la fila di forellini di un braccio della squadretta; due autofilettanti per asola, nei forellini più lontani fra loro. Avvitare piano: la prima volta tagliano la plastica.
 
 **Montaggio dei perni:** la vite entra da sotto nel pezzo fisso (braccio o orecchia della pinza) e si serra con il dado normale; poi rondella, biella, rondella e autobloccante, stretto solo finché la biella non ha più gioco in altezza ma gira libera. La biella gira sul gambo della vite: nessun incollaggio.
 
 **Montaggio della pinza:** ruotare lo stantuffo in modo che la tacca del disco (siringa n. 2) sia in alto; infilare la pinza dal basso sul disco, chiudere con il bullone inferiore, avvitare le due viti di registro finché toccano il disco, poi un quarto di giro, e bloccarle con i controdadi.
 
-Anteprime: `trasmissione-T01/anteprima-trasmissione*.png` (`npm run preview:trasmissione`).
+Anteprime: `trasmissione-T02/anteprima-trasmissione*.png` (`npm run preview:trasmissione`).

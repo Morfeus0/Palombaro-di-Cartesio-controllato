@@ -1101,3 +1101,9 @@ Sera (circa 20:15–22:40, Claude al computer, non contato): video di M4 con Hyp
 **Non fatto:** nessuna prova al banco, nessun acquisto, nessun firmware nuovo caricato. M4 resta non dichiarata.
 
 **Ore di Gabriele:** invio del CAD; nessuna ora al banco registrata.
+
+## 2026-11-22 · trasmissione T02: braccio universale (lontano dal banco)
+
+**Gabriele:** le barrette a doppio braccio del sacchetto sono entrambe nella prolunga incollata; chiesto se si può evitare di prendere misure.
+
+**Claude:** braccio ridisegnato **universale** (T02): piatto sotto, due asole radiali larghe 2 mm in cui le autofilettanti da 2,2 mm si filettano da sole, quindi si fissa su qualunque squadretta originale rimasta (croce, disco o stella) senza conoscerne le misure. Biella e pinza invariate; stessi controlli superati (9102 coppie, nessuna interferenza fra 36° e 146°). Viteria: 4 autofilettanti 2,2 × 9,5 al posto di 3. Pronta da mandare al prof: `hardware/cad-base/da-stampare-trasmissione/` e bozza `docs/messaggio-stampa-trasmissione.md`. Online non esistono disegni affidabili delle squadrette di plastica dei cloni MG996R; le squadrette 25T in alluminio si trovano (circa 10 €) ma andrebbero misurate all'arrivo.
