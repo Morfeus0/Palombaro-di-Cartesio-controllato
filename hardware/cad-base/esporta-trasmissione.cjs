@@ -11,7 +11,8 @@ const { q } = M;
 
 const SOGLIA_MM3 = 0.01;
 const out = path.join(__dirname, `trasmissione-${T.t.revisione}`);
-const consegna = path.join(__dirname, 'da-stampare-trasmissione');
+// 24 novembre: i pezzi sono già in stampa (cartella «da-stampare definitivo», di Gabriele): l'esportazione non scrive
+// più una cartella di consegna, solo trasmissione-<revisione>/ per i controlli.
 const L = T.lunghezzaBiella();
 const base = M.componenti(q.cinematica.centro);
 const fissi = [...base.supporti,
@@ -139,10 +140,8 @@ const COLORI = { braccio: [0.85, 0.42, 0.13, 1], biella: [0.85, 0.42, 0.13, 1], 
 for (const p of mob) aggiungi(p.nome, p.forma, COLORI[p.nome], ['braccio', 'biella', 'pinza'].includes(p.nome));
 
 fs.mkdirSync(out, { recursive: true });
-fs.mkdirSync(consegna, { recursive: true });
 for (const [nome, dati] of file) {
   fs.writeFileSync(path.join(out, nome), dati);
-  fs.writeFileSync(path.join(consegna, nome), dati);
 }
 fs.writeFileSync(path.join(out, 'scena.json'), JSON.stringify(scena));
 fs.writeFileSync(path.join(out, 'verifica.json'), JSON.stringify(report, null, 2));

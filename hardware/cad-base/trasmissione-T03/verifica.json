@@ -30,12 +30,11 @@
     "perno": {
       "diam": 3,
       "lunga": 20,
-      "lunga_pinza": 25,
       "testa_alta": 3,
       "testa_diam": 5.6,
       "dado_alto": 2.4,
-      "nyloc_alto": 4,
       "rondella": 0.5,
+      "rondella_r": 3.5,
       "foro_passante": 3.4,
       "chiave_dado": 5.5
     },

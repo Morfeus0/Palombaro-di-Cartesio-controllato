@@ -1,6 +1,6 @@
 # Supporto servo–siringa: revisione 03 pronta per la stampa
 
-**19 novembre 2026 · base inviata al professore.** I file inviati sono in [`da-stampare 2/`](<da-stampare 2/LEGGIMI-STAMPA.txt>) (stessi STL dello zip `palombaro-da-stampare.zip`, controllati byte per byte il 19 novembre). Nuovi pezzi della trasmissione in preparazione: sezione [Trasmissione T03](#trasmissione-t03-braccio-universale-biella-e-pinza-22-novembre) in fondo.
+**23 novembre 2026 · tutto in stampa (Gabriele, in autonomia).** I file mandati in stampa sono in [`da-stampare definitivo/`](<da-stampare definitivo/LEGGIMI-STAMPA.txt>) (e nello zip omonimo): i sei pezzi della base sono identici a quelli inviati al professore il 19 novembre, i tre della trasmissione alla T03 (controllati byte per byte il 24 novembre). **Non si modificano più.** Nuovi pezzi della trasmissione in preparazione: sezione [Trasmissione T03](#trasmissione-t03-braccio-universale-biella-e-pinza-22-novembre) in fondo.
 
 **13 novembre 2026 · REVISIONE 03 con tutte le misure del servo confermate.** Resta solo l'anteprima nello slicer, a cura di chi stampa. Le bozze 01 e 02 restano nelle loro cartelle con i rispettivi sorgenti. La 03 conserva l’allineamento al centro della 02 (servo arretrato di 19 mm, asticella parallela allo scorrimento a 86°) e corregge i difetti emersi dalla verifica ingegneristica.
 
@@ -142,7 +142,7 @@ Le dipendenze sono bloccate nel lockfile. Motore geometrico [JSCAD](https://gith
 
 ## Trasmissione T03: braccio universale, biella e pinza (22 novembre)
 
-La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 10 novembre dipende anche dalla prolunga (due squadrette incollate con l'epossidica, che cede) e dal filo piegato a Z e a L nella nervatura dello stantuffo. La trasmissione sostituisce queste due parti con tre pezzi stampati, **senza cambiare la base già inviata**: la biella ha la lunghezza che riproduce la stessa corsa della revisione 03 (differenza massima 0,13 ml su tutta la corsa). Sorgente `trasmissione.cjs`, esportazione `npm run build:trasmissione`, uscita in `trasmissione-T03/` e `da-stampare-trasmissione/`. **Stampa in autonomia di Gabriele, arrivo previsto venerdì 27 novembre**; piatto della stampante non noto: si assume lo stesso del professore (Ø200 mm), e ogni pezzo sta anche in 180 × 180 mm.
+La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 10 novembre dipende anche dalla prolunga (due squadrette incollate con l'epossidica, che cede) e dal filo piegato a Z e a L nella nervatura dello stantuffo. La trasmissione sostituisce queste due parti con tre pezzi stampati, **senza cambiare la base già inviata**: la biella ha la lunghezza che riproduce la stessa corsa della revisione 03 (differenza massima 0,13 ml su tutta la corsa). Sorgente `trasmissione.cjs`, esportazione `npm run build:trasmissione`, uscita in `trasmissione-T03/` (dal 24 novembre l'esportazione non scrive più file di consegna: quelli in stampa sono in `da-stampare definitivo/`). **Stampa in autonomia di Gabriele, arrivo previsto venerdì 27 novembre**; piatto della stampante non noto: si assume lo stesso del professore (Ø200 mm), e ogni pezzo sta anche in 180 × 180 mm.
 
 **Storia.** T01 (19 nov, in `trasmissione-T01/`): tasca sagomata sulla barretta a doppio braccio, che però è tutta nella prolunga incollata. T02 (22 nov, tolta): braccio piatto universale, ma la controanalisi ha trovato due errori, confermati sul modello. T03 li corregge:
 
@@ -150,7 +150,7 @@ La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 1
 |---|---|
 | Pinza: le due punte inferiori del labbro anteriore nascevano nel vuoto a 4,5 mm dal piatto (il corpo era largo 16 mm sul fondo, le cave 20 e 29 mm) | Fianchi dritti fino al piatto, larghi quanto il corpo (34 mm): labbro e fianchi poggiano sul piatto dal primo strato |
 | Pinza: il bullone di chiusura sotto il disco non attraversava niente davanti (lì c'è l'apertura per lo stelo) | Due **pioli** (M3×16 avvitate nel retro) appena sotto il disco, a 8 mm dall'asse: 0,5 mm dal labbro e circa 0,8 mm dal disco (seconda controanalisi: a 8,5 mm toccavano a filo il labbro) |
-| Pinza: soffitto piatto della svasatura da 7 mm sotto l'orecchia | Svasatura che finisce con un cono a 45°; la vite del perno (M3×25) si filetta nell'orecchia e si blocca con un dado sopra, così la testa non deve appoggiare |
+| Pinza: soffitto piatto della svasatura da 7 mm sotto l'orecchia | Svasatura che finisce con un cono a 45°; la vite del perno si filetta nell’orecchia; dal 24 novembre entra dall’alto e un dado sotto, contro il cono, la blocca (vedi «Montaggio dei perni») |
 | Braccio: il foro centrale da 7,5 mm batteva sulla corona rialzata attorno alla vite centrale della squadretta (circa 9 mm) | Foro centrale da **10 mm** |
 | Braccio: con l'asola da 2 mm l'autofilettante si filettava anche nel braccio, e non poteva tirare la squadretta a pacco | Asole **passanti da 2,6 mm**: la vite morde solo nel forellino della squadretta e la testa stringe il braccio contro la squadretta (gioco nell'asola circa 0,7° a 17 mm, tenuto dall'attrito del serraggio) |
 | Biella: fori da 3,3 mm, fino a 0,6 mm di gioco complessivo (circa 1° al centro della corsa) | Fori da **3,1 mm**, rifiniti a mano con una punta da 3 mm: accoppiamento senza gioco sul gambo della vite |
@@ -177,8 +177,8 @@ La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 1
 | Dove | Pezzi |
 |---|---|
 | Braccio sulla squadretta | 4 viti autofilettanti per plastica 2,2 × 9,5 mm, testa tonda o a croce |
-| Perno sul braccio | 1 vite M3×20, 1 dado M3 normale, 1 dado M3 autobloccante, 2 rondelle M3 |
-| Perno sulla pinza | 1 vite M3×**25**, 1 dado M3 normale, 1 dado M3 autobloccante, 2 rondelle M3 |
+| Perno sul braccio | 1 vite M3×20, 2 dadi M3 normali, 2 rondelle M3 |
+| Perno sulla pinza | 1 vite M3×20, 1 dado M3 normale, 7 rondelle M3 |
 | Viti di registro della pinza | 2 viti M3×16 con 2 dadi M3 come controdadi |
 | Pioli sotto il disco | 2 viti M3×16 |
 | Rifinitura dei fori della biella | 1 punta da trapano da 3 mm (si gira a mano, con le dita o con una pinza) |
@@ -187,7 +187,10 @@ La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 1
 
 **Fori della biella:** prima del montaggio passare a mano la punta da 3 mm nei due fori, girandola finché la vite M3 entra e la biella ci gira attorno senza ballare.
 
-**Montaggio dei perni.** Sul braccio: la M3×20 entra da sotto e si serra con il dado normale sopra il braccio. Sulla pinza: la M3×25 si avvita da sotto nell'orecchia (si filetta da sola) finché sporge abbastanza, poi si blocca con il dado normale sopra l'orecchia. In tutti e due: rondella, biella, rondella e autobloccante, stretto solo finché la biella non ha più gioco in altezza ma gira libera. La biella gira sul gambo della vite: nessun incollaggio.
+**Montaggio dei perni** (24 novembre: solo M3×20 e dadi normali, niente autobloccanti; controllato nel modello, nessuna interferenza). La vite entra **dall'alto** e la sua testa trattiene la biella, che gira libera fra la testa e il distanziale sotto; la vite è bloccata al pezzo fisso da dadi **serrati**, quindi nessun dado resta lento e l'autobloccante non serve.
+- *Braccio:* vite dall'alto con una rondella sotto la testa → biella → rondella → un dado avvitato fino ad appoggiare sul braccio (distanziale) → foro del braccio → secondo dado sotto il braccio. Con la biella che gira libera ma senza gioco in altezza, serrare il dado sotto contro il distanziale tenendo fermo quello sopra.
+- *Pinza:* vite dall'alto con una rondella sotto la testa → biella → sei rondelle (distanziale, circa 3 mm) → vite avvitata nell'orecchia, che si filetta da sola, finché le rondelle toccano l'orecchia e la biella gira libera senza gioco in altezza; poi, da sotto, un dado sul gambo che sporge nella svasatura, serrato contro il cono tenendo ferma la testa.
+La biella gira sul gambo della vite: nessun incollaggio.
 
 **Montaggio della pinza:** ruotare lo stantuffo in modo che la tacca del disco (siringa n. 2) sia in alto; infilare la pinza dal basso sul disco, avvitare i due pioli dal retro, poi le due viti di registro finché toccano il disco, ancora un quarto di giro, e bloccarle con i controdadi.
 

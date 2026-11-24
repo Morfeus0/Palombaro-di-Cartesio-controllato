@@ -36,8 +36,8 @@ const t = {
   // Fori da 3,1 mm (erano 3,3: fino a 0,6 mm di gioco complessivo, circa 1° al centro della corsa): stampati escono
   // di solito un po' più stretti; si rifiniscono a mano con una punta da 3 mm per un accoppiamento senza gioco.
   biella: { larga: 10, spessa: 5, foro: 3.1 },
-  // Perni: vite M3×20 serrata al pezzo fisso con un dado, la biella gira sul gambo, autobloccante sopra non serrato.
-  perno: { diam: 3, lunga: 20, lunga_pinza: 25, testa_alta: 3, testa_diam: 5.6, dado_alto: 2.4, nyloc_alto: 4, rondella: 0.5,
+  // Perni: M3×20 dall'alto, la testa trattiene la biella; dadi normali serrati sul pezzo fisso (vedi pernoDallAlto).
+  perno: { diam: 3, lunga: 20, testa_alta: 3, testa_diam: 5.6, dado_alto: 2.4, rondella: 0.5, rondella_r: 3.5,
     foro_passante: 3.4, chiave_dado: 5.5 },
   pinza: {
     disco_r: q.siringa.disco / 2,         // Ø28 misurato
@@ -189,22 +189,32 @@ function posa(comando = q.cinematica.centro) {
 }
 
 // ---- Riferimenti non stampati: squadretta originale, perni con dadi, viti di registro ----
-// gambo: per una vite che si filetta da sola si disegna con il diametro del foro (il filetto lo intaglia), come in
-// modello.cjs.
-function perno(x, y, zTesta, zDado, zBiellaSopra, lunga = t.perno.lunga, gambo = t.perno.diam) {
-  const p = t.perno, rd = p.chiave_dado / Math.sqrt(3);
-  return union(cilZ(p.testa_diam / 2, x, y, zTesta - p.testa_alta, zTesta),
-    cilZ(gambo / 2, x, y, zTesta - E, zTesta + lunga),
-    cilZ(rd, x, y, zDado, zDado + p.dado_alto, 6),
-    cilZ(rd, x, y, zBiellaSopra + p.rondella, zBiellaSopra + p.rondella + p.nyloc_alto, 6));
+// Perni (24 novembre, viteria comprata da Gabriele: solo M3×20 e dadi normali, niente autobloccanti): la vite entra
+// DALL'ALTO e la sua testa trattiene la biella, che gira libera fra la testa e il distanziale; la vite è bloccata al
+// pezzo fisso dai dadi normali serrati sotto (nessun dado lasciato lento, quindi niente autobloccante).
+// parti: elenco di [z0, z1, raggio] per dadi e rondelle; gambo: per una vite che si filetta da sola si disegna con il
+// diametro del foro (il filetto lo intaglia), come in modello.cjs.
+function pernoDallAlto(x, y, zSottoTesta, parti, gambo = t.perno.diam) {
+  const p = t.perno;
+  return union(cilZ(p.testa_diam / 2, x, y, zSottoTesta, zSottoTesta + p.testa_alta),
+    cilZ(gambo / 2, x, y, zSottoTesta - p.lunga, zSottoTesta + E),
+    ...parti.map(([z0, z1, r]) => cilZ(r, x, y, z0, z1, r === p.rondella_r ? 32 : 6)));
 }
 
 function riferimentiMobili(P) {
   const { z, d, k } = P, kp = t.pinza;
   const squadretta = translate([0, d.servoY, 0], rotateZ(k.phi, profiloSquadretta(0, z.zSqSotto, z.zSqSopra)));
-  const perni = union(perno(k.punta[0], k.punta[1], z.zA0, z.zA1, z.zB1),
-    perno(k.perno[0], k.perno[1], z.zL0 - (kp.svasatura_testa - t.perno.foro_passante) / 2 - 0.2, z.zL1, z.zB1,
-      t.perno.lunga_pinza, kp.foro_autofilettante - 0.1));
+  const pe = t.perno, rd = pe.chiave_dado / Math.sqrt(3), sopra = z.zB1 + pe.rondella;
+  // Braccio: rondella e testa sopra la biella; sotto la biella rondella e dado distanziale sul braccio; dado sotto il
+  // braccio, serrato contro il distanziale (la vite resta ferma al braccio).
+  const sulBraccio = pernoDallAlto(k.punta[0], k.punta[1], sopra, [
+    [z.zA1, z.zA1 + pe.dado_alto, rd], [z.zA0 - pe.dado_alto, z.zA0, rd]]);
+  // Pinza: la vite si filetta nell'orecchia; sotto la biella sei rondelle (circa 3 mm) come distanziale; sotto
+  // l'orecchia un dado serrato contro il cono della svasatura la blocca.
+  const contatto = z.zL0 - (rd - pe.foro_passante / 2);   // gli spigoli del dado toccano il cono a 45°
+  const sullaPinza = pernoDallAlto(k.perno[0], k.perno[1], sopra, [
+    [z.zL1, z.zB0, pe.rondella_r], [contatto - pe.dado_alto, contatto, rd]], kp.foro_autofilettante - 0.1);
+  const perni = union(sulBraccio, sullaPinza);
   // Viti di registro: la punta tocca la faccia posteriore del disco, la testa sporge dietro la pinza.
   const xR = k.discoX + kp.fessura + kp.retro;
   const registro = union(...[-1, 1].map(sg => cilX(t.perno.diam / 2, k.discoX + kp.disco_spesso, xR + 8,

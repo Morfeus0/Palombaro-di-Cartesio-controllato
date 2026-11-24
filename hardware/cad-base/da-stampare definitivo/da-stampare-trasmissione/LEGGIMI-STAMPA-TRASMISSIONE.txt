@@ -1,10 +1,10 @@
 PALOMBARO - TRASMISSIONE SERVO-STANTUFFO (T03) - FILE PER LA STAMPA
 
-Tre pezzi piccoli che completano il supporto servo-siringa (base revisione 03).
+Tre pezzi piccoli che completano il supporto servo-siringa.
 3 file STL in MILLIMETRI, da importare a SCALA 100 %, gia' orientati: non vanno ruotati.
-Se possibile, DUE COPIE di ciascun pezzo (sono pochi grammi): la seconda e' di scorta.
+DUE COPIE di ciascun pezzo.
 
-PEZZI (uno per file)
+PEZZI (due per file)
   palombaro-braccio.stl          67 x 18 mm sul piatto, alto 5 mm
   palombaro-biella.stl           100 x 14 mm sul piatto, alta 5 mm
   palombaro-pinza-stantuffo.stl  27 x 34 mm sul piatto, alta 41 mm
