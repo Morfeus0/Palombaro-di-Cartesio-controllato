@@ -1,4 +1,6 @@
-// TRASMISSIONE T03 (22 novembre 2026, corretta dopo la controanalisi): i tre pezzi mobili fra servo e stantuffo, da stampare insieme alla base.
+// TRASMISSIONE T04 (2 dicembre 2026): pinza rifatta per la siringa vera (disco Ø24 × 1, croce da 15, asta 17); braccio e
+// biella sono quelli della T03, già stampati, e la biella entra come misura fissa.
+// T03 (22 novembre 2026, corretta dopo la controanalisi): i tre pezzi mobili fra servo e stantuffo, da stampare insieme alla base.
 //   - braccio UNIVERSALE: piatto sotto, con due asole radiali; si appoggia su qualunque squadretta originale del
 //     sacchetto (croce, disco, stella) e si avvita con autofilettanti nei suoi forellini (niente dentatura stampata).
 //     T01 aveva una tasca sagomata sulla barretta a doppio braccio, che però è finita tutta nella prolunga incollata;
@@ -15,8 +17,22 @@ const { hull } = jscad.hulls;
 const M = require('./modello.cjs');
 const { q } = M;
 
+// Siringa vera, misurata da Gabriele il 2 dicembre (le quote P05 e P07 di modello.cjs erano sbagliate: disco Ø28 × 3,
+// asta 16). Restano in modello.cjs perché la base è già stampata con quelle; qui servono solo alla pinza e alla corsa.
+const siringa = {
+  disco: 24,             // misura A
+  disco_spesso: 1,       // misura B
+  stelo_largo: 15,       // misura C: larghezza della croce dello stelo
+  asta_zero: 17,         // misura D: dalla flangia alla faccia del disco, stantuffo tutto dentro
+  aletta_spessa: 1.5,    // dalle foto
+  raccordo_punta: 3.3,   // le punte delle alette si allargano verso il disco (foto): la croce arriva a circa 21,6 mm
+  raccordo_faccia: 1,    // IPOTESI: raccordo fra le facce delle alette e il disco
+  stelo_lungo: q.ipotesi.stelo_lungo,
+};
+
 const t = {
-  revisione: 'T03',
+  revisione: 'T04',
+  siringa,
   // Squadretta originale: solo ingombro di riferimento per i controlli (disegnata come la barretta del 18 ottobre).
   squadretta: {
     lunga: 37, larga_mozzo: 9.5, larga_punta: 5.5,
@@ -35,27 +51,36 @@ const t = {
     corto_r: 5, foro_centrale: 10, asola_larga: 2.6, asola_da: 7.5, asola_a: 19 },
   // Fori da 3,1 mm (erano 3,3: fino a 0,6 mm di gioco complessivo, circa 1° al centro della corsa): stampati escono
   // di solito un po' più stretti; si rifiniscono a mano con una punta da 3 mm per un accoppiamento senza gioco.
-  biella: { larga: 10, spessa: 5, foro: 3.1 },
+  // T04: la biella è già stampata (T03) con questo interasse, scelto allora per riprodurre la corsa della revisione 03;
+  // da qui in avanti è un dato fisso e si adattano gli altri pezzi.
+  biella: { larga: 10, spessa: 5, foro: 3.1, interasse: 90.15228810780707 },
   // Perni: M3×20 dall'alto, la testa trattiene la biella; dadi normali serrati sul pezzo fisso (vedi pernoDallAlto).
   perno: { diam: 3, lunga: 20, testa_alta: 3, testa_diam: 5.6, dado_alto: 2.4, rondella: 0.5, rondella_r: 3.5,
     foro_passante: 3.4, chiave_dado: 5.5 },
   pinza: {
-    disco_r: q.siringa.disco / 2,         // Ø28 misurato
-    disco_spesso: q.ipotesi.disco_spessore, // IPOTESI 3 mm, misura F: la fessura ne accetta fino a 4,2
-    gioco_disco: 0.5,                     // sul raggio
-    fessura: 4.5,                         // le viti di registro spingono il disco contro il labbro anteriore
-    labbro: 3.5, retro: 5, parete: 2.5,
-    apertura_stelo: 20,                   // come l'asola del fermo: passa qualunque stelo che entri nel cilindro
+    disco_r: siringa.disco / 2,
+    disco_spesso: siringa.disco_spesso,
+    gioco_disco: 0.5,                     // sul raggio: entra anche un disco da 23 (prima lettura di Gabriele)
+    // T04: fessura da 2 mm per il disco da 1 (era 4,5 per un disco ipotizzato da 3): le viti di registro recuperano
+    // il millimetro e spingono il disco contro il labbro.
+    fessura: 2,
+    // retro da 6,5 (era 5): la distanza fra disco e perno scende da 16,5 a 15,5 mm e compensa l'asta più lunga di
+    // 1 mm (17 invece di 16), così con la biella già stampata la corsa resta quella della revisione 03.
+    labbro: 3.5, retro: 6.5, parete: 2.5,
+    // Taglio del labbro per lo stelo a croce, aperto in basso (la pinza si cala dall'alto sul disco), con le alette
+    // girate in verticale e in orizzontale: in basso largo 22 mm fino a 2,5 mm sopra l'asse (aletta orizzontale con
+    // i raccordi di punta, 21,6 mm); sopra, un'asola larga 5 mm fino a 11,5 mm (aletta verticale, punta a 10,8).
+    taglio_largo: 22, taglio_alto: 2.5, asola_larga: 5, asola_alta: 11.5,
     // T03: fianchi dritti fino al piatto (larghi quanto il corpo): il labbro anteriore poggia sul piatto fin dal primo
     // strato. Nella T02 le sue due punte nascevano nel vuoto a 4,5 mm dal piatto (controanalisi del 22 novembre).
     sotto_asse: 24,
-    // Due pioli sotto il disco (viti M3×16 autofilettanti nel retro) al posto del bullone di chiusura della T02, che
-    // non attraversava niente davanti: impediscono alla pinza di sfilarsi verso l'alto dal disco.
-    // 8,0 mm dall'asse (seconda controanalisi del 22 nov): a 8,5 il gambo toccava a filo la parete del labbro
-    // (|y| = 10); così restano 0,5 mm dal labbro e circa 0,8 mm dal disco Ø28.
-    piolo_dy: 8.0, piolo_dz: -14.2,
+    // Due pioli sotto il disco (viti M3×16 autofilettanti nel retro): impediscono alla pinza di sfilarsi verso l'alto.
+    // T04: a 11,6 mm sotto l'asse il gambo passa a circa 0,6 mm dal bordo del disco Ø24 e dentro il taglio del labbro.
+    piolo_dy: 8.0, piolo_dz: -11.6,
     orecchia_lunga: 14, orecchia_larga: 10, orecchia_alta: 7,
-    registro_dy: 9, registro_dz: -2, foro_autofilettante: 2.6, svasatura_testa: 7,
+    // Viti di registro SOPRA l'asse (T04): la punta deve spingere il disco contro una parte piena del labbro, e sotto
+    // i 2,5 mm il labbro è tagliato per l'aletta orizzontale. A 9 mm di lato le teste restano fuori dall'orecchia.
+    registro_dy: 9, registro_dz: 4, foro_autofilettante: 2.6, svasatura_testa: 7,
   },
 };
 
@@ -95,28 +120,16 @@ function pernoPinzaX(comando, biella, d) {
   if (r <= 0) throw new Error('La biella non raggiunge l’asse dello stantuffo');
   return pt.x - Math.sqrt(r);
 }
-// Disco della revisione 03 (perno nella nervatura, 3 mm davanti al disco, 4 mm fuori asse).
-function discoRevisione03(comando) { return M.cinematica(comando).discoX; }
-
-// Biella che riproduce la corsa della revisione 03: stessa media dei fine corsa, quindi stessi margini.
-function lunghezzaBiella() {
-  const d = M.coordinate(), c = q.cinematica, k = pernoDaDisco();
-  const obiettivo = (discoRevisione03(c.minimo) + discoRevisione03(c.massimo)) / 2;
-  const media = L => (pernoPinzaX(c.minimo, L, d) + pernoPinzaX(c.massimo, L, d)) / 2 - k;
-  let a = 60, b = 140;
-  for (let i = 0; i < 80; i++) {
-    const m = (a + b) / 2;
-    if (media(m) < obiettivo) b = m; else a = m;  // biella più lunga: perno e disco più lontani dal servo (X minore)
-  }
-  return (a + b) / 2;
-}
+// Biella stampata (T03): fino alla T03 l'interasse si calcolava qui perché lo stantuffo rifacesse la corsa della
+// revisione 03 (stessa media dei fine corsa); ora il pezzo esiste e la sua misura è un dato.
+function lunghezzaBiella() { return t.biella.interasse; }
 
 function cinematicaT(comando, L = lunghezzaBiella()) {
   const z = quote(), d = z.d;
   const pt = puntaBraccio(comando, d);
   const perno = [pernoPinzaX(comando, L, d), d.ySiringa];
   const discoX = perno[0] - pernoDaDisco();
-  const corsa = discoX - d.flangiaX - q.siringa.asta_zero;
+  const corsa = discoX - d.flangiaX - t.siringa.asta_zero;   // flangia dove la base la ferma, asta vera
   const obliquita = Math.atan2(pt.y - perno[1], pt.x - perno[0]) * 180 / Math.PI;
   return { comando, phi: pt.phi, punta: [pt.x, pt.y], perno, discoX, corsa,
     ml: corsa / q.siringa.corsa * q.cinematica.ml_massimi, obliquita, L };
@@ -160,11 +173,12 @@ function pinzaLocale(z) {
   const orecchia = hull(bb(xR - E, xR + k.orecchia_lunga, -k.orecchia_larga / 2, k.orecchia_larga / 2, zL0, zL1),
     bb(xR - E, xR, -k.orecchia_larga / 2, k.orecchia_larga / 2, zL0 - k.orecchia_lunga, zL1));
   const tagli = [
-    // Sede del disco, aperta in basso: il disco entra dal basso e il bullone inferiore chiude la pinza.
+    // Sede del disco, aperta in basso: la pinza si cala sul disco e i pioli, avvitati dopo, la chiudono.
     cilX(ra, 0, k.fessura, 0, 0), bb(0, k.fessura, -ra, ra, -k.sotto_asse - 1, 0),
-    // Apertura del labbro per lo stelo a croce, aperta in basso come la sede.
-    cilX(k.apertura_stelo / 2, xF - 1, E, 0, 0), bb(xF - 1, E, -k.apertura_stelo / 2, k.apertura_stelo / 2,
-      -k.sotto_asse - 1, 0),
+    // Taglio del labbro per lo stelo a croce (T04), aperto in basso come la sede: largo per l'aletta orizzontale,
+    // poi un'asola stretta per quella verticale.
+    bb(xF - 1, E, -k.taglio_largo / 2, k.taglio_largo / 2, -k.sotto_asse - 1, k.taglio_alto),
+    bb(xF - 1, E, -k.asola_larga / 2, k.asola_larga / 2, 0, k.asola_alta),
     // Perno della biella (T03): M3×25 che si filetta da sola nell'orecchia (foro da 2,6 mm) e si blocca con un dado
     // sopra; la testa resta libera nella svasatura, che finisce con un cono a 45°: niente soffitto piatto nel vuoto.
     cilZ(k.foro_autofilettante / 2, xP, 0, zL0 - k.orecchia_lunga - 1, zL1 + 1, 24),
@@ -223,8 +237,26 @@ function riferimentiMobili(P) {
   ...[-1, 1].map(sg => union(cilX(t.perno.diam / 2, xR - t.perno.lunga + 4, xR, d.ySiringa + sg * kp.piolo_dy,
     z.asse + kp.piolo_dz), cilX(t.perno.testa_diam / 2, xR, xR + t.perno.testa_alta, d.ySiringa + sg * kp.piolo_dy,
     z.asse + kp.piolo_dz))));
-  return { squadretta, perni, registro };
+  return { squadretta, perni, registro, stantuffo: stantuffoReale(P) };
+}
+
+// Stantuffo vero (T04): disco Ø24 × 1 e stelo a croce largo 15 con alette da 1,5, girato con le alette in verticale e
+// in orizzontale. I raccordi verso il disco sono disegnati come smussi dritti, che contengono il raccordo curvo vero:
+// il controllo delle collisioni è quindi dalla parte della sicurezza.
+function stantuffoReale(P) {
+  const { d, k, z } = P, s = t.siringa, yc = d.ySiringa, zc = z.asse;
+  const x1 = k.discoX, x0 = x1 - s.stelo_lungo, m = s.stelo_largo / 2, a = s.aletta_spessa / 2;
+  const rp = s.raccordo_punta, rf = s.raccordo_faccia;
+  const aletta = orizzontale => {
+    const box = (xa, xb, lungo, spesso) => orizzontale
+      ? bb(xa, xb, yc - lungo, yc + lungo, zc - spesso, zc + spesso)
+      : bb(xa, xb, yc - spesso, yc + spesso, zc - lungo, zc + lungo);
+    return union(box(x0, x1, m, a),
+      hull(box(x1 - rp, x1 - rp + E, m, a), box(x1 - E, x1, m + rp, a)),
+      hull(box(x1 - rf, x1 - rf + E, m, a), box(x1 - E, x1, m, a + rf)));
+  };
+  return union(aletta(true), aletta(false), cilX(s.disco / 2, x1, x1 + s.disco_spesso, yc, zc));
 }
 
 module.exports = { t, quote, cinematicaT, lunghezzaBiella, posa, riferimentiMobili, braccioLocale, biellaLocale,
-  pinzaLocale, pernoDaDisco };
+  pinzaLocale, pernoDaDisco, stantuffoReale };

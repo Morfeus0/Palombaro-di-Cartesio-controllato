@@ -21,13 +21,12 @@ const fissi = [...base.supporti,
 function mobili(comando) {
   const P = T.posa(comando);
   const R = T.riferimentiMobili(P);
-  const vecchio = M.componenti(comando).riferimenti.find(r => r.nome === 'stantuffo-reale').forma;
-  const dx = P.k.discoX - M.cinematica(comando).discoX;
+  // T04: stantuffo vero misurato (disco Ø24 × 1, croce da 15), non più quello ipotizzato in modello.cjs.
   return { P, pezzi: [
     { nome: 'braccio', forma: P.braccio }, { nome: 'biella', forma: P.biella }, { nome: 'pinza', forma: P.pinza },
     { nome: 'perni', forma: R.perni }, { nome: 'viti-registro', forma: R.registro },
     { nome: 'squadretta', forma: R.squadretta },
-    { nome: 'stantuffo', forma: m.transforms.translate([dx, 0, 0], vecchio) }] };
+    { nome: 'stantuffo', forma: R.stantuffo }] };
 }
 
 // Coppie che si toccano per costruzione (vite autofilettante nel suo foro, stelo dentro il cilindro):

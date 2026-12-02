@@ -1,6 +1,6 @@
 # Supporto servo–siringa: revisione 03 pronta per la stampa
 
-**23 novembre 2026 · tutto in stampa (Gabriele, in autonomia).** I file mandati in stampa sono in [`da-stampare definitivo/`](<da-stampare definitivo/LEGGIMI-STAMPA.txt>) (e nello zip omonimo): i sei pezzi della base sono identici a quelli inviati al professore il 19 novembre, i tre della trasmissione alla T03 (controllati byte per byte il 24 novembre). **Non si modificano più.** Nuovi pezzi della trasmissione in preparazione: sezione [Trasmissione T03](#trasmissione-t03-braccio-universale-biella-e-pinza-22-novembre) in fondo.
+**23 novembre 2026 · tutto in stampa (Gabriele, in autonomia).** I file mandati in stampa sono in [`da-stampare definitivo/`](<da-stampare definitivo/LEGGIMI-STAMPA.txt>) (e nello zip omonimo): i sei pezzi della base sono identici a quelli inviati al professore il 19 novembre, i tre della trasmissione alla T03 (controllati byte per byte il 24 novembre). **Non si modificano più.** Nuovi pezzi della trasmissione in preparazione: sezione [Trasmissione T03](#trasmissione-t03-braccio-universale-biella-e-pinza-22-novembre) in fondo. **2 dicembre:** la pinza T03 non tiene il disco vero (Ø24 × 1, non 28 × 3): pinza nuova in [Trasmissione T04](#trasmissione-t04-pinza-nuova-per-la-siringa-vera-2-dicembre), file in `da-stampare-pinza-T04/`.
 
 **13 novembre 2026 · REVISIONE 03 con tutte le misure del servo confermate.** Resta solo l'anteprima nello slicer, a cura di chi stampa. Le bozze 01 e 02 restano nelle loro cartelle con i rispettivi sorgenti. La 03 conserva l’allineamento al centro della 02 (servo arretrato di 19 mm, asticella parallela allo scorrimento a 86°) e corregge i difetti emersi dalla verifica ingegneristica.
 
@@ -192,6 +192,48 @@ La base tiene fermi corpo del servo e siringa, ma il gioco di 22° misurato il 1
 - *Pinza:* vite dall'alto con una rondella sotto la testa → biella → sei rondelle (distanziale, circa 3 mm) → vite avvitata nell'orecchia, che si filetta da sola, finché le rondelle toccano l'orecchia e la biella gira libera senza gioco in altezza; poi, da sotto, un dado sul gambo che sporge nella svasatura, serrato contro il cono tenendo ferma la testa.
 La biella gira sul gambo della vite: nessun incollaggio.
 
-**Montaggio della pinza:** ruotare lo stantuffo in modo che la tacca del disco (siringa n. 2) sia in alto; infilare la pinza dal basso sul disco, avvitare i due pioli dal retro, poi le due viti di registro finché toccano il disco, ancora un quarto di giro, e bloccarle con i controdadi.
+**Montaggio della pinza:** ruotare lo stantuffo in modo che la tacca del disco (siringa n. 2) sia in alto; infilare la pinza dal basso sul disco, avvitare i due pioli dal retro, poi le due viti di registro finché toccano il disco, ancora un quarto di giro, e bloccarle con i controdadi. *(Superato dalla T04, sotto.)*
 
-Anteprime: `trasmissione-T03/anteprima-trasmissione*.png` (`npm run preview:trasmissione`).
+Anteprime: `trasmissione-T03/anteprima-trasmissione*.png`.
+
+## Trasmissione T04: pinza nuova per la siringa vera (2 dicembre)
+
+Al montaggio la pinza T03 non teneva il disco: ballava in alto, in basso e usciva dalla U verso l'orecchia. Le misure P05 e P07 della siringa erano sbagliate (vedi `requisiti-e-misure.md`). Misure nuove di Gabriele sulla siringa definitiva:
+
+| | Misura | Prima (ipotesi o misura sbagliata) |
+|---|---|---|
+| A | disco Ø**24** mm | 28 |
+| B | disco spesso **1** mm | 3 (ipotesi) |
+| C | croce dello stelo larga **15** mm, alette da circa 1,5 (foto) | 14 (ipotesi) |
+| D | dalla flangia alla faccia del disco, stantuffo tutto dentro: **17** mm | 16 |
+
+Dalle foto: le punte delle alette si raccordano al disco (circa 3,3 mm), quindi a filo del disco la croce arriva a circa 21,6 mm.
+
+**Cosa cambia (solo la pinza; braccio, biella e base restano quelli stampati).**
+- **Biella.** L'interasse è fissato a quello stampato (90,15 mm): non si ricalcola più.
+- **Sede del disco.** Ø25 (0,5 mm di gioco sul raggio; entra anche un disco da 23). Fessura da **2** mm invece di 4,5.
+- **Retro.** Spesso **6,5** mm invece di 5. La distanza disco–perno scende da 16,5 a 15,5 mm e compensa l'asta più lunga di 1 mm: la corsa resta identica (margini 6,75 mm per parte, come la T03).
+- **Labbro.** Il taglio tondo da 20 mm diventa una **T rovesciata** aperta in basso:
+  - larga 22 mm fino a 2,5 mm sopra l'asse, per l'aletta orizzontale con i raccordi;
+  - sopra, un'asola larga 5 mm fino a 11,5 mm, per l'aletta verticale.
+
+  Lo stantuffo va girato con le alette in verticale e in orizzontale.
+- **Pioli.** A 11,6 mm sotto l'asse (erano 14,2): passano a circa 0,6 mm dal bordo del disco.
+- **Viti di registro.** Si spostano **sopra** l'asse (9 mm di lato, 4 mm sopra). La punta deve spingere il disco contro una parte piena del labbro, e sotto i 2,5 mm il labbro è tagliato. A 9 mm di lato le teste restano fuori dall'orecchia.
+- **Controlli.** Lo stantuffo di riferimento è quello vero (`stantuffoReale`). I raccordi sono disegnati come smussi dritti, che contengono quelli curvi veri, quindi il controllo è dalla parte della sicurezza.
+
+**Controlli eseguiti** (`trasmissione-T04/verifica.json`):
+- nessuna interferenza a ogni grado fra 36° e 146° (9102 coppie);
+- luce dei gambi di pioli e registro di almeno 0,3 mm;
+- mesh chiuse e nessuna zona sospesa: si stampa senza supporti;
+- pinza 26 × 30 mm sul piatto, alta 39.
+
+File per la stampa: [`da-stampare-pinza-T04/`](<da-stampare-pinza-T04/LEGGIMI-STAMPA-PINZA-T04.txt>).
+
+**Montaggio della pinza T04.**
+1. Girare lo stantuffo finché le alette della croce sono una verticale e una orizzontale.
+2. Calare la pinza dall'alto sul disco: il disco entra nella fessura, la croce nel taglio a T rovesciata della parete dal lato del cilindro.
+3. Avvitare i due pioli (M3×16) dal lato dell'orecchia, nei due forellini in basso, finché la testa tocca la pinza.
+4. Avvitare le due viti di registro (M3×16), sempre dal lato dell'orecchia, nei due forellini in alto ai lati dell'orecchia, finché toccano il disco. Poi ancora un quarto di giro e bloccarle con i controdadi.
+
+Anteprime: `trasmissione-T04/anteprima-trasmissione*.png` (`npm run preview:trasmissione`).

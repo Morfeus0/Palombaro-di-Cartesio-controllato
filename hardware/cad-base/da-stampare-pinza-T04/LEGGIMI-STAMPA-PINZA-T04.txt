@@ -1,0 +1,23 @@
+PALOMBARO - PINZA DELLO STANTUFFO (T04) - FILE PER LA STAMPA
+
+Un solo pezzo: sostituisce la pinza della T03, che era fatta per un disco
+sbagliato (28 mm invece di 24). Braccio e biella restano quelli gia' stampati.
+1 file STL in MILLIMETRI, da importare a SCALA 100 %, gia' orientato:
+non va ruotato. DUE COPIE (una di riserva).
+
+PEZZO
+  palombaro-pinza-stantuffo-T04.stl   26 x 30 mm sul piatto, alto 39 mm
+  Sta su qualunque piatto.
+
+IMPOSTAZIONI PROPOSTE
+  - PLA, ugello 0,4 mm, strato 0,2 mm
+  - 4 pareti, 5 strati pieni sopra e sotto, riempimento 40 %
+  - NESSUN SUPPORTO: controllato al computer, nessuna parte nasce nel vuoto
+
+DA CONTROLLARE NELL'ANTEPRIMA DELLO SLICER
+  - La sede del disco (fessura da 2 mm) e il taglio a T rovesciata nella
+    parete davanti sono aperti verso il piatto: devono restare vuoti.
+  - Sotto l'orecchia del perno c'e' un foro da 7 mm che finisce con un cono
+    a 45 gradi: deve restare vuoto.
+  - I cinque forellini da 2,6 mm sono volutamente stretti: ci si avvitano viti
+    M3 che si filettano da sole. Non allargarli.
