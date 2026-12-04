@@ -17,7 +17,7 @@ Decisione del 30 novembre: il **servo di riserva** e la **siringa nuova** sono q
 | 5 | Pinza sul disco dello stantuffo | **da rifare con la pinza T04**: quella stampata (T03) non tiene il disco |
 | 6 | Perno pinza–biella | **non fatto**: aspetta la pinza T04 |
 | 7 | Unione delle due basi con la piastra di giunzione | **fatto** il 4 dicembre. La base resta appena piegata a V alla giunta: poggia sulla giunta e le due estremità si alzano un poco. Riavvitare premendo non è bastato; si raddrizza al passo 11 (vedi la nota lì) |
-| 8 | Servo di riserva nella base servo | **in corso** (è il prossimo) |
+| 8 | Servo di riserva nella base servo | **fatto** il 4 dicembre, con 4 **autofilettanti 2,5 × 10** al posto delle M3×16 (i fori da 2,6 sono usciti molto più stretti). Da controllare: tutte strette fino in fondo, nessuna che gira a vuoto, servo fermo spinto con le dita |
 | 9 | Siringa nelle selle, con fermo flangia e ponticelli | non fatto: dopo i passi 5 e 6 |
 | 10 | Croce sull'alberino del servo, messa in fase a 86° | non fatto: serve l'ESP32 acceso |
 | 11 | Smontaggio del banco vecchio e base fissata alla tavoletta | non fatto |
