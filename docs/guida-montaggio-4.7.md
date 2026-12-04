@@ -2,6 +2,8 @@
 
 Aggiornata il **2 dicembre 2026**. È la guida da seguire, passo per passo, per montare base, servo, siringa e trasmissione. Chi guida Gabriele (una nuova chat) parte dalla sezione **«Dove siamo»**. Poi dà **un passo alla volta**, aspetta il suo «fatto» e solo allora passa al successivo.
 
+> **CORREZIONE del 4 dicembre (decisione di Gabriele): cambia l'ordine.** Prima la prova del servo di riserva al Mac, che lo lascia a comando 86. Poi il **passo 10** (croce sull'alberino in fase), poi una bozza della siringa appoggiata nelle selle, solo per guardare, e la si rismonta. Quando arriva la pinza T04: 5 → 6 → 9, con il braccio **già sul servo**. Al passo 6 la biella sta già all'altezza giusta: non serve più il libro sotto il braccio.
+
 Decisione del 30 novembre: il **servo di riserva** e la **siringa nuova** sono quelli **definitivi**. Il banco vecchio resta montato finché non arriva il passo 11.
 
 ---
