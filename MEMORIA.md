@@ -1,0 +1,119 @@
+# MEMORIA del progetto: Palombaro di Cartesio controllato
+
+> **Ultimo aggiornamento: venerdì 4 dicembre 2026** (Claude, chat del 4 dicembre).
+>
+> **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
+
+---
+
+## 1. Il progetto in breve
+
+- **Cosa:** un diavoletto di Cartesio (P1) in una bottiglia PET da 1,5 L, tenuto a una quota scelta da un controllore in retroazione. Confronto sperimentale On-Off, PID, PID in cascata. Corso di Automatica, prof. Alessandro Giuseppi.
+- **Catena:** iPhone 15 Pro (Continuity Camera) → Mac, Python/OpenCV (quota, filtro, dashboard, registrazione) → seriale USB → ESP32 (anelli, macchina a stati, BMP280, servo MG996R) → siringa da 20 ml → pressione nella bottiglia → palombaro.
+- **Frequenze:** anello interno (pressione) 100 Hz · anello esterno (quota) 30 Hz.
+- **Criteri di successo:** RMS di quota < 5 mm su 3 setpoint; gradino di 5 cm con assestamento < 10 s e sovraelongazione < 20 %; disturbo recuperato in < 10 s; fail-safe verso SAFE.
+- **Scadenze:** consegna interna **dom 13 dicembre 2026** (M6) · consegna al prof entro fine dicembre (14–31 dic solo correzioni, niente funzioni nuove). 8 dicembre festivo.
+- **Repository:** GitHub `Morfeus0/Palombaro-di-Cartesio-controllato` (privato), ramo `main`.
+
+## 2. Come lavorare con Gabriele (regole fisse)
+
+1. **Sempre in italiano**, anche dopo lunghe sequenze di strumenti; tutti i passaggi spiegati.
+2. **Il codice lo scrive Claude.** Gabriele decide a parole, non scrive codice.
+3. **Calendario e tagli li decide Gabriele.** Mai tagliare o spostare sottofasi di testa propria: si segue il piano.
+4. **Funziona prima della perfezione:** chiedere solo le sistemazioni necessarie; il resto solo se una misura lo richiede.
+5. **Dopo due prove fallite al banco: diagnosi con una misura**, non un terzo tentativo. Controllare il registro della seriale a ogni messaggio.
+6. **Non proporre mai di chiudere la giornata:** si va avanti finché lo dice lui.
+7. **Istruzioni meccaniche concrete:** un passo alla volta, scritto per intero; per ogni passo il pezzo (e come riconoscerlo), gli attrezzi, le azioni riga per riga, il perché, «finito quando…»; disegni ASCII; mai «davanti/dietro/sopra» per le facce di un pezzo, ma riferimenti visibili (es. «lato orecchia», «lato cilindro») e da che parte sta la testa della vite. Se qualcosa cambia: **CORREZIONE** in cima.
+8. **Dopo ogni commit, sempre `git push`** senza chiedere. Commit in stile `tipo: descrizione` in italiano.
+9. **Aggiornare solo i `.md`**, mai rigenerare i PDF se non richiesto.
+10. **MATLAB:** `matlab -batch` con uscita su file, **mai** in una pipe (`| tail` si blocca).
+11. **Bollettino serale:** quando Gabriele manda il diario della sera si aggiorna **solo** `landing/progresso-dati.js` (pagina Avanzamento); la procedura è nel commento in cima a quel file.
+
+## 3. Stato attuale
+
+**Milestone:** M0 ✔ · M1 ✔ (24 ott) · M2 ✔ (5 nov) · M3 ✔ (5 nov) · **M4 non dichiarata**: criterio superato il 10 nov (88,7 s e 81,9 s entro ±1 cm), ma Gabriele ha deciso il 12 nov di dichiararla solo dopo la sistemazione del servo (4.7) · M5, M6 da fare.
+
+**Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
+
+**Banco:** montaggio vecchio ancora in piedi · firmware **0.2** · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
+
+**Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, partire da «Dove siamo»):
+- fatti i passi 1–4;
+- passo 5 da rifare con la **pinza T04** (la T03 non tiene il disco), file in `hardware/cad-base/da-stampare-pinza-T04/`, stampa attesa ven 4 o sab 5 dicembre;
+- **prossimi: 7** (piastra di giunzione: chiedere prima se è già fatto) e **8** (servo di riserva nella base servo);
+- poi, con la pinza: 5 → 6 → 9; poi 10 (croce a 86°, con ESP32) e 11 (smontaggio del banco vecchio), da preparare insieme;
+- servo di riserva e siringa nuova sono **definitivi** (30 nov); base siringa provata a secco: va bene.
+
+## 4. Prossimi passi (in ordine)
+
+1. Finire la 4.7 (vedi sopra).
+2. **4.4** provando **prima il PI di progetto 0,02 / 0,4**, poi il tarato.
+3. **4.5** → decisione su M4.
+4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
+5. F6: campagna finale, grafici, video, relazione, demo, consegna (M6, 13 dic).
+
+## 5. Questioni aperte (da chiedere a Gabriele a una pausa del montaggio; decide lui)
+
+1. **5.3 filtro α-β:** α = 0,5 → rumore sulla velocità 5 volte più basso, 50 ms di ritardo. Dove eseguirlo (proposta: ESP32, a ogni fotogramma) e se metterlo nel firmware 0.3.
+2. **5.7:** rileggere insieme le sette proprietà del supervisore (relazione cap. 6) e decidere se è chiusa.
+3. **5.4–5.5:** TRACKING nel firmware (stati e comando P) e prova del pannello «Controllo» della dashboard al banco.
+4. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
+5. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
+6. Le pause di `pc/telecamera.py` (carico).
+
+Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
+
+## 6. Numeri da tenere a mente
+
+| Cosa | Valore |
+|---|---|
+| Siringa nuova (misure vere, 2 dic) | disco Ø24 × 1 mm · croce dello stelo 15 mm · flangia–disco a 0 ml 17 mm · cilindro Ø21 · corsa 70 mm · flangia 37,5 × 25 × 2 |
+| Trasmissione | braccio 35 mm · biella rigida 90,15 mm · perni M3×20 con dadi normali (niente autobloccanti) |
+| Servo | messa in fase della croce a 86°; nessun urto da 36° a 146° (pinza T04) |
+| PI pressione | progetto 0,02 / 0,4 · tarato al banco 0,02 / 0,1 |
+| Gioco del vecchio montaggio | ~22° (causa principale del supporto stampato) |
+| Telecamera | ~58,7 fps misurati; indice 0, via Wi-Fi |
+| Budget | ≈ 70 € previsti, tetto 90 € |
+
+## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
+
+- **2 dic** — misure della siringa sbagliate: pinza ridisegnata (T04); base siringa confermata.
+- **30 nov** — servo di riserva e siringa nuova definitivi; banco vecchio montato fino al passo 11.
+- **24 nov** — perni con sole M3×20 e dadi normali; tutto in stampa da `hardware/cad-base/da-stampare definitivo/`.
+- **22 nov** — trasmissione T02 → T03 (braccio universale, correzioni dalle controanalisi).
+- **19 nov** — CAD del supporto inviato al prof; aggiunta la sottofase 4.7; anticipata la F5 non legata al banco; prolunga e attacco allo stantuffo rifatti da nuovo.
+- **12 nov** — M4 rimandata alla sistemazione del servo; criterio invariato (60 s entro ±1 cm).
+- **5 nov** — M2 e M3 raggiunte; F3 chiusa.
+- **1 nov** — protocollo Mac–ESP32 approvato (`docs/protocollo.md` § 9).
+- **18 ott** — siringa da 20 ml al posto della 10 ml.
+
+## 8. Mappa: dove trovare cosa (aprire solo la sezione che serve)
+
+| Serve… | File · sezione |
+|---|---|
+| «Fatto quando» di una sottofase | `Piano operativo/piano-operativo-palombaro.md` · cercare `### 4.7` ecc. (non leggerlo tutto) |
+| Storia di una sessione | `diario.md` · cercare `## 2026-MM-GG` (oltre 1100 righe: mai per intero) |
+| Montaggio 4.7 | `docs/guida-montaggio-4.7.md` |
+| CAD, trasmissioni T03/T04 | `hardware/cad-base/README.md` · sezioni «Trasmissione T03/T04»; modelli `modello.cjs`, `trasmissione.cjs` |
+| Protocollo seriale | `docs/protocollo.md` (§ 9 decisioni, § 10 firmware 0.2) |
+| Firmware ESP32 | `firmware/src/` (PlatformIO) |
+| Lato Mac | `pc/` (`bridge.py`, `telecamera.py`, `filtro_ab.py`, `analisi_f4.py`, `dashboard/`) |
+| Modello e controllori | `analisi/` (`modello.m`, `progetto_controllori.m`, `palombaro.slx`, `parametri.md`) |
+| Relazione | `relazione/` (02 banco · 03 sensori · 04 modello · 05 controllo · 06 supervisore) |
+| Dati e video | `dati/AAAA-MM-GG/` · `media/` |
+| Sito e bollettino | `landing/` (`progresso-dati.js` per il bollettino serale) · test con `node --test tests/` |
+| Hardware, taratura, collegamenti | `hardware/*.md` |
+
+I vecchi `docs/prompt-ripresa-*.md` sono superati da questo file: non servono più per ripartire.
+
+## 9. Come aggiornare questo file (regola per ogni chat)
+
+**Quando:** alla fine di ogni sessione di lavoro, e subito quando succede una di queste cose: un passo del montaggio è fatto, una milestone cambia, Gabriele prende una decisione, una questione aperta si chiude o se ne apre una, cambia un numero del § 6, nasce un file importante.
+
+**Come:**
+1. Cambia la data in cima.
+2. **Sostituisci, non accumulare:** §§ 3, 4 e 5 descrivono *l'oggi*; riscrivili, non aggiungere paragrafi in coda. La storia va nel `diario.md`, non qui.
+3. Nel § 7 aggiungi **una riga** in cima per ogni decisione nuova; oltre le 15 righe togli le più vecchie (restano nel diario).
+4. Nuove regole di lavoro date da Gabriele → § 2, una riga.
+5. Tieni il file **sotto le 200 righe**: è questo che fa risparmiare token a ogni nuova chat.
+6. Commit (`docs: memoria aggiornata …`) e push, insieme al resto del lavoro.
