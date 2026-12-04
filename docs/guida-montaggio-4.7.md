@@ -6,7 +6,7 @@ Decisione del 30 novembre: il **servo di riserva** e la **siringa nuova** sono q
 
 ---
 
-## Dove siamo (2 dicembre, sera)
+## Dove siamo (4 dicembre)
 
 | # | Passo | Stato |
 |---|---|---|
@@ -16,8 +16,8 @@ Decisione del 30 novembre: il **servo di riserva** e la **siringa nuova** sono q
 | 4 | Braccio avvitato sulla squadretta a croce (4 autofilettanti 2,2 × 9,5) | **fatto** |
 | 5 | Pinza sul disco dello stantuffo | **da rifare con la pinza T04**: quella stampata (T03) non tiene il disco |
 | 6 | Perno pinza–biella | **non fatto**: aspetta la pinza T04 |
-| 7 | Unione delle due basi con la piastra di giunzione | **non fatto** (è il prossimo) |
-| 8 | Servo di riserva nella base servo | non fatto |
+| 7 | Unione delle due basi con la piastra di giunzione | **fatto** il 4 dicembre. La base resta appena piegata a V alla giunta: poggia sulla giunta e le due estremità si alzano un poco. Riavvitare premendo non è bastato; si raddrizza al passo 11 (vedi la nota lì) |
+| 8 | Servo di riserva nella base servo | **in corso** (è il prossimo) |
 | 9 | Siringa nelle selle, con fermo flangia e ponticelli | non fatto: dopo i passi 5 e 6 |
 | 10 | Croce sull'alberino del servo, messa in fase a 86° | non fatto: serve l'ESP32 acceso |
 | 11 | Smontaggio del banco vecchio e base fissata alla tavoletta | non fatto |
@@ -222,5 +222,6 @@ Prima di farlo, rileggere `hardware/cad-base/README.md` (perni, fase della squad
 2. Aprire il circuito dell'aria.
 3. Smontare servo coricato, prolunga incollata e asticella.
 4. Fissare la base alla tavoletta con **8 viti da legno** (prefori con un chiodo).
+   - **Nota del 4 dicembre:** la base è appena piegata a V alla giunta. Causa probabile: il «piede d'elefante» dei primi strati sui due lati corti che si toccano. Lì le basi si toccano solo in basso e la piastra, stringendo dall'alto, le fa ruotare. Avvitare per prime le viti più vicine alla giunta, poi le altre alternando le due estremità, un giro per volta, così la base scende in modo uniforme. Se la giunta scricchiola o la piastra si stacca, fermarsi e limare il bordino in basso sui due lati corti.
 
 Poi riprende la 4.7 al banco: corsa a circuito aperto, tenuta, tabella comando → kPa, gioco a passi di 2°.
