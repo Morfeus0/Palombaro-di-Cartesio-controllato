@@ -210,6 +210,9 @@ L'orecchia ha un foro verticale. Visto **da sotto**, si allarga in un incavo ton
 ## Passo 10 · Croce sull'alberino, messa in fase a 86° (da preparare insieme)
 
 Serve l'ESP32 acceso con il servo collegato:
+
+**Perché proprio 86° (chiarito il 4 dicembre).** Il numero è nato sul banco vecchio, con il servo coricato. Nel nuovo supporto però non è una misura: è il **riferimento del progetto**. In `modello.cjs` (`cinematica: centro 86, minimo 36, massimo 146, corsa_centrata`) braccio perpendicolare all'asse della siringa a comando 86, posizione della flangia, arretramento del servo e lunghezza della biella sono calcolati insieme. Così la corsa fra 36 e 146 resta centrata nel cilindro, con 6,75 mm di margine per parte (circa 18,1 / 10,3 / 1,9 ml). Con un altro numero la corsa uscirebbe spostata rispetto a quella calcolata. Il servo di riserva può dare un angolo fisico un po' diverso a parità di comando, ma la messa in fase lo assorbe: conta il **comando**, non l'angolo. La calibrazione invece riparte davvero da zero dopo il montaggio: limiti veri, tabella comando → kPa e gioco.
+
 1. Portare il servo a **86°** in modalità manuale (comando `S,860` sulla seriale).
 2. Infilare la croce sull'alberino, con il braccio orientato come vuole la corsa centrale.
 3. Fissarla con la sua vite centrale, passando nel foro grande del braccio.
