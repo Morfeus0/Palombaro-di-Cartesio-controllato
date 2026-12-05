@@ -26,6 +26,15 @@ class AnalizzaRiga(unittest.TestCase):
         voce = analizza_riga("17:41:40.000 p = 2.481 kPa  T = 179.76 C  servo = 90")
         self.assertEqual(voce["p"], 2.481)
 
+    def test_letture_al_secondo_dalla_riga_A(self):
+        # firmware 0.2 e seguenti: il terzo campo della riga A sono le letture del sensore nell'ultimo secondo
+        voce = analizza_riga("18:00:05.106 $A,524120,2099,100,0,0,0,POWERON,0,1,119,1854,1260*29")
+        self.assertEqual(voce, {"tipo": "evento", "t": "18:00:05.106", "testo": "letture/s: 100"})
+
+    def test_letture_a_zero_con_il_sensore_perso(self):
+        voce = analizza_riga("17:44:48.870 $A,850119,17976,0,0,0,0,POWERON,0,8,119,678,158*11")
+        self.assertEqual(voce["testo"], "letture/s: 0")
+
     def test_ignora_righe_estranee(self):
         for riga in ["", "17:34:58.745 rst:0x1 (POWERON_RESET),boot:0x13", "ets Jul 29 2019", "p = 1 kPa"]:
             with self.subTest(riga=riga):

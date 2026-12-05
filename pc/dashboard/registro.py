@@ -24,7 +24,7 @@ RIGA_PROTOCOLLO = re.compile(r"^(\d\d:\d\d:\d\d\.\d{3}) (\$.+?)\s*$")
 
 
 def _da_protocollo(orario: str, tipo: str, campi: list[str]) -> dict | None:
-    """Misura dalle righe T, evento dalle risposte e dai cambi di stato; le righe A restano solo nel registro."""
+    """Misura dalle righe T, evento dalle risposte e dai cambi di stato; dalla riga A solo le letture al secondo."""
     if tipo == "T" and len(campi) >= 9:
         servo = int(campi[3])
         temperatura = int(campi[8]) / 100 if len(campi) > 8 else 0.0
@@ -33,6 +33,10 @@ def _da_protocollo(orario: str, tipo: str, campi: list[str]) -> dict | None:
     if tipo == "C" and len(campi) >= 5:
         # 5.5: riga dell'anello esterno (firmware 0.2): quota misurata e quota voluta in decimi di mm → cm.
         return {"tipo": "quota", "t": orario, "quota": int(campi[2]) / 100, "rif": int(campi[4]) / 100}
+    if tipo == "A" and len(campi) >= 3 and campi[2].isdigit():
+        # Terzo campo della riga A (firmware 0.2+): letture del sensore nell'ultimo secondo, 0 se il sensore è perso.
+        # Stesso testo della vecchia riga «# letture/s: N» del firmware 0.1, che la pagina sa già mostrare.
+        return {"tipo": "evento", "t": orario, "testo": f"letture/s: {campi[2]}"}
     if tipo == "X" and len(campi) == 3:
         return {"tipo": "evento", "t": orario, "testo": f"stato: {campi[0]} → {campi[1]} ({campi[2]})"}
     if tipo in ("OK", "NO", "V"):
