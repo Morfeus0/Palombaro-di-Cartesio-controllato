@@ -102,7 +102,7 @@ Mancano:
 
 | ID | Storia | Chi | Stima (h) | Dipende da | Accettata quando |
 |---|---|---|---|---|---|
-| E1 | Script della campagna: sequenza fissa di comandi dal Mac, stesse condizioni iniziali, un CSV per prova, indice automatico | C | 1,0 (0,75–1,5) | C5 | prova a vuoto sul registro |
+| E1 | Script della campagna: sequenza fissa di comandi dal Mac, stesse condizioni iniziali, un CSV per prova, indice automatico | C | 1,0 (0,75–1,5) | C5 | **fatto (5 dic):** `pc/campagna.py`, 45 prove in circa 81 minuti più le pause, indice con le metriche dopo ogni prova; prova a vuoto e lettura del registro vero superate. **I guadagni vanno aggiornati dopo le prove D** |
 | E2 | 6.1 campagna: (On-Off, PID, cascata) × (quota fissa, gradino, onda) × (colpetto, schiaccia la bottiglia) × **3 ripetizioni**, con le riprese per il video | B | 3,0 (2,5–4) | D7, E1 | `dati/finale/` con l'indice, tutte le prove valide |
 | E3 | 6.2: metriche (RMS, sovraelongazione, assestamento, recupero), figure con lo stesso stile, tabella confrontata con il foglio A4. Gli script si scrivono durante S3–S5 sui dati di prova; dopo la campagna resta solo da eseguirli e controllarli | C | 2,0 (1,5–3) | E2 | ogni criterio ha valore e verdetto |
 | E4 | 6.3: video di 2–3 minuti (instabilità, On-Off, PID, cascata, disturbi, emergenza), che si capisca senza audio | C | 1,5 (1–2,5) | E2 | `media/video-finale.mp4` |
@@ -167,6 +167,7 @@ Orari con le stime probabili, partendo alle 13:00.
 **Avanzamento:**
 - **S1 in corso** (5 dic): **A1 fatto**, con il passo 6 (perno pinza–biella) che era rimasto indietro; ora A2.
 - **C1, C2 e C3 fatti al computer:** firmware 0.3 caricato sull'ESP32 il 5 dic (`docs/protocollo.md` § 11).
+- **E1 fatto e script di E3 pronto** (5 dic, al computer): `pc/campagna.py` e `pc/metriche.py` (RMS a regime per quota, gradini anche in TRACKING, recupero dai disturbi, errore in TRACKING, oscillazione). Provati sui CSV del 10 novembre: a 10 cm RMS 3,4 mm come nel diario; i gradini col montaggio vecchio non rispettano il criterio (16 s, 23 %). A E3 resta eseguirli sulla campagna e fare le figure.
 - **Banco a Platania** (circa 750 m, stanza 93,7 kPa): **C6 fatto** (firmware 0.3.1, limiti relativi alla stanza, da caricare all'inizio di A2) e storia **A6** (taratura di P1 da zero, relativa alla stanza).
 - C4 aspetta la decisione su α-β e sui limiti di corsa.
 

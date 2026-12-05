@@ -50,7 +50,8 @@ def prepara(corpo: str) -> str:
         raise ValueError(f"{tipo} vuole un numero intero")
     if tipo == "K":
         if not valori or valori[0] not in ANELLI or len(valori) - 1 != ANELLI[valori[0]]:
-            raise ValueError("K vuole P,kp,ki | Z,kp,ki,kd,n | O,isteresi,ampiezza | E,p0 | U,kp,ki,kd,n | G,pa_per_grado")
+            raise ValueError("K vuole P,kp,ki | Z,kp,ki,kd,n | O,isteresi,ampiezza | E,p0 | U,kp,ki,kd,n | G,pa_per_grado"
+                             " | S,stanza_pa")
         if not all(_numero(v) for v in valori[1:]):
             raise ValueError("i guadagni di K sono numeri con il punto, non con la virgola")
     if tipo == "P" and (len(valori) != 4 or valori[0] not in PROFILI or not all(v.isdigit() for v in valori[1:])):
