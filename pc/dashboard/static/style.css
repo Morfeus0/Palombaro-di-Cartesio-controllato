@@ -168,6 +168,10 @@ button:active { transform: translateY(1px); }
 .numero-grande { display: block; font-family: var(--font-numeri); font-size: var(--t-numero); font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
 .comando-dettaglio { color: var(--inchiostro-2); font-size: var(--t-piccolo); margin-top: var(--spazio-2); }
 .comando-dp { display: flex; align-items: baseline; gap: var(--spazio-2); flex-wrap: wrap; margin-top: var(--spazio-2); font-size: var(--t-piccolo); color: var(--inchiostro-2); }
+.comando-stato { display: flex; align-items: baseline; gap: var(--spazio-2); flex-wrap: wrap; margin-top: var(--spazio-1, 0.25rem); font-size: var(--t-piccolo); color: var(--inchiostro-2); }
+.comando-stato strong { font-family: var(--font-numeri); font-weight: 500; color: var(--inchiostro); }
+.comando-stato[data-safe="si"] strong { color: var(--stato-critico); }
+.comando-stato[data-safe="si"] #esci-safe { border-color: var(--stato-critico); color: var(--stato-critico); font-weight: 600; }
 .comando-dp strong { font-family: var(--font-numeri); font-size: 1.25rem; font-weight: 500; color: var(--inchiostro); font-variant-numeric: tabular-nums; }
 
 .corsa { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: var(--spazio-2); padding: var(--spazio-2) 0; min-height: 0; }

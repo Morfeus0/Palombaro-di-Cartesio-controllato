@@ -44,13 +44,16 @@
         </p>
         <p class="comando-dp">Sovrapressione <strong><span id="dp-comando" class="mono">—</span> kPa</strong>
           <button type="button" class="bottone-piccolo" id="azzera-comando">Azzera</button></p>
+        <p class="comando-stato" id="riga-stato-scheda">Stato <strong id="stato-scheda" class="mono">—</strong>
+          <button type="button" class="bottone-piccolo" id="esci-safe"
+                  title="Manda M,MANUALE: la scheda esce da SAFE e torna ad accettare i comandi del servo">Esci da SAFE</button></p>
       </div>
 
       <div class="corsa">
         <p class="corsa-estremo"><strong>Tira</strong> · P1 sale <span class="mono" id="etichetta-min">36°</span></p>
         <div class="corsa-binario">
-          <input id="cursore" class="cursore" type="range" min="36" max="146" step="1" value="86"
-                 aria-label="Angolo del servo: in alto tira, in basso spinge" aria-valuetext="86 gradi">
+          <input id="cursore" class="cursore" type="range" min="36" max="146" step="1" value="91"
+                 aria-label="Angolo del servo: in alto tira, in basso spinge" aria-valuetext="91 gradi">
           <span class="corsa-centro" aria-hidden="true">centro</span>
         </div>
         <p class="corsa-estremo"><strong>Spinge</strong> · P1 scende <span class="mono" id="etichetta-max">146°</span></p>

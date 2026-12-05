@@ -18,10 +18,12 @@ const el = {
   registro: $("stato-registro"), sensore: $("stato-sensore"), letture: $("stato-letture"),
   eventi: $("eventi"), tabella: $("tabella-corpo"), area: $("area-grafici"), suggerimento: $("suggerimento"),
   etichettaMin: $("etichetta-min"), etichettaMax: $("etichetta-max"),
+  statoScheda: $("stato-scheda"), rigaStato: $("riga-stato-scheda"), esciSafe: $("esci-safe"),
 };
+const NOMI_STATI = { M: "MANUALE", C: "CALIBRAZIONE", H: "HOLD", S: "SAFE", T: "TRACKING" };
 
 const stato = {
-  config: { angoloMin: 36, angoloMax: 146, angoloCentro: 86 },
+  config: { angoloMin: 36, angoloMax: 146, angoloCentro: 91 },
   punti: [],         // misure aggregate a 10 Hz: {s, p, T, servo}
   secchio: null,     // aggregazione in corso
   ultima: null,      // ultima misura grezza
@@ -39,7 +41,7 @@ const stato = {
 
 const graficoPressione = new Grafico($("grafico-pressione"), { variabileColore: "--serie-pressione", decimali: 2, minimaAmpiezza: 0.2 });
 const graficoServo = new Grafico($("grafico-servo"), {
-  variabileColore: "--serie-servo", decimali: 0, gradino: true, scalaFissa: [30, 152], tacche: [36, 86, 146],
+  variabileColore: "--serie-servo", decimali: 0, gradino: true, scalaFissa: [30, 152], tacche: [36, 91, 146],
 });
 
 // ---------- utilità ----------
@@ -75,6 +77,7 @@ function aggiungiMisura(v, inDiretta) {
   const limite = s - STORIA_S;
   if (stato.punti.length && stato.punti[0].s < limite) stato.punti = stato.punti.filter((p) => p.s >= limite);
   stato.ultima = { ...v, s };
+  if (v.stato) mostraStatoScheda(v.stato);
   if (stato.riferimento === null) stato.riferimento = v.p;
   if (inDiretta) { stato.arrivo = Date.now(); stato.sensoreAssente = false; }
   // dal firmware 0.1 il servo è null finché non riceve il primo comando (all'accensione resta fermo)
@@ -152,6 +155,26 @@ function impostaCursore(angolo) {
   el.ml.textContent = numero(stimaMl(angolo), 1);
 }
 
+// In SAFE la scheda rifiuta i comandi del servo (NO,S,SAFE): la riga dello stato diventa rossa e il pulsante
+// «Esci da SAFE» manda M,MANUALE. Il servo resta dov'è finché non arriva un nuovo comando.
+function mostraStatoScheda(lettera) {
+  el.statoScheda.textContent = NOMI_STATI[lettera] ?? lettera;
+  el.rigaStato.dataset.safe = lettera === "S" ? "si" : "";
+}
+
+async function esciDaSafe() {
+  try {
+    const risposta = await fetch("/api/protocollo", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ comando: "M,MANUALE" }),
+    });
+    const corpo = await risposta.json();
+    if (!risposta.ok) throw new Error(corpo.errore || `errore ${risposta.status}`);
+    mostraEsito("Chiesto MANUALE: quando lo stato non è più SAFE il servo accetta di nuovo i comandi.");
+  } catch (errore) {
+    mostraEsito(`Uscita da SAFE non mandata: ${errore instanceof Error ? errore.message : "errore sconosciuto"}.`, "critico");
+  }
+}
+
 function mostraEsito(testo, livello = "") {
   el.esito.textContent = testo;
   el.esito.dataset.livello = livello;
@@ -208,6 +231,7 @@ function preparaComandi() {
   };
   $("azzera").addEventListener("click", azzera);
   $("azzera-comando").addEventListener("click", azzera);
+  el.esciSafe.addEventListener("click", esciDaSafe);
 
   // In alto si tira, in basso si spinge: freccia su = angolo più piccolo.
   document.addEventListener("keydown", (e) => {
