@@ -35,14 +35,14 @@
 
 **Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
-**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,7 kPa** contro 100,6–101,6 di Roma. P1 tarato a Roma (soglia 99,12 kPa assoluti il 10 nov) qui galleggia: serve circa +5,5 kPa, oltre la corsa della siringa → **ritarare P1** prima della 4.4. Supporto stampato sulla tavoletta (5 dic) · firmware **0.2** (0.3 pronta) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
+**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,7 kPa** contro 100,6–101,6 di Roma. P1 tarato a Roma (soglia 99,12 kPa assoluti il 10 nov) qui galleggia: serve circa +5,5 kPa, oltre la corsa della siringa → **ritarare P1** prima della 4.4. Supporto stampato sulla tavoletta (5 dic) · firmware **0.3 caricato** il 5 dic (la B2 fa da prova di non regressione; se qualcosa non va si ricarica la 0.2) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
 - **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco; centro meccanico a comando **91** (mandato dalla dashboard);
 - mancano le misure della 4.7 (A2–A5: limiti, tenuta, comando → kPa, gioco);
-- sensore BMP280 scollegato; sull'ESP32 c'è `prova_banco`: **ricaricare il firmware 0.2** prima delle prove (A2).
+- croce del servo smontata e rimessa a mano: verificare il centro con `S,910` (91 oppure 91 ± 14,4); siringa girata verso il basso, quindi la corsa si misura in mm con il righello.
 
-**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Compilato e provato sul Mac (43 + 161 test), **non ancora caricato**: si carica in C5, dopo M4 con la 0.2.
+**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Compilato e provato sul Mac (43 + 161 test), **caricato sull'ESP32 il 5 dic**: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms).
 
 **Piano di chiusura del 5 dicembre:** `docs/piano-chiusura-5-dicembre.md` (backlog agile, stime, sprint S1–S6). Lavoro totale stimato 22,3 h (al banco 12,55), percorso critico circa 14,3 h: chiudere tutto in giornata non è realistico; le decisioni del § 7 di quel file spettano a Gabriele.
 
