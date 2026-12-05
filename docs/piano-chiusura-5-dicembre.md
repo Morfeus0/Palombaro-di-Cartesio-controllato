@@ -48,9 +48,9 @@ Legenda «chi»: **B** = al banco (Gabriele, con Claude che guida e legge il reg
 | A4 | Tenuta dopo aver staccato e riattaccato il tubo (almeno 70 % dopo 10 minuti) | B | 0,3 (0,25–1) | A2 | percentuale misurata |
 | A5 | Tabella comando → kPa e ripetibilità su 5 andate e ritorni; **gioco** a passi di 2° | B | 0,6 (0,5–1) | A3 | ±25 Pa; gioco in gradi, confrontato con 22° (10 nov) e 10° (23 ott) |
 
-| A6 | **Ritarare P1 per la quota di Platania** (aggiunta il 5 dic): stanza a 93,7 kPa invece di circa 101, quindi P1 (soglia 99,12 kPa assoluti il 10 nov) galleggia e servirebbero circa +5,5 kPa, oltre la corsa della siringa. Strada da decidere (Gabriele): rame in più su P1, oppure circuito precaricato | B | 0,75 (0,5–1,5) | A3 | soglia di P1 fra +1 e +2,5 kPa sopra la stanza, misurata |
+| A6 | **Tarare P1 da zero** (aggiunta il 5 dic): P1 era stato svuotato per conservarlo, quindi la taratura si rifà comunque. Obiettivo **relativo alla stanza**, valido a qualsiasi quota: soglia circa 0,75 kPa sotto la stanza (`hardware/taratura-palombaro.md`, «Taratura a qualsiasi quota»). Si rifà a ogni cambio di quota (Roma ↔ Platania: 7 kPa) | B | 1,0 (0,75–2) | A3 | `pc/chiusura.py` con la stanza e la p0 della CALIBRAZIONE dice «Chiudi il circuito a …» |
 
-**Totale epica A: 3,55 h (2,6–6,75).**
+**Totale epica A: 3,8 h (2,85–7,25).**
 
 ### Epica B · Controllo base sul supporto nuovo (4.4, 4.5 → M4)
 
@@ -79,6 +79,7 @@ Mancano:
 | C2 | Stato **TRACKING** e comando `P` (profili a gradini e a onda), come già verificato nel modello del supervisore | C | 1,0 (0,75–1,5) | — | test del supervisore e del protocollo superati |
 | C3 | Misure real-time nel firmware: periodo vero del ciclo (irregolarità) e tempo di calcolo (carico), nella telemetria | C | 0,5 (0,3–0,75) | — | colonne nuove nel CSV del ponte |
 | C4 | Filtro **α-β** sull'ESP32 (solo se Gabriele lo decide: è una questione aperta) e limiti di corsa nuovi (se decisi in A3) | C | 0,5 (0,3–0,75) | decisione di Gabriele, A3 | test superati |
+| C6 | **Firmware 0.3.1** (5 dic): limiti di pressione rispetto alla stanza misurata (`PRESSIONE` = stanza + 5 kPa, lettura oltre 6 kPa sotto la stanza = `SENSORE`, sensore accettato da 70 kPa, `K,S`), e `pc/chiusura.py` per il comando di chiusura del circuito | C | 0,75 | — | **fatto**: 47 test del firmware, 161 + 7 Python, compilato (`docs/protocollo.md` § 12) |
 | C5 | Caricare la 0.3 e fare la prova di non regressione: la 4.5 ripetuta dà lo stesso verdetto della 0.2 | B | 0,3 (0,2–0,5) | C1–C4, B2 | stesso verdetto della B2 |
 
 **Totale epica C: 3,3 h (2,3–5), di cui solo 0,3 al banco.**
@@ -165,7 +166,8 @@ Orari con le stime probabili, partendo alle 13:00.
 
 **Avanzamento:**
 - **S1 in corso** (5 dic): **A1 fatto**, con il passo 6 (perno pinza–biella) che era rimasto indietro; ora A2.
-- **C1, C2 e C3 fatti al computer:** firmware 0.3 compilato e provato sul Mac, non ancora caricato (`docs/protocollo.md` § 11).
+- **C1, C2 e C3 fatti al computer:** firmware 0.3 caricato sull'ESP32 il 5 dic (`docs/protocollo.md` § 11).
+- **Banco a Platania** (circa 750 m, stanza 93,7 kPa): **C6 fatto** (firmware 0.3.1, limiti relativi alla stanza, da caricare all'inizio di A2) e storia **A6** (taratura di P1 da zero, relativa alla stanza).
 - C4 aspetta la decisione su α-β e sui limiti di corsa.
 
 **Giornaliero** (2 minuti, all'inizio di ogni sprint): cosa è fatto, cosa si fa ora, cosa blocca. Prima di dire qualunque cosa leggo il registro della seriale.

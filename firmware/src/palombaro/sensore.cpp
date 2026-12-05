@@ -31,13 +31,14 @@ int leggiRegistro(uint8_t registro) {
 // intermittente, chip riavviato o guasto (19 e 21 ottobre: 2,48 kPa e 179,76 °C; 1 novembre: 85,51 kPa e 25,30 °C).
 // Una lettura non credibile porta in SAFE con il motivo SENSORE (decisione 10 della 2.4).
 // Limiti larghi apposta: devono scartare i guasti, non fermare il banco per il meteo o per un tappo scaldato.
-// - pressione: stanza tra 100,5 e 101,6 kPa finora, fino a 3 kPa in meno con il brutto tempo e +4 kPa di siringa
-//   (la sovrapressione vera ha il suo controllo, a 106,5 kPa); 110 kPa è il fondo scala del BMP280;
+// - pressione: a Roma la stanza era fra 100,5 e 101,6 kPa, a Platania (circa 750 m, 5 dic) 93,7 kPa. Dalla 0.3.1 il
+//   limite basso è 70 kPa (circa 3000 m): il banco deve funzionare a qualsiasi quota. Sovrapressione e letture
+//   molto sotto la stanza le controlla il supervisore rispetto alla stanza misurata; 110 kPa è il fondo scala;
 // - temperatura: nel tappo 21–27 °C, 39 °C la sera del 1 novembre con il chip scaldato da SDO libero ma la pressione
 //   giusta: si accetta, perché è la pressione che serve al controllo.
-// Le firme dei guasti cadono fuori: 2,48 kPa (bus rotto) e 85,51 kPa (chip riavviato) per la pressione, 179,76 °C per
-// la temperatura.
-constexpr float PRESSIONE_MIN_PA = 90000.0f;
+// Le firme dei guasti: 2,48 kPa (bus rotto) e 179,76 °C cadono fuori qui; 85,51 kPa (chip riavviato) lo ferma il
+// supervisore (più di 6 kPa sotto la stanza) e, entro un secondo, sano() che trova il chip non più in modo normale.
+constexpr float PRESSIONE_MIN_PA = 70000.0f;
 constexpr float PRESSIONE_MAX_PA = 110000.0f;
 constexpr float TEMPERATURA_MIN_C = 0.0f;
 constexpr float TEMPERATURA_MAX_C = 50.0f;

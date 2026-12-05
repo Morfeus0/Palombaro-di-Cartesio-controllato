@@ -4,6 +4,49 @@
 > Questi valori sostituiranno i parametri provvisori del modello (`landing/sim.js`: massa 3,04 g,
 > volume del materiale 1,0 ml, bolla 2,1 ml) nella 3.2.
 
+## Taratura a qualsiasi quota (5 dicembre, Platania)
+
+**Perché serve.** P1 si stacca dal fondo a una pressione **assoluta**, la soglia p0: dipende da quanta aria ha dentro
+(e un po' dalla temperatura dell'acqua, circa 0,3 kPa per grado), non da dove si trova il banco. La siringa invece
+lavora **attorno alla pressione della stanza**, che cambia con la quota (Roma 100,5–101,6 kPa, Platania 93,7 kPa:
+7 kPa in meno) e con il tempo (1–2 kPa). Quindi:
+
+- conta la differenza **soglia − stanza**, non la soglia da sola;
+- a ogni sessione il **comando a cui si chiude il circuito** si sceglie con `pc/chiusura.py`;
+- se la differenza è troppo grande, nessun comando basta e P1 va ritarato: succede **a ogni cambio di quota**
+  (un P1 tarato a Platania a Roma è 7 kPa troppo pesante, e al contrario).
+
+**Obiettivo: soglia circa 0,75 kPa sotto la stanza** (va bene da circa 3 kPa sotto a 1,5 kPa sopra). Così:
+- la fascia di lavoro (da soglia − 0,5 a soglia + 2 kPa) sta al centro della corsa, con il circuito chiuso vicino a 91;
+- a circuito aperto P1 ha un equilibrio instabile a circa **7–8 cm dal fondo**: sopra risale, sotto va a fondo.
+
+**Prova veloce senza siringa** (bottiglia G piena, tappo tolto o tubo A staccato):
+1. Metti P1 in superficie: deve **galleggiare**.
+2. Spingilo giù con lo spiedino fino a circa 5 cm dal fondo e lascialo: deve **andare a fondo**.
+3. Riportalo su, spingilo fino a circa 10 cm dal fondo e lascialo: deve **risalire**.
+- Va sempre a fondo, anche lasciato a 10 cm: troppo pesante (soglia troppo bassa): un po' d'acqua fuori, o meno rame.
+- Risale sempre, anche lasciato a 5 cm: troppo leggero (soglia troppo alta): più acqua dentro, o 2 mm di rame alla volta.
+- Ogni centimetro di quota dell'equilibrio vale circa 0,1 kPa di soglia.
+
+**Prova vera con il circuito chiuso:** si chiude il circuito al centro 91 (tubo A staccato, servo a 91, poi infilare il
+tubo), CALIBRAZIONE dà p0, e poi:
+
+```
+.venv/bin/python pc/chiusura.py --stanza <kPa> --soglia <p0 in kPa> [--pa-grado <misurati nella 4.7>]
+```
+
+Risponde «Chiudi il circuito a …» (se il comando proposto è lontano da 91, si richiude lì e si rifà la CALIBRAZIONE),
+oppure «P1 troppo leggero/pesante: la soglia deve scendere/salire di almeno … kPa». La stanza la scrive il firmware
+0.3.1 all'accensione (riga `# stanza = … Pa`).
+
+**Esempi:**
+
+| Banco | Stanza | Soglia di P1 | Esito di `pc/chiusura.py` |
+|---|---|---|---|
+| Roma, 10 nov | 100,64 kPa | 99,12 (−1,52) | chiudere a 113 (quel giorno: 116) |
+| Platania, P1 di Roma | 93,66 | 99,12 (+5,46) | troppo leggero, giù di almeno 3,8 kPa |
+| Platania, P1 tarato sull'obiettivo | 93,66 | 92,90 (−0,76) | chiudere a 91, fascia di lavoro fra i comandi 53 e 128 |
+
 ## Formule
 
 | Grandezza | Come si ottiene |

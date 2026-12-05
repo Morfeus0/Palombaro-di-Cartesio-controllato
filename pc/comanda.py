@@ -13,6 +13,7 @@ Comandi del firmware 0.2 (e, segnati 0.3, quelli aggiunti il 5 dicembre):
   K,E,<p0 Pa>                                     equilibrio con P1 sul fondo, senza calibrare
   K,U,<kp °/cm>,<ki °/(cm·s)>,<kd °·s/cm>,<N>     0.3: PID su un anello, quota → servo (e lo sceglie)
   K,G,<Pa per grado>                              0.3: pendenza comando → pressione per il PID su un anello
+  K,S,<Pa>                                        0.3.1: pressione della stanza (di solito la misura da sola)
   P,GRADINI|ONDA,<centro dmm>,<ampiezza dmm>,<periodo ms>   0.3: profilo, da HOLD entra in TRACKING
   S,<decimi di grado> | E | V                     servo in MANUALE, emergenza, versione
 """
@@ -25,7 +26,7 @@ from protocollo import componi
 
 TIPI = {"M", "R", "K", "S", "E", "V", "P"}
 STATI = {"MANUALE", "CALIBRAZIONE", "HOLD", "SAFE"}
-ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1, "U": 4, "G": 1}      # quanti numeri vuole ogni K (U e G: firmware 0.3)
+ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1, "U": 4, "G": 1, "S": 1}  # numeri di ogni K (U, G: 0.3; S: 0.3.1)
 PROFILI = {"GRADINI", "ONDA"}                                     # P (firmware 0.3, sottofase 5.4)
 
 

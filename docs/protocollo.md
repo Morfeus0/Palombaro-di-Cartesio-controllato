@@ -210,7 +210,7 @@ la calibrazione si annulla → SAFE (`PARTENZA_BASSA`). Si riparte con la pressi
 3. **PID come regolatore predefinito in HOLD** (già così nel firmware: `usaOnOff = false`). Il solo P e il PD della 4.5
    si scelgono con `K,Z` (ki = 0, e kd = 0 per il solo P), l'On-Off con `K,O`.
 
-## 11. Firmware 0.3 (5 dicembre, Claude, compilato e provato sul Mac, non ancora al banco)
+## 11. Firmware 0.3 (5 dicembre, Claude, caricato sull'ESP32 il 5 dicembre)
 
 Aggiunge alla 0.2 tre cose del piano di chiusura (`docs/piano-chiusura-5-dicembre.md`, storie C1–C3), senza cambiare il
 formato delle righe esistenti: la riga `A` ha due campi in fondo.
@@ -231,3 +231,30 @@ formato delle righe esistenti: la riga `A` ha due campi in fondo.
 Prove sul Mac: 43 test (`pio test -e protocollo`: 5 nuovi sui profili, 5 sul PID su un anello) e 161 test Python
 (`comanda.py` accetta `P`, `K,U`, `K,G`; il ponte registra la quota voluta anche in TRACKING).
 
+
+## 12. Firmware 0.3.1 (5 dicembre, Claude, compilato e provato sul Mac, non ancora caricato)
+
+**Perché:** il 5 dicembre il banco è a Platania, circa 750 m, con la stanza a **93,7 kPa** invece dei 100,5–101,6 di
+Roma. Il progetto deve funzionare **a qualsiasi quota**. Nella 0.3 due limiti erano numeri assoluti pensati per Roma:
+
+- la soglia `PRESSIONE` a 106,5 kPa: a Platania voleva dire +12,8 kPa sopra la stanza invece dei +5 della decisione 9;
+- il controllo di plausibilità del sensore, che scartava sotto 90 kPa: a 1000 m, o a Platania con il brutto tempo, il
+  sensore sarebbe sembrato guasto e il banco sarebbe andato in SAFE.
+
+**Cosa cambia:**
+
+| Cosa | 0.3 | 0.3.1 |
+|---|---|---|
+| Pressione della stanza | non misurata | media di 50 letture dopo l'accensione (scartate le prime 10): pronta in circa 0,6 s, riga `# stanza = … Pa (misurata)`. Si può scrivere con `K,S` |
+| `PRESSIONE` (SAFE) | oltre 106,5 kPa assoluti | oltre **stanza + 5 kPa** (decisione 9); finché la stanza non è nota resta 106,5 kPa |
+| Lettura molto bassa | sotto 90 kPa: `SENSORE` | sotto 70 kPa (circa 3000 m): `SENSORE`; e, nel supervisore, più di **6 kPa sotto la stanza**: `SENSORE` (la siringa ne toglie al massimo circa 4; la firma del chip riavviato del 1 novembre, 85,51 kPa, resta fermata) |
+| `K,E` | fra 90 e 110 kPa | fra 70 e 110 kPa |
+| `K,S` | — | **nuovo:** `K,S,<Pa>`, pressione della stanza fra 70 e 110 kPa; risposta `OK,K` e riga `# stanza = … Pa (da K,S)` |
+| `V` | `0.3,1` | `0.3.1,1` (il protocollo non cambia: nessuna riga nuova, solo un valore di `K`) |
+
+**Attenzione:** la stanza si misura all'accensione con il servo fermo (nessun impulso finché il Mac non manda `S`, `M` o
+`E`). Se l'ESP32 si riavvia con il circuito chiuso e in pressione, la stanza esce più alta: controllare la riga
+`# stanza` e, se serve, correggerla con `K,S` (il valore si legge con il tubo A staccato).
+
+Prove sul Mac: 47 test (`pio test -e protocollo`: 4 nuovi nel supervisore, con i numeri di Platania e di Roma) e
+161 test Python (`comanda.py` accetta `K,S`). Compilato per l'ESP32 (`pio run -e palombaro`).

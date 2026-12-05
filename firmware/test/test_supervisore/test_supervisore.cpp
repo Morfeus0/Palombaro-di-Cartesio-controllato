@@ -85,6 +85,66 @@ void test_pressione_e_sensore_valgono_anche_in_manuale() {
   assertMotivo("SENSORE", motivoSafe(in, s));
 }
 
+// 5 dic, Platania (circa 750 m): stanza a 93,66 kPa. Il limite di sovrapressione (decisione 9, +5 kPa) è rispetto
+// alla stanza misurata, non un numero fisso pensato per Roma: il banco deve funzionare a qualsiasi quota.
+void test_pressione_relativa_alla_stanza() {
+  const Soglie s;
+  Ingressi in = tuttoBene(Stato::HOLD);
+  in.pressioneStanzaPa = 93660.0f;
+  in.pressionePa = 98600.0f;                        // +4,94 kPa
+  assertMotivo(nullptr, motivoSafe(in, s));
+  in.pressionePa = 98700.0f;                        // +5,04 kPa: col limite fisso di Roma (106,5) non scatterebbe
+  assertMotivo("PRESSIONE", motivoSafe(in, s));
+  in.pressioneStanzaPa = 101500.0f;                 // a Roma resta come prima
+  in.pressionePa = 106400.0f;
+  assertMotivo(nullptr, motivoSafe(in, s));
+  in.pressionePa = 106600.0f;
+  assertMotivo("PRESSIONE", motivoSafe(in, s));
+}
+
+void test_senza_stanza_vale_il_limite_fisso() {
+  // Nei primi 0,6 s dopo l'accensione la stanza non è ancora misurata: resta il limite fisso di prima.
+  const Soglie s;
+  Ingressi in = tuttoBene(Stato::MANUALE);
+  in.pressioneStanzaPa = 0.0f;
+  in.pressionePa = 106400.0f;
+  assertMotivo(nullptr, motivoSafe(in, s));
+  in.pressionePa = 106600.0f;
+  assertMotivo("PRESSIONE", motivoSafe(in, s));
+}
+
+void test_lettura_molto_sotto_la_stanza_e_sensore() {
+  // 1 nov: chip riavviato, 85,51 kPa. Il limite assoluto del sensore ora è largo (si va anche in montagna):
+  // una lettura così, molto sotto la stanza, la ferma il supervisore. La siringa toglie al massimo circa 4 kPa.
+  const Soglie s;
+  Ingressi in = tuttoBene(Stato::MANUALE);
+  in.pressioneStanzaPa = 93660.0f;
+  in.pressionePa = 85510.0f;
+  assertMotivo("SENSORE", motivoSafe(in, s));
+  in.pressionePa = 88000.0f;                        // −5,66 kPa: ancora credibile
+  assertMotivo(nullptr, motivoSafe(in, s));
+  in.pressioneStanzaPa = 101500.0f;
+  in.pressionePa = 85510.0f;
+  assertMotivo("SENSORE", motivoSafe(in, s));
+}
+
+void test_stima_della_stanza() {
+  // Media di STANZA_CAMPIONI letture dopo averne scartate STANZA_SCARTATE (le prime dopo l'avvio del chip).
+  StimaStanza st;
+  for (uint32_t i = 0; i < STANZA_SCARTATE; i++) aggiungiLettura(st, 85510.0f);   // valori di avvio, scartati
+  TEST_ASSERT_FALSE(st.nota());
+  for (uint32_t i = 0; i < STANZA_CAMPIONI - 1; i++) aggiungiLettura(st, i % 2 ? 93665.0f : 93655.0f);
+  TEST_ASSERT_FALSE(st.nota());
+  aggiungiLettura(st, 93660.0f);
+  TEST_ASSERT_TRUE(st.nota());
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 93660.0f, st.pressionePa);
+  aggiungiLettura(st, 99000.0f);                    // dopo: la stanza non cambia più da sola
+  TEST_ASSERT_FLOAT_WITHIN(1.0f, 93660.0f, st.pressionePa);
+  impostaStanza(st, 101500.0f);                     // comando K,S: la scrive una persona
+  TEST_ASSERT_TRUE(st.nota());
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 101500.0f, st.pressionePa);
+}
+
 void test_in_safe_nessun_nuovo_motivo() {
   const Soglie s;
   Ingressi in = tuttoBene(Stato::SAFE);
@@ -112,6 +172,10 @@ int main() {
   RUN_TEST(test_mac_muto_conta_solo_negli_stati_automatici);
   RUN_TEST(test_telecamera_muta_e_p1_perso);
   RUN_TEST(test_pressione_e_sensore_valgono_anche_in_manuale);
+  RUN_TEST(test_pressione_relativa_alla_stanza);
+  RUN_TEST(test_senza_stanza_vale_il_limite_fisso);
+  RUN_TEST(test_lettura_molto_sotto_la_stanza_e_sensore);
+  RUN_TEST(test_stima_della_stanza);
   RUN_TEST(test_in_safe_nessun_nuovo_motivo);
   RUN_TEST(test_errore_grande_troppo_a_lungo);
   return UNITY_END();

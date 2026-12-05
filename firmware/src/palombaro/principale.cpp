@@ -29,7 +29,7 @@ namespace {
 
 using supervisore::Stato;
 
-constexpr const char* VERSIONE = "0.3";
+constexpr const char* VERSIONE = "0.3.1";  // 0.3.1 (5 dic): limiti di pressione rispetto alla stanza
 constexpr int VERSIONE_PROTOCOLLO = 1;
 constexpr uint32_t BAUD = 460800;                 // decisione 1
 constexpr uint32_t PERIODO_MS = 10;               // 100 Hz
@@ -68,6 +68,8 @@ controllo::OnOff onOff{0.005f, 700.0f};
 // 0.3: PID su un anello (quota → servo). Guadagni iniziali: quelli della cascata divisi per la pendenza della
 // tabella comando → pressione (circa 36 Pa/°, 0,16 ml/°); la pendenza vera arriva dalla 4.7 con K,G.
 constexpr float PA_PER_GRADO_INIZIALE = 36.0f;
+constexpr float PRESSIONE_MIN_PA = 70000.0f;   // K,E e K,S (0.3.1: era 90 kPa, troppo stretto in montagna)
+constexpr float PRESSIONE_MAX_PA = 110000.0f;
 controllo::UnAnello unAnello{controllo::Pid{47500.0f / PA_PER_GRADO_INIZIALE, 1190.0f / PA_PER_GRADO_INIZIALE,
                                             40000.0f / PA_PER_GRADO_INIZIALE, 10.0f, 0.03f, 0.0f, 0.0f},
                              PA_PER_GRADO_INIZIALE, siringa::DECIMI_MIN / 10.0f, siringa::DECIMI_MAX / 10.0f};
@@ -76,6 +78,7 @@ Esterno esterno = Esterno::PID;
 profilo::Profilo prof{profilo::Tipo::GRADINI, 0.07f, 0.03f, 20000};
 uint32_t inizioProfiloMs = 0;
 supervisore::Soglie soglie;
+supervisore::StimaStanza stanza;   // 0.3.1: pressione della stanza, per i limiti del supervisore
 calibrazione::Parametri parCalibrazione;
 calibrazione::Stato statoCalibrazione;
 
@@ -295,7 +298,8 @@ void scegliEsterno(Esterno nuovo) {
 }
 
 // K,P,kp,ki (°/Pa, °/(Pa·s)) · K,Z,kp,ki,kd,n (Pa/cm, Pa/(cm·s), Pa·s/cm, 1/s) · K,O,isteresi_mm,ampiezza_Pa
-// · K,E,p0_Pa · 0.3: K,U,kp,ki,kd,n (°/cm, °/(cm·s), °·s/cm, 1/s) · K,G,pa_per_grado.
+// · K,E,p0_Pa · 0.3: K,U,kp,ki,kd,n (°/cm, °/(cm·s), °·s/cm, 1/s) · K,G,pa_per_grado · 0.3.1: K,S,stanza_Pa.
+// Pressioni assolute accettate fra 70 e 110 kPa: dal livello del mare a circa 3000 m (110 kPa è il fondo scala).
 // Z, O e U scelgono anche quale anello esterno usare in HOLD e TRACKING.
 void comandoGuadagni(const protocollo::Messaggio& m) {
   float v[4] = {0, 0, 0, 0};
@@ -318,8 +322,11 @@ void comandoGuadagni(const protocollo::Messaggio& m) {
     scegliEsterno(Esterno::UN_ANELLO);
   } else if (anello == 'G' && valori == 1 && v[0] >= 5.0f && v[0] <= 500.0f) {
     unAnello.paPerGrado = v[0];
-  } else if (anello == 'E' && valori == 1 && v[0] > 90000.0f && v[0] < 110000.0f) {
+  } else if (anello == 'E' && valori == 1 && v[0] >= PRESSIONE_MIN_PA && v[0] <= PRESSIONE_MAX_PA) {
     p0 = v[0]; p0Noto = true;
+  } else if (anello == 'S' && valori == 1 && v[0] >= PRESSIONE_MIN_PA && v[0] <= PRESSIONE_MAX_PA) {
+    supervisore::impostaStanza(stanza, v[0]);
+    Serial.printf("# stanza = %ld Pa (da K,S)\n", lroundf(stanza.pressionePa));
   } else {
     invia("NO,K,FUORI_LIMITI");
     return;
@@ -387,6 +394,10 @@ void leggiSensore() {
     return;                                       // il supervisore porta in SAFE (SENSORE)
   }
   cont.letture++;
+  if (!stanza.nota()) {
+    supervisore::aggiungiLettura(stanza, ultima.pressionePa);
+    if (stanza.nota()) Serial.printf("# stanza = %ld Pa (misurata)\n", lroundf(stanza.pressionePa));
+  }
 }
 
 // pid_p, pid_i, pid_d in Pa con la cascata (con l'On-Off: la correzione e due zeri), in gradi con il PID su un anello.
@@ -463,6 +474,7 @@ void sorveglia(uint32_t tMs) {
   in.vista = quota.vista;
   in.pressionePa = ultima.pressionePa;
   in.sensoreOk = sensoreOk;
+  in.pressioneStanzaPa = stanza.pressionePa;
   in.msErroreGrande = msErroreGrande;
   const char* motivo = supervisore::motivoSafe(in, soglie);
   if (motivo != nullptr) entraInSafe(motivo);

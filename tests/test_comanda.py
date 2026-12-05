@@ -16,7 +16,7 @@ from protocollo import analizza  # noqa: E402
 class Prepara(unittest.TestCase):
     def test_righe_valide_con_controllo(self):
         for corpo in ("M,CALIBRAZIONE", "R,1000", "K,Z,475,11.9,400,10", "K,P,0.02,0.4", "K,E,101640", "E", "V",
-                      "K,U,13.2,0.33,11.1,10", "K,G,36", "P,ONDA,700,300,40000", "P,GRADINI,700,300,20000"):
+                      "K,U,13.2,0.33,11.1,10", "K,G,36", "K,S,93660", "P,ONDA,700,300,40000", "P,GRADINI,700,300,20000"):
             riga = co.prepara(corpo)
             self.assertTrue(riga.startswith("$") and "*" in riga)
             tipo, campi = analizza(riga)                         # il controllo torna
@@ -24,7 +24,7 @@ class Prepara(unittest.TestCase):
 
     def test_errori_di_battitura_fermati_prima_della_scheda(self):
         for corpo in ("M,HOLDD", "R,10.5", "K,Z,475,11,400", "K,Z,475,11,400,1O", "X,1", "E,1", "K,P,0,02,0.4",
-                      "P,RAMPA,700,300,40000", "P,ONDA,7.0,300,40000", "P,ONDA,700,300", "K,U,13,0.3,11", "K,G"):
+                      "P,RAMPA,700,300,40000", "P,ONDA,7.0,300,40000", "P,ONDA,700,300", "K,U,13,0.3,11", "K,G", "K,S"):
             with self.assertRaises(ValueError, msg=corpo):
                 co.prepara(corpo)
 
