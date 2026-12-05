@@ -38,7 +38,7 @@
 **Banco:** montaggio vecchio in smontaggio (passo 11, 5 dic) · firmware **0.2** (0.3 pronta) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
-- fatti i passi 1–10: pinza **T04** montata il 5 dic, si incastra e non ha gioco; centro meccanico a comando **91** (mandato dalla dashboard);
+- fatti i passi 1–5 e 7–10: pinza **T04** montata il 5 dic, si incastra e non ha gioco; **passo 6 (perno pinza–biella) da fare**; centro meccanico a comando **91** (mandato dalla dashboard);
 - **manca il passo 11** (smontaggio del banco vecchio, base sulla tavoletta) e poi le misure della 4.7 (limiti, tenuta, comando → kPa, gioco);
 - sensore BMP280 scollegato; sull'ESP32 c'è `prova_banco`: **ricaricare il firmware 0.2** prima delle prove (A2).
 

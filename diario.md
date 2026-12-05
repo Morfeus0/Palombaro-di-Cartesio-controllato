@@ -1120,7 +1120,7 @@ Sera (circa 20:15–22:40, Claude al computer, non contato): video di M4 con Hyp
 
 ## 2026-12-05 · pinza T04 montata, piano di chiusura, firmware 0.3
 
-**Gabriele:** arrivata la pinza T04: si incastra sul disco e non ha gioco; supporto servo–siringa completo (passi 5, 6, 9). Il comando 91 della messa in fase del 4 dicembre l'aveva mandato dalla dashboard (nel registro non compare perché si era fermato alle 16:05). Vuole chiudere il progetto in giornata, esclusi relazione e presentazione, «nel migliore ordine più efficiente possibile».
+**Gabriele:** arrivata la pinza T04: si incastra sul disco e non ha gioco; passi 5 e 9 fatti; il passo 6 (perno pinza–biella) si fa insieme al passo 11. Il comando 91 della messa in fase del 4 dicembre l'aveva mandato dalla dashboard (nel registro non compare perché si era fermato alle 16:05). Vuole chiudere il progetto in giornata, esclusi relazione e presentazione, «nel migliore ordine più efficiente possibile».
 
 **Claude:** piano agile in `docs/piano-chiusura-5-dicembre.md` (5 epiche, 22,3 h di lavoro, 12,55 al banco, percorso critico circa 14,3 h). Mentre Gabriele fa il passo 11 (A1), **firmware 0.3** (storie C1–C3, `docs/protocollo.md` § 11): stato TRACKING con i profili `P` (GRADINI, ONDA, ritorno automatico in HOLD), PID su un anello `K,U` con feedforward dalla retta comando → pressione (`K,G`) per il confronto della 5.2, tempo di calcolo del ciclo nella riga `A` per la 5.6. Compilato (RAM 6,9 %, flash 25 %), 43 test sul Mac e 161 test Python superati; `comanda.py` e ponte aggiornati. Non ancora caricato sulla scheda.
 

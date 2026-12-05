@@ -17,7 +17,7 @@ Decisione del 30 novembre: il **servo di riserva** e la **siringa nuova** sono q
 | 3 | Perno braccio–biella (M3×20, due dadi serrati sul braccio) | **fatto**, controllato su video |
 | 4 | Braccio avvitato sulla squadretta a croce (4 autofilettanti 2,2 × 9,5) | **fatto** |
 | 5 | Pinza sul disco dello stantuffo | **fatto** il 5 dicembre con la pinza **T04**: si incastra sul disco e non ha gioco |
-| 6 | Perno pinza–biella | **fatto** il 5 dicembre |
+| 6 | Perno pinza–biella | **da fare** (CORREZIONE 5 dicembre: segnato come fatto per errore). Con la T04 l'orecchia è uguale alla T03: stessa viteria |
 | 7 | Unione delle due basi con la piastra di giunzione | **fatto** il 4 dicembre. La base resta appena piegata a V alla giunta: poggia sulla giunta e le due estremità si alzano un poco. Riavvitare premendo non è bastato; si raddrizza al passo 11 (vedi la nota lì) |
 | 8 | Servo di riserva nella base servo | **fatto** il 4 dicembre, con 4 **autofilettanti 2,5 × 10** al posto delle M3×16 (i fori da 2,6 sono usciti molto più stretti). Da controllare: tutte strette fino in fondo, nessuna che gira a vuoto, servo fermo spinto con le dita |
 | 9 | Siringa nelle selle, con fermo flangia e ponticelli | **fatto** il 5 dicembre: supporto servo–siringa completo |
