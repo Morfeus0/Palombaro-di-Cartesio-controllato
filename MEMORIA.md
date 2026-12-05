@@ -23,7 +23,7 @@
 4. **Funziona prima della perfezione:** chiedere solo le sistemazioni necessarie; il resto solo se una misura lo richiede.
 5. **Dopo due prove fallite al banco: diagnosi con una misura**, non un terzo tentativo. Controllare il registro della seriale a ogni messaggio.
 6. **Non proporre mai di chiudere la giornata:** si va avanti finché lo dice lui.
-7. **Istruzioni meccaniche concrete:** un passo alla volta, scritto per intero; per ogni passo il pezzo (e come riconoscerlo), gli attrezzi, le azioni riga per riga, il perché, «finito quando…»; disegni ASCII; mai «davanti/dietro/sopra» per le facce di un pezzo, ma riferimenti visibili (es. «lato orecchia», «lato cilindro») e da che parte sta la testa della vite. Se qualcosa cambia: **CORREZIONE** in cima.
+7. **Più passi insieme** (Gabriele, 5 dic: risparmiare token): in un messaggio tutti i passi che si possono fare di fila, compatti, fermandosi solo dove serve una sua misura o una decisione. **Istruzioni meccaniche concrete:** per ogni passo il pezzo (e come riconoscerlo), gli attrezzi, le azioni riga per riga, il perché, «finito quando…»; disegni ASCII; mai «davanti/dietro/sopra» per le facce di un pezzo, ma riferimenti visibili (es. «lato orecchia», «lato cilindro») e da che parte sta la testa della vite. Se qualcosa cambia: **CORREZIONE** in cima.
 8. **Dopo ogni commit, sempre `git push`** senza chiedere. Commit in stile `tipo: descrizione` in italiano.
 9. **Aggiornare solo i `.md`**, mai rigenerare i PDF se non richiesto.
 10. **MATLAB:** `matlab -batch` con uscita su file, **mai** in una pipe (`| tail` si blocca).
