@@ -35,11 +35,11 @@
 
 **Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
-**Banco:** montaggio vecchio in smontaggio (passo 11, 5 dic) · firmware **0.2** (0.3 pronta) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
+**Banco:** supporto stampato sulla tavoletta (5 dic) · firmware **0.2** (0.3 pronta) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
-- fatti i passi 1–5 e 7–10: pinza **T04** montata il 5 dic, si incastra e non ha gioco; **passo 6 (perno pinza–biella) da fare**; centro meccanico a comando **91** (mandato dalla dashboard);
-- **manca il passo 11** (smontaggio del banco vecchio, base sulla tavoletta) e poi le misure della 4.7 (limiti, tenuta, comando → kPa, gioco);
+- **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco; centro meccanico a comando **91** (mandato dalla dashboard);
+- mancano le misure della 4.7 (A2–A5: limiti, tenuta, comando → kPa, gioco);
 - sensore BMP280 scollegato; sull'ESP32 c'è `prova_banco`: **ricaricare il firmware 0.2** prima delle prove (A2).
 
 **Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Compilato e provato sul Mac (43 + 161 test), **non ancora caricato**: si carica in C5, dopo M4 con la 0.2.

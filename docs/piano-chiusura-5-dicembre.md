@@ -162,7 +162,7 @@ Orari con le stime probabili, partendo alle 13:00.
 | **S6** | 02:05 → | Pacchetto | E6, se Gabriele la vuole | E3, E4, E5, (E7) | **M6 pronta** (senza relazione) |
 
 **Avanzamento:**
-- **S1 in corso** (5 dic, dalle 13:30): Gabriele fa A1 (passo 11).
+- **S1 in corso** (5 dic): **A1 fatto**, con il passo 6 (perno pinza–biella) che era rimasto indietro; ora A2.
 - **C1, C2 e C3 fatti al computer:** firmware 0.3 compilato e provato sul Mac, non ancora caricato (`docs/protocollo.md` § 11).
 - C4 aspetta la decisione su α-β e sui limiti di corsa.
 
