@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: venerdì 4 dicembre 2026** (Claude, chat del 4 dicembre).
+> **Ultimo aggiornamento: sabato 5 dicembre 2026** (Claude, chat del 4–5 dicembre).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -37,16 +37,16 @@
 
 **Banco:** montaggio vecchio ancora in piedi · firmware **0.2** · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
 
-**Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, partire da «Dove siamo»):
-- fatti i passi 1–4;
-- passo 5 da rifare con la **pinza T04** (la T03 non tiene il disco), file in `hardware/cad-base/da-stampare-pinza-T04/`, stampa attesa ven 4 o sab 5 dicembre;
-- **prossimi: 7** (piastra di giunzione: chiedere prima se è già fatto) e **8** (servo di riserva nella base servo);
-- poi, con la pinza: 5 → 6 → 9; poi 10 (croce a 86°, con ESP32) e 11 (smontaggio del banco vecchio), da preparare insieme;
-- servo di riserva e siringa nuova sono **definitivi** (30 nov); base siringa provata a secco: va bene.
+**Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
+- fatti i passi 1–10: pinza **T04** montata il 5 dic, si incastra e non ha gioco; centro meccanico a comando **91** (mandato dalla dashboard);
+- **manca il passo 11** (smontaggio del banco vecchio, base sulla tavoletta) e poi le misure della 4.7 (limiti, tenuta, comando → kPa, gioco);
+- sensore BMP280 scollegato; sull'ESP32 c'è `prova_banco`: **ricaricare il firmware 0.2** prima delle prove.
+
+**Piano di chiusura del 5 dicembre:** `docs/piano-chiusura-5-dicembre.md` (backlog agile, stime, sprint S1–S6). Lavoro totale stimato 22,3 h (al banco 12,55), percorso critico circa 14,3 h: chiudere tutto in giornata non è realistico; le decisioni del § 7 di quel file spettano a Gabriele.
 
 ## 4. Prossimi passi (in ordine)
 
-1. Finire la 4.7 (vedi sopra).
+1. Seguire gli sprint di `docs/piano-chiusura-5-dicembre.md`: prima il passo 11 e le misure della 4.7 (S1).
 2. **4.4** provando **prima il PI di progetto 0,02 / 0,4**, poi il tarato.
 3. **4.5** → decisione su M4.
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
@@ -77,6 +77,8 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **5 dic** — Gabriele vuole chiudere il progetto in giornata, esclusi relazione e presentazione: piano agile in `docs/piano-chiusura-5-dicembre.md`.
+- **4 dic** — croce in fase con il centro meccanico a comando 91 (non 86).
 - **2 dic** — misure della siringa sbagliate: pinza ridisegnata (T04); base siringa confermata.
 - **30 nov** — servo di riserva e siringa nuova definitivi; banco vecchio montato fino al passo 11.
 - **24 nov** — perni con sole M3×20 e dadi normali; tutto in stampa da `hardware/cad-base/da-stampare definitivo/`.
@@ -101,6 +103,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 | Modello e controllori | `analisi/` (`modello.m`, `progetto_controllori.m`, `palombaro.slx`, `parametri.md`) |
 | Relazione | `relazione/` (02 banco · 03 sensori · 04 modello · 05 controllo · 06 supervisore) |
 | Dati e video | `dati/AAAA-MM-GG/` · `media/` |
+| Piano di chiusura (backlog, stime, sprint) | `docs/piano-chiusura-5-dicembre.md` |
 | Sito e bollettino | `landing/` (`progresso-dati.js` per il bollettino serale) · test con `node --test tests/` |
 | Hardware, taratura, collegamenti | `hardware/*.md` |
 

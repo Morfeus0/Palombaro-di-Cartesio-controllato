@@ -8,7 +8,7 @@ Decisione del 30 novembre: il **servo di riserva** e la **siringa nuova** sono q
 
 ---
 
-## Dove siamo (4 dicembre)
+## Dove siamo (5 dicembre)
 
 | # | Passo | Stato |
 |---|---|---|
@@ -16,12 +16,12 @@ Decisione del 30 novembre: il **servo di riserva** e la **siringa nuova** sono q
 | 2 | Fori della biella rifiniti con la punta da 3 mm | **fatto** |
 | 3 | Perno braccio–biella (M3×20, due dadi serrati sul braccio) | **fatto**, controllato su video |
 | 4 | Braccio avvitato sulla squadretta a croce (4 autofilettanti 2,2 × 9,5) | **fatto** |
-| 5 | Pinza sul disco dello stantuffo | **da rifare con la pinza T04**: quella stampata (T03) non tiene il disco |
-| 6 | Perno pinza–biella | **non fatto**: aspetta la pinza T04 |
+| 5 | Pinza sul disco dello stantuffo | **fatto** il 5 dicembre con la pinza **T04**: si incastra sul disco e non ha gioco |
+| 6 | Perno pinza–biella | **fatto** il 5 dicembre |
 | 7 | Unione delle due basi con la piastra di giunzione | **fatto** il 4 dicembre. La base resta appena piegata a V alla giunta: poggia sulla giunta e le due estremità si alzano un poco. Riavvitare premendo non è bastato; si raddrizza al passo 11 (vedi la nota lì) |
 | 8 | Servo di riserva nella base servo | **fatto** il 4 dicembre, con 4 **autofilettanti 2,5 × 10** al posto delle M3×16 (i fori da 2,6 sono usciti molto più stretti). Da controllare: tutte strette fino in fondo, nessuna che gira a vuoto, servo fermo spinto con le dita |
-| 9 | Siringa nelle selle, con fermo flangia e ponticelli | non fatto: dopo i passi 5 e 6 |
-| 10 | Croce sull'alberino del servo, messa in fase | **fatto** il 4 dicembre. Con il dentino migliore il braccio era perpendicolare all'asse della siringa a comando **91**, non a 86 (errore del dentino circa 5°, entro i ±7,2° previsti). Gabriele ha stretto la vite centrale con il servo a 91, quindi il **centro meccanico è a comando 91**. Con i limiti di oggi (36–146) la corsa va da circa 18,7 a 2,3 ml, con 4,6 mm di margine dalla parte dei 20 ml e 8 mm dalla parte dello 0, invece di 6,75 e 6,75. Nessun urto: il CAD è verificato fra 20° e 160°. Limiti nuovi (per esempio 41–151, che però supera il 146 del firmware e di SAFE) da decidere al banco, ritrovando i limiti veri. Il servo di riserva è stato provato con `prova_banco` (sensore staccato): l'ESP32 va **riportato al firmware 0.2** prima della prossima sessione |
+| 9 | Siringa nelle selle, con fermo flangia e ponticelli | **fatto** il 5 dicembre: supporto servo–siringa completo |
+| 10 | Croce sull'alberino del servo, messa in fase | **fatto** il 4 dicembre. Con il dentino migliore il braccio era perpendicolare all'asse della siringa a comando **91**, non a 86 (errore del dentino circa 5°, entro i ±7,2° previsti). Gabriele ha stretto la vite centrale con il servo a 91, quindi il **centro meccanico è a comando 91** (comando mandato dalla dashboard, confermato da Gabriele il 5 dicembre: nel registro del 4 dicembre non compare perché il registro si era fermato alle 16:05). Con i limiti di oggi (36–146) la corsa va da circa 18,7 a 2,3 ml, con 4,6 mm di margine dalla parte dei 20 ml e 8 mm dalla parte dello 0, invece di 6,75 e 6,75. Nessun urto: il CAD è verificato fra 20° e 160°. Limiti nuovi (per esempio 41–151, che però supera il 146 del firmware e di SAFE) da decidere al banco, ritrovando i limiti veri. Il servo di riserva è stato provato con `prova_banco` (sensore staccato): l'ESP32 va **riportato al firmware 0.2** prima della prossima sessione |
 | 11 | Smontaggio del banco vecchio e base fissata alla tavoletta | non fatto |
 
 **Cosa è successo il 2 dicembre.** Al passo 5 la pinza T03 ballava sul disco e ne usciva. Le misure della siringa prese il 12 novembre erano sbagliate. Gabriele ha rimisurato:
