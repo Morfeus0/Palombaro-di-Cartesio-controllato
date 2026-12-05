@@ -32,6 +32,7 @@ const tc = {
   stato: null,              // ultimo stato.json (con presente ed eta_s)
   strati: { guide: true, fantasma: false, rosso: false },
   trascinamento: null,      // {x0, y0, x1, y1} in pixel della tela, mentre si disegna la colonna
+  primoAngolo: null,        // {x, y} in pixel della tela: primo clic della colonna disegnata a due clic
   numeroImmagine: 0,
   riferimentoVersione: "",
   scenaInVista: true,       // l'immagine grande è sullo schermo: la miniatura non serve
@@ -188,6 +189,8 @@ function disegna() {
     ctx.fillText(String(i + 1), z.x / s - 3, z.y / s - 6);
   }
   disegnaPalombaro(ctx, s, w, colore("--stato-buono"), critico);
+  const p = tc.primoAngolo;
+  if (p) rettangolo(ctx, p.x - 4, p.y - 4, 8, 8, accento, 2);
   const t = tc.trascinamento;
   if (t) rettangolo(ctx, Math.min(t.x0, t.x1), Math.min(t.y0, t.y1), Math.abs(t.x1 - t.x0), Math.abs(t.y1 - t.y0), accento, 1.5, [4, 3]);
 }
@@ -232,10 +235,20 @@ function preparaColonna() {
     disegna();
   });
   el.tela.addEventListener("pointerup", () => {
-    const t = tc.trascinamento, s = scala();
+    const fatto = tc.trascinamento, s = scala();
     tc.trascinamento = null;
+    if (!fatto || !s) { disegna(); return; }
+    // Col trackpad spesso il «trascina» diventa un clic: allora si va a due clic, un angolo e poi quello opposto.
+    const clic = Math.abs(fatto.x1 - fatto.x0) * s < LATO_MIN_COLONNA && Math.abs(fatto.y1 - fatto.y0) * s < LATO_MIN_COLONNA;
+    if (clic && !tc.primoAngolo) {
+      tc.primoAngolo = { x: fatto.x1, y: fatto.y1 };
+      disegna();
+      mostraEsito("Primo angolo segnato: ora clicca l'angolo opposto (o trascina).", "attenzione");
+      return;
+    }
+    const t = clic ? { x0: tc.primoAngolo.x, y0: tc.primoAngolo.y, x1: fatto.x1, y1: fatto.y1 } : fatto;
+    tc.primoAngolo = null;
     disegna();
-    if (!t || !s) return;
     const roi = {
       comando: "roi",
       x: Math.round(Math.min(t.x0, t.x1) * s), y: Math.round(Math.min(t.y0, t.y1) * s),
