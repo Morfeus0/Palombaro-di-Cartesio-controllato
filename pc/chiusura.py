@@ -22,9 +22,9 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 
-SERVO_MIN = 36
-SERVO_MAX = 146
-CENTRO = 91                     # centro meccanico (4.7, 4 dicembre)
+SERVO_MIN = 26                  # limiti del firmware (siringa.h), provati al banco il 5 dicembre
+SERVO_MAX = 156
+CENTRO = 91                     # centro meccanico (croce in fase a 91, 5 dicembre)
 PA_GRADO_ROMA = 36.0            # tabella comando → pressione, Roma (1 e 5 novembre)
 STANZA_ROMA_PA = 101500.0
 SOTTO_PA = 500.0                # fascia di lavoro sotto la soglia di P1

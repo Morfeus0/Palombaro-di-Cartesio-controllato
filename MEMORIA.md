@@ -40,7 +40,7 @@
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
 - **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco;
 - **croce rimessa in fase a 91** la sera del 5 dic (rimontata con il servo fermo a 91; era stata rimessa a mano a servo spento e il centro si era perso);
-- **A3 fatto** (5 dic sera, misura fermo flangia → inizio pinza): **72 mm a 36 · 46 a 91 · 21 a 146**, nessun urto. Corsa simmetrica (+26 / −25 mm: fase giusta), **51 mm ≈ 14,6 ml** invece dei 58 del CAD: il servo ruota circa l'**85 %** del comando;
+- **A3 fatto** (5 dic sera, misura fermo flangia → inizio pinza): 72 mm a 36 · 46 a 91 · 21 a 146; il servo ruota circa l'**85 %** del comando, quindi **limiti allargati a 26–156** (firmware caricato, provati a passi di 2°, nessun urto): **76 mm a 26, 18 a 156 → corsa 58 mm ≈ 16,6 ml**. SAFE resta a 146;
 - mancano A4 (tenuta), A5 (comando → kPa), gioco.
 
 **Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 test del firmware, 194 Python).
@@ -59,13 +59,12 @@
 
 ## 5. Questioni aperte (da chiedere a Gabriele a una pausa del montaggio; decide lui)
 
-1. **Limiti del servo:** tenere 36–146 (14,6 ml di corsa) o allargarli (circa 26–156 darebbe i ±55° veri del CAD, 16,4 ml)? Proposta: tenerli, decidere dopo l'A5 solo se manca pressione.
-2. **5.3 filtro α-β:** α = 0,5 → rumore sulla velocità 5 volte più basso, 50 ms di ritardo. Dove eseguirlo (proposta: ESP32, a ogni fotogramma) e se metterlo nel firmware 0.3.
-3. **5.7:** rileggere insieme le sette proprietà del supervisore (relazione cap. 6) e decidere se è chiusa.
-4. **5.4–5.5:** TRACKING nel firmware (stati e comando P) e prova del pannello «Controllo» della dashboard al banco.
-5. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
-6. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
-7. Le pause di `pc/telecamera.py` (carico).
+1. **5.3 filtro α-β:** α = 0,5 → rumore sulla velocità 5 volte più basso, 50 ms di ritardo. Dove eseguirlo (proposta: ESP32, a ogni fotogramma) e se metterlo nel firmware 0.3.
+2. **5.7:** rileggere insieme le sette proprietà del supervisore (relazione cap. 6) e decidere se è chiusa.
+3. **5.4–5.5:** TRACKING nel firmware (stati e comando P) e prova del pannello «Controllo» della dashboard al banco.
+4. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
+5. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
+6. Le pause di `pc/telecamera.py` (carico).
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 
@@ -75,7 +74,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 |---|---|
 | Siringa nuova (misure vere, 2 dic) | disco Ø24 × 1 mm · croce dello stelo 15 mm · flangia–disco a 0 ml 17 mm · cilindro Ø21 · corsa 70 mm · flangia 37,5 × 25 × 2 |
 | Trasmissione | braccio 35 mm · biella rigida 90,15 mm · perni M3×20 con dadi normali (niente autobloccanti) |
-| Servo | centro meccanico a **91**; nessun urto da 36 a 146 (pinza T04, provato il 5 dic); corsa 51 mm ≈ 14,6 ml; rotazione vera ≈ 85 % del comando |
+| Servo | centro meccanico a **91**; limiti **26–156** senza urti (5 dic); corsa 58 mm ≈ 16,6 ml; SAFE a 146; rotazione vera ≈ 85 % del comando |
 | PI pressione | progetto 0,02 / 0,4 · tarato al banco 0,02 / 0,1 |
 | Gioco del vecchio montaggio | ~22° (causa principale del supporto stampato) |
 | Telecamera | ~58,7 fps misurati; indice 0, via Wi-Fi |
@@ -83,6 +82,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **5 dic** — limiti del servo allargati a 26–156 (Gabriele), provati senza urti; SAFE resta a 146.
 - **5 dic** — croce rimessa in fase rimontandola con il servo fermo a 91 (scartata la ricerca di un centro nuovo: avrebbe cambiato limiti e SAFE).
 - **5 dic** — banco a Platania (93,7 kPa); il progetto deve funzionare a qualsiasi quota: limiti del firmware relativi alla stanza (0.3.1), taratura di P1 relativa.
 - **5 dic** — Gabriele vuole chiudere il progetto in giornata, esclusi relazione e presentazione: piano agile in `docs/piano-chiusura-5-dicembre.md`.
