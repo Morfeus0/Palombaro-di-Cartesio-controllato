@@ -4,9 +4,12 @@
 
 namespace siringa {
 
-constexpr int DECIMI_MIN = 360;     // 36°: sotto, il 23 ottobre la siringa si era spostata
-constexpr int DECIMI_MAX = 1460;    // 146°: oltre, la prolunga può urtare il servo
-constexpr int DECIMI_SAFE = DECIMI_MAX;  // SAFE: stantuffo spinto, P1 a fondo (decisione 3)
+// Supporto stampato, centro meccanico a 91 (5 dicembre). Il servo ruota circa l'85 % del comando: 36–146 dava 51 mm
+// di corsa invece dei 58 del CAD. Limiti allargati a 26–156 (decisione di Gabriele, 5 dicembre) da provare al banco a
+// passi di 2°; il CAD è senza urti fra 20° e 160° veri.
+constexpr int DECIMI_MIN = 260;
+constexpr int DECIMI_MAX = 1560;
+constexpr int DECIMI_SAFE = 1460;   // SAFE: stantuffo spinto, P1 a fondo (decisione 3); 146 è provato senza urti
 
 // All'accensione il servo non riceve impulsi e resta dov'è (decisione 11).
 void avvia();

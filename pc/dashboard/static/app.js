@@ -5,8 +5,8 @@ import { Grafico, puntoVicino, orario } from "./grafico.js";
 // Stima dello stantuffo (ml) dal comando del servo: supporto stampato, misure dell'A3 del 5 dicembre
 // (fermo flangia → pinza: 72 mm a 36, 46 a 91, 21 a 146). Braccio da 35 mm che ruota circa l'85 % del comando,
 // 10,5 ml al centro (CAD), 3,5 mm per ml. Corsa 36–146: 51 mm, circa 14,6 ml.
-const MODELLO_ML = [[36, 17.9], [46, 16.8], [56, 15.6], [66, 14.2], [76, 12.8], [86, 11.3], [91, 10.5],
-  [96, 9.8], [106, 8.3], [116, 7.0], [126, 5.7], [136, 4.4], [146, 3.4]];
+const MODELLO_ML = [[26, 18.9], [36, 17.9], [46, 16.8], [56, 15.6], [66, 14.2], [76, 12.8], [86, 11.3], [91, 10.5],
+  [96, 9.8], [106, 8.3], [116, 7.0], [126, 5.7], [136, 4.4], [146, 3.4], [156, 2.4]];  // 26 e 156: dal modello, da misurare
 const STORIA_S = 330;           // si tengono poco più di 5 minuti
 const PERIODO_COMANDO_MS = 150; // mentre si trascina il cursore, al massimo un comando ogni 150 ms
 const DIRETTA_MS = 1500;        // oltre questo tempo senza misure il registro è "fermo"
@@ -25,7 +25,7 @@ const el = {
 const NOMI_STATI = { M: "MANUALE", C: "CALIBRAZIONE", H: "HOLD", S: "SAFE", T: "TRACKING" };
 
 const stato = {
-  config: { angoloMin: 36, angoloMax: 146, angoloCentro: 91 },
+  config: { angoloMin: 26, angoloMax: 156, angoloCentro: 91 },
   punti: [],         // misure aggregate a 10 Hz: {s, p, T, servo}
   secchio: null,     // aggregazione in corso
   ultima: null,      // ultima misura grezza
@@ -43,7 +43,7 @@ const stato = {
 
 const graficoPressione = new Grafico($("grafico-pressione"), { variabileColore: "--serie-pressione", decimali: 2, minimaAmpiezza: 0.2 });
 const graficoServo = new Grafico($("grafico-servo"), {
-  variabileColore: "--serie-servo", decimali: 0, gradino: true, scalaFissa: [30, 152], tacche: [36, 91, 146],
+  variabileColore: "--serie-servo", decimali: 0, gradino: true, scalaFissa: [20, 162], tacche: [26, 36, 91, 146, 156],
 });
 
 // ---------- utilità ----------

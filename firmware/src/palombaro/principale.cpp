@@ -62,7 +62,7 @@ struct Quota {
 
 // Guadagni iniziali dal progetto in simulazione (analisi/progetto_controllori.m, 5 novembre): PI della pressione
 // 0,02 °/Pa e 0,4 °/(Pa·s); PID della quota 475 Pa/cm, 11,9 Pa/(cm·s), 400 Pa·s/cm, N = 10. Si cambiano con K.
-controllo::Pi pi{0.02f, 0.4f, 0.01f, 36.0f, 146.0f};
+controllo::Pi pi{0.02f, 0.4f, 0.01f, siringa::DECIMI_MIN / 10.0f, siringa::DECIMI_MAX / 10.0f};
 controllo::Pid pid{47500.0f, 1190.0f, 40000.0f, 10.0f, 0.03f, -2000.0f, 2000.0f};
 controllo::OnOff onOff{0.005f, 700.0f};
 // 0.3: PID su un anello (quota → servo). Guadagni iniziali: quelli della cascata divisi per la pendenza della

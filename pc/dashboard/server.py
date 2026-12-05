@@ -42,9 +42,9 @@ FILE_STATICI = {  # solo questi file si possono chiedere: niente percorsi arbitr
 IMMAGINI_TELECAMERA = {"/api/telecamera/anteprima.jpg": "anteprima.jpg", "/api/telecamera/rosso.jpg": "rosso.jpg"}
 FILE_RIFERIMENTO = RADICE / "pc" / "config" / "postazione_riferimento.jpg"
 LUNGHEZZA_MAX_CORPO = 300
-# Limiti della dashboard: 36–146 come il firmware (DECIMI_MIN e DECIMI_MAX in siringa.h). Centro meccanico a 91
-# (4.7: croce rimessa in fase con il servo fermo a 91, 5 dicembre): braccio perpendicolare all'asse della siringa.
-CONFIG = {"angoloMin": 36, "angoloMax": 146, "angoloCentro": 91}
+# Limiti della dashboard: come il firmware (DECIMI_MIN e DECIMI_MAX in siringa.h), allargati a 26–156 il 5 dicembre.
+# Centro meccanico a 91 (croce rimessa in fase con il servo fermo a 91): braccio perpendicolare all'asse della siringa.
+CONFIG = {"angoloMin": 26, "angoloMax": 156, "angoloCentro": 91}
 STORIA_BYTE = 600_000  # circa 2 minuti di registro a 50 letture al secondo
 PERIODO_LOTTO_S = 0.1
 # Cursore del servo e pannello (5.5) scrivono lo stesso file dei comandi: una scrittura alla volta.
