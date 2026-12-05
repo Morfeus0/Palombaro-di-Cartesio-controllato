@@ -1,0 +1,10 @@
+Guadagni: PID quota 475 Pa/cm, 11.9 Pa/(cm·s), 400 Pa·s/cm, N = 10
+
+banco                   Pa/°      polo   k bolla | PM PI 0,4 PM PI 0,1 |    PM PID    GM PID  sovrael.   assest. | PM PID (0,4)
+Roma (10 nov)           25.4     0.328     0.419 |       78°      109° |       34°    10.2dB       57%     54.2s |         47°
+Platania (5 dic)        23.4     0.351     0.457 |       79°      107° |       31°     9.4dB       63%     54.0s |         44°
+circa 1500 m            21.2     0.379     0.503 |       80°      106° |       27°     8.6dB       71%     53.8s |         40°
+
+polo: polo instabile di quota/pressione [rad/s]; k bolla: k/m_eff [1/s^2]; PM e GM: margini di fase e di
+guadagno con il PI tarato (0,1); sovraelongazione e assestamento (5 %) del gradino di quota del modello lineare;
+ultima colonna: margine di fase del PID con il PI di progetto (0,4), più veloce.
