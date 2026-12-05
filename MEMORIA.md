@@ -65,6 +65,7 @@
 4. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
 5. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
 6. Le pause di `pc/telecamera.py` (carico).
+7. **Supporto fisso per l'iPhone** (idea di Gabriele, 5 dic, ci pensa da lunedì 7): stampato su misura (base larga con biadesivo, sede a U con dente) o treppiedino comprato; distanza 50–80 cm, lente a metà colonna. Servono stampante sì/no, altezza, distanza, spessore con la cover.
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 

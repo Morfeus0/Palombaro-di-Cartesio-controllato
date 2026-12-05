@@ -368,6 +368,14 @@ function preparaComandi() {
     else invia({ comando: "registra", secondi: SECONDI_REGISTRAZIONE }, "Registrazione avviata: 2 minuti.");
   });
   el.colonnaVia.addEventListener("click", () => invia({ comando: "roi_via" }, "Colonna tolta: le misure valgono su tutta l'immagine."));
+  $("tc-copia-avvio").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText($("tc-comando-avvio").textContent);
+      mostraEsito("Comando copiato: incollalo in Terminal.app (Cmd+V, poi Invio).", "");
+    } catch {
+      mostraEsito("Copia non riuscita: seleziona il comando con un clic e copialo con Cmd+C.", "attenzione");
+    }
+  });
   // la colonna può cambiare larghezza anche senza ridimensionare la finestra (cambio di disposizione)
   new ResizeObserver(adattaTela).observe(el.scena);
 }
