@@ -524,6 +524,7 @@ Sono le sottofasi che, se ritardano, fanno slittare la consegna. Le altre hanno 
 - **Output:** dati del confronto P/PD, video.
 - **Fatto quando:** ✅ **M4 · quota mantenuta per 60 s entro ±1 cm.** Il livello **Base** è raggiunto.
 - 🔶 **9 novembre (Claude, lontano dal banco):** nel gemello, gradino 5 → 10 cm e 90 s fermi: solo P sovraelongazione 53 %, assestamento 13,9 s, oscillazione ±2,5 mm con periodo 4,8 s; PD 2 %, 3,3 s, M4 superata (RMS 0,9 mm); PID 7 %, 2,9 s, M4 superata (RMS 1,4 mm). Verdetto automatico di M4 (tratto continuo più lungo entro ±1 cm): `pc/analisi_f4.py <csv> --prova 4.5`. Il ponte ora registra anche la pressione voluta e la quota voluta.
+- ✅ **5 dicembre (al banco, Platania, supporto stampato):** PI della pressione 0,03 / 0,2, p0 da CALIBRAZIONE 93 265 Pa; gradino 5 → 10 cm e 90 s fermi: **PID 86,9 s entro ±1 cm** (RMS 2,8 mm, 17 %, 5,5 s), **PD 85,6 s** (RMS 2,2 mm, 21 %, 5,2 s); oscillazione lenta di circa ±4 mm con periodo di 8 s. **M4 dichiarata da Gabriele.**
 
 - ✅ **10 novembre (al banco):** solo P oscilla (±5,4 cm, 9,7 s, sovraelongazione 119 %); PD entro ±1 cm per 89,7 s ma RMS 6 mm; **PID entro ±1 cm per 88,7 s (19:53) e 81,9 s (20:11), ultimi 60 s errore massimo 6,0 e 7,9 mm, RMS 3,4–3,5 mm**: **criterio di M4 superato due volte**. Video `media/2026-11-10_M4_quota-tenuta-entro-1-cm.mp4` (HyperFrames, con il video esterno di servo e siringa di Gabriele). **Dichiarare M4: decisione di Gabriele.**
 

@@ -1171,3 +1171,9 @@ Col gioco sceso da 22° a 2,3° basta un integrale più forte: **4.4 superata co
 | PD `K,Z,475,0,400,10` | 5,2 s, 21 % | **85,6 s** | 10,0 mm · 2,2 mm | ±0,39 cm, 8,0 s |
 
 **4.5 superata** con tutti e due; M4 da dichiarare (decide Gabriele). Rispetto al 10 novembre (RMS 0,9–1,4 mm) resta un'oscillazione lenta di circa ±4 mm con periodo di 8 s: coerente con il margine di fase più basso a Platania (`analisi/robustezza_quota.m`). File `dati/2026-12-05/2026-12-05_m4-*_01.csv`.
+
+**M4 dichiarata (circa 20:05, decisione di Gabriele).**
+
+**60 fps, rimandato (19:53–20:05):** chiusa la telecamera per misurare gli fps con ffmpeg da solo. ffmpeg chiuso con la forza alla chiusura («non si ferma»), poi nessuna acquisizione parte più: `pc/misura_fps.py` da Terminal.app non riceve fotogrammi né a 1080p né a 720p, nemmeno dopo «Disconnetti» sull'iPhone e il riavvio di `ContinuityCaptureAgent`; anche la telecamera FaceTime del Mac resta muta. Il blocco è dal lato del Mac (servizi delle telecamere). Gabriele: «ci stiamo mettendo troppo», si riprende un'altra volta; primo tentativo il riavvio del Mac.
+
+**Fine giornata:** servo fermo a 86 in MANUALE, circuito chiuso, P1 sul fondo, 93,95 kPa; ponte e dashboard fermati, telecamera chiusa.

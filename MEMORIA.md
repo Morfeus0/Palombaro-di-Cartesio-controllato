@@ -31,9 +31,9 @@
 
 ## 3. Stato attuale
 
-**Milestone:** M0 ✔ · M1 ✔ (24 ott) · M2 ✔ (5 nov) · M3 ✔ (5 nov) · **M4 non dichiarata**: criterio superato il 10 nov (88,7 s e 81,9 s entro ±1 cm), ma Gabriele ha deciso il 12 nov di dichiararla solo dopo la sistemazione del servo (4.7) · M5, M6 da fare.
+**Milestone:** M0 ✔ · M1 ✔ (24 ott) · M2 ✔ (5 nov) · M3 ✔ (5 nov) · **M4 ✔ (5 dic sera, dichiarata da Gabriele)**: col supporto stampato, a Platania e a 30 fps, PID 86,9 s e PD 85,6 s entro ±1 cm (RMS 2,8 e 2,2 mm) · M5, M6 da fare.
 
-**Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; **4.4 rifatta e superata col supporto stampato** (5 dic sera); in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
+**Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; **4.4 e 4.5 rifatte e superate col supporto stampato** (5 dic sera); **4.7 fatta** (montaggio, A3–A6) (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
 **Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,66 kPa** contro 100,6–101,6 di Roma. **P1 ritarato** (A6, 5 dic sera): soglia di distacco **93,06 kPa** (−0,60 dalla stanza; misurata a mano tre volte, comandi 76/82/84), `pc/chiusura.py` → **chiudere a 86**, fascia di lavoro 50–132. Taratura con l'obiettivo relativo alla stanza (soglia circa 0,75 kPa sotto; `hardware/taratura-palombaro.md`), da rifare a ogni cambio di quota (fra pochi giorni Roma). **Il progetto deve funzionare a qualsiasi quota** (Gabriele, 5 dic). Supporto stampato sulla tavoletta · **firmware 0.3.1 caricato** (5 dic sera, riga `# stanza = 93661 Pa`) · **cavo USB-C sostituito** (il vecchio dava corrente ma non dati: tre distacchi il 5 dic) · **il sensore BMP280 si stacca (errori I2C → SAFE) quando si muove il filo rosso (3V3)** del suo cavo: 4 volte il 5 dic sera; Gabriele non ha tempo di risaldarlo, ci fa attenzione (con «Esci da SAFE» si riparte); da risaldare se interrompe le prove · dashboard: «letture/s» di nuovo visibile (dalla riga `A`) · **PI della pressione 0,03 / 0,2** (4.4 superata il 5 dic sera) da rimandare a ogni avvio con `K,P,0.03,0.2` · **p0 da ricalibrare a ogni sessione** · dashboard: centro a 91 e pulsante «Esci da SAFE» accanto al cursore.
 
@@ -51,8 +51,8 @@
 
 ## 4. Prossimi passi (in ordine)
 
-1. **Decisione di Gabriele su M4**: la 4.5 è superata il 5 dic sera (PID 86,9 s entro ±1 cm, RMS 2,8 mm; PD 85,6 s, RMS 2,2 mm; p0 calibrato 93 265 Pa).
-2. **30 fps invece di 60** (anche il 5 nov: tornati a 59 ricollegando l'iPhone): misura con `pc/misura_fps.py`, poi controllo automatico degli fps all'avvio in `pc/telecamera.py`.
+1. **Telecamera a 30 fps e Fotocamera Continuity bloccata** (5 dic sera, rimandato da Gabriele): dopo la chiusura forzata della telecamera ffmpeg non riceve più fotogrammi da nessuna telecamera (anche riavviando `ContinuityCaptureAgent`). Prima prova: **riavviare il Mac**, poi `pc/misura_fps.py` da Terminal.app; se gli fps restano 30, ricollegare l'iPhone (il 5 nov era bastato). Poi controllo automatico degli fps all'avvio in `pc/telecamera.py` (sotto 55: avviso o riapertura).
+2. Ad ogni avvio della scheda: `K,P,0.03,0.2`, CALIBRAZIONE dal servo a 86 (p0 era 93 265 Pa).
 3. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
 4. Filo rosso 3V3 del sensore: fermarlo con nastro o fascetta vicino alle due estremità (niente saldatura).
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
@@ -84,7 +84,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
-- **5 dic** — 4.5 superata con PID e PD (M4 da dichiarare: decide Gabriele).
+- **5 dic** — **M4 dichiarata** (Gabriele): 4.5 superata con PID e PD col supporto stampato; i 60 fps si sistemano un'altra volta.
 - **5 dic** — 4.4 superata con il PI 0,03 / 0,2 (tutti e sei i gradini sotto 0,5 s).
 - **5 dic** — limiti del servo allargati a 26–156 (Gabriele), provati senza urti; SAFE resta a 146.
 - **5 dic** — croce rimessa in fase rimontandola con il servo fermo a 91 (scartata la ricerca di un centro nuovo: avrebbe cambiato limiti e SAFE).
