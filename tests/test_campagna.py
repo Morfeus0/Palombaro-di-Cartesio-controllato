@@ -3,7 +3,6 @@
 Uso: .venv/bin/python -m unittest tests/test_campagna.py
 """
 import json
-import os
 import shutil
 import sys
 import tempfile
@@ -66,6 +65,11 @@ class Scenari(unittest.TestCase):
             self.assertTrue(any(a.startswith("!") for _, a in C.SCENARI[nome].passi), nome)
 
 
+def adesso(spostamento_s: float = 0.0) -> str:
+    t = time.time() + spostamento_s
+    return time.strftime("%H:%M:%S", time.localtime(t)) + f".{int(t % 1 * 1000):03d}"
+
+
 def riga_registro(ora: str, corpo: str) -> str:
     return f"{ora} {componi(corpo)}\n"
 
@@ -95,8 +99,7 @@ class BancoFermo(unittest.TestCase):
         self.cartella = Path(tempfile.mkdtemp()) / "2026-12-05"
         (self.cartella / "telecamera").mkdir(parents=True)
         self.registro = self.cartella / "2026-12-05_bridge.log"
-        self.registro.write_text(riga_registro("14:08:21.292", "T,1,2,93665,910,H,95000,0.0,0.0,2102"),
-                                 encoding="utf-8")
+        self.registro.write_text(riga_registro(adesso(), "T,1,2,93665,910,H,95000,0.0,0.0,2102"), encoding="utf-8")
         self.banco = C.Banco(self.cartella, None)
 
     def tearDown(self):
@@ -106,8 +109,19 @@ class BancoFermo(unittest.TestCase):
         self.assertEqual(self.banco.stato(), "H")
 
     def test_registro_fermo(self):
-        vecchio = time.time() - 10
-        os.utime(self.registro, (vecchio, vecchio))
+        self.registro.write_text(riga_registro(adesso(-10), "T,1,2,93665,910,H,95000,0.0,0.0,2102"), encoding="utf-8")
+        with self.assertRaises(C.Fermata):
+            self.banco.stato()
+
+    def test_righe_del_ponte_non_contano_come_scheda_viva(self):
+        # il ponte scrive ancora «# inviato…» ma la scheda tace da 10 s: il file è recente, la scheda no
+        self.registro.write_text(riga_registro(adesso(-10), "T,1,2,93665,910,H,95000,0.0,0.0,2102")
+                                 + f"{adesso()} # inviato: $B*00\n", encoding="utf-8")
+        with self.assertRaises(C.Fermata):
+            self.banco.stato()
+
+    def test_registro_che_non_esiste(self):
+        self.registro.unlink()
         with self.assertRaises(C.Fermata):
             self.banco.stato()
 
@@ -119,9 +133,15 @@ class BancoFermo(unittest.TestCase):
     def test_quota_vecchia_non_vale(self):
         stato = self.cartella / "telecamera" / "stato.json"
         marcatore = {"trovato": True, "quota_mm": 70.0}
-        stato.write_text(json.dumps({"t": time.time(), "marcatore": marcatore}), encoding="utf-8")
+        stato.write_text(json.dumps({"t": time.time(), "fps": 58.7, "marcatore": {**marcatore, "fps": 58.0}}),
+                         encoding="utf-8")
         self.assertEqual(self.banco.quota_mm(), 70.0)
-        stato.write_text(json.dumps({"t": time.time() - 5, "marcatore": marcatore}), encoding="utf-8")
+        stato.write_text(json.dumps({"t": time.time() - 5, "fps": 58.7, "marcatore": {**marcatore, "fps": 58.0}}),
+                         encoding="utf-8")
+        self.assertIsNone(self.banco.quota_mm())
+        # telecamera.py vivo ma senza fotogrammi recenti (fps 0): l'ultima posizione di P1 non è più vera
+        stato.write_text(json.dumps({"t": time.time(), "fps": 0.0, "marcatore": {**marcatore, "fps": 58.0}}),
+                         encoding="utf-8")
         self.assertIsNone(self.banco.quota_mm())
 
 

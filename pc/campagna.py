@@ -84,17 +84,35 @@ def piano(controllori: list[str], scenari: list[str], ripetizioni: int) -> list[
     return [Prova(c, s, r) for r in range(1, ripetizioni + 1) for s in scenari for c in controllori]
 
 
-def ultimo_stato(testo: str) -> str | None:
-    """La lettera dello stato nell'ultima riga T valida del registro («HH:MM:SS.mmm $T,seq,t,p,u,stato,…*CC»):
+def ultima_t(testo: str) -> tuple[str, str] | None:
+    """(orario, stato) dell'ultima riga T valida del registro («HH:MM:SS.mmm $T,seq,t,p,u,stato,…*CC»):
     il controllo deve tornare e lo stato deve essere uno di quelli del firmware; le righe rovinate si saltano."""
     righe = testo.splitlines() if testo.endswith("\n") else testo.splitlines()[:-1]
     for riga in reversed(righe):
         if " $T," not in riga:
             continue
-        messaggio = analizza(riga.split(" ", 1)[1])
+        ora, frame = riga.split(" ", 1)
+        messaggio = analizza(frame)
         if messaggio and messaggio[0] == "T" and len(messaggio[1]) > 4 and messaggio[1][4] in STATI:
-            return messaggio[1][4]
+            return ora, messaggio[1][4]
     return None
+
+
+def ultimo_stato(testo: str) -> str | None:
+    trovata = ultima_t(testo)
+    return trovata[1] if trovata else None
+
+
+def secondi_fa(ora: str, adesso: float) -> float:
+    """Quanti secondi fa è stato scritto «HH:MM:SS.mmm» (ora locale, anche a cavallo della mezzanotte)."""
+    try:
+        h, m, sec = ora.split(":")
+        scritta = int(h) * 3600 + int(m) * 60 + float(sec)
+    except ValueError:
+        return float("inf")
+    locale = time.localtime(adesso)
+    ora_adesso = locale.tm_hour * 3600 + locale.tm_min * 60 + locale.tm_sec + adesso % 1
+    return (ora_adesso - scritta) % 86400
 
 
 def nome_pulito(esperimento: str) -> str:
@@ -111,15 +129,19 @@ class Banco:
 
     def stato(self) -> str:
         """Lo stato della scheda adesso; Fermata se il registro è fermo o non ha righe T valide (mai uno stato vecchio)."""
-        fermo = time.time() - self.registro.stat().st_mtime
-        if fermo > REGISTRO_FERMO_S:
-            raise Fermata(f"il registro del ponte è fermo da {fermo:.0f} s: ponte o scheda scollegati")
-        with self.registro.open("rb") as f:
-            f.seek(max(0, f.seek(0, os.SEEK_END) - 4096))
-            stato = ultimo_stato(f.read().decode("utf-8", "replace"))
-        if stato is None:
+        # conta l'orario dell'ultima riga T valida, non la data del file: le righe «#» del ponte non sono la scheda
+        try:
+            with self.registro.open("rb") as f:
+                f.seek(max(0, f.seek(0, os.SEEK_END) - 4096))
+                trovata = ultima_t(f.read().decode("utf-8", "replace"))
+        except OSError as errore:
+            raise Fermata(f"non posso leggere {self.registro.name}: {errore}") from errore
+        if trovata is None:
             raise Fermata("nel registro del ponte non c'è una riga T valida")
-        return stato
+        fermo = secondi_fa(trovata[0], time.time())
+        if fermo > REGISTRO_FERMO_S:
+            raise Fermata(f"nessuna riga T da {fermo:.0f} s: ponte o scheda scollegati")
+        return trovata[1]
 
     def quota_mm(self) -> float | None:
         try:
@@ -127,8 +149,10 @@ class Banco:
         except (OSError, ValueError):
             return None
         if not isinstance(d.get("t"), (int, float)) or time.time() - d["t"] > QUOTA_VECCHIA_S:
-            return None                                   # telecamera ferma: una quota vecchia non vale
+            return None                                   # telecamera.py fermo: una quota vecchia non vale
         m = d.get("marcatore") or {}
+        if not (d.get("fps") or 0) > 0 or not (m.get("fps") or 0) > 0:
+            return None                                   # niente fotogrammi o niente riconoscimenti recenti
         return m["quota_mm"] if m.get("trovato") and m.get("quota_mm") is not None else None
 
     def manda(self, *corpi: str) -> None:
@@ -289,6 +313,11 @@ def main(argomenti: list[str]) -> int:
             banco.esperimento("FINE")                 # se il ponte è vivo chiude il CSV; se no non fa niente
             avvisa(f"campagna ferma: {motivo}")
             print(f"Per riprendere dalla prova {n}: rilancia con le prove che mancano.", flush=True)
+            return 1
+        except Exception as errore:                   # qualunque altro guasto: CSV chiuso e avviso, poi si ferma
+            banco.esperimento("FINE")
+            avvisa("campagna ferma per un errore")
+            print(f"errore: {errore!r}", flush=True)
             return 1
         except KeyboardInterrupt:
             banco.esperimento("FINE")
