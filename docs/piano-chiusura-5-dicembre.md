@@ -48,7 +48,9 @@ Legenda «chi»: **B** = al banco (Gabriele, con Claude che guida e legge il reg
 | A4 | Tenuta dopo aver staccato e riattaccato il tubo (almeno 70 % dopo 10 minuti) | B | 0,3 (0,25–1) | A2 | percentuale misurata |
 | A5 | Tabella comando → kPa e ripetibilità su 5 andate e ritorni; **gioco** a passi di 2° | B | 0,6 (0,5–1) | A3 | ±25 Pa; gioco in gradi, confrontato con 22° (10 nov) e 10° (23 ott) |
 
-**Totale epica A: 2,8 h (2,1–5,25).**
+| A6 | **Ritarare P1 per la quota di Platania** (aggiunta il 5 dic): stanza a 93,7 kPa invece di circa 101, quindi P1 (soglia 99,12 kPa assoluti il 10 nov) galleggia e servirebbero circa +5,5 kPa, oltre la corsa della siringa. Strada da decidere (Gabriele): rame in più su P1, oppure circuito precaricato | B | 0,75 (0,5–1,5) | A3 | soglia di P1 fra +1 e +2,5 kPa sopra la stanza, misurata |
+
+**Totale epica A: 3,55 h (2,6–6,75).**
 
 ### Epica B · Controllo base sul supporto nuovo (4.4, 4.5 → M4)
 

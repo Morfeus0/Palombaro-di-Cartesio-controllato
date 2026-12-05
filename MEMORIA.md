@@ -35,7 +35,7 @@
 
 **Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
-**Banco:** supporto stampato sulla tavoletta (5 dic) · firmware **0.2** (0.3 pronta) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
+**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,7 kPa** contro 100,6–101,6 di Roma. P1 tarato a Roma (soglia 99,12 kPa assoluti il 10 nov) qui galleggia: serve circa +5,5 kPa, oltre la corsa della siringa → **ritarare P1** prima della 4.4. Supporto stampato sulla tavoletta (5 dic) · firmware **0.2** (0.3 pronta) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
 - **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco; centro meccanico a comando **91** (mandato dalla dashboard);
