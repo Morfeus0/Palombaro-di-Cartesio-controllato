@@ -1145,3 +1145,18 @@ Sera (circa 20:15–22:40, Claude al computer, non contato): video di M4 con Hyp
 **A4 e A5 (18:32–18:45, `pc/scala_pressione.py`, nuovo, 8 test):** circuito chiuso a 26 (93,50 kPa), gradini di 10° fino a 156, ritorno e seconda andata, poi 10 minuti a 156. Retta **30,2 Pa/grado** (pendenza locale 34–40 Pa/grado al centro, 7–20 agli estremi: è il manovellismo), escursione **3,62 kPa** (criterio della 1.7: ≥ 2,5), **gioco ≈ 80 Pa ≈ 2,3°** confrontando il ritorno con la media delle due andate (22° il 10 novembre, 10° il 23 ottobre), **tenuta 98,9 %** dopo 10 minuti (minimo 70 %). La seconda andata è 27–92 Pa sotto la prima, di più all'inizio: deriva termica dell'aria scaldata avvitando il tappo, che si smorza.
 
 **A6, P1 ritarato (18:50–19:10):** Gabriele ha riempito P1 a circuito aperto e lo ha provato a mano con la dashboard. Soglia di distacco dal fondo misurata a mano, pressione in discesa da 156: si stacca ai comandi **76** (gradini di 10°), **82** e **84** (gradini di 2°), cioè fra 93,00 e 93,11 kPa: **p0 ≈ 93,06 kPa**, 0,60 kPa sotto la stanza (obiettivo 0,75; va bene fra −3 e +1,5). `pc/chiusura.py --stanza 93.66 --soglia 93.06 --pa-grado 30.2` → **chiudere a 86**, fascia di lavoro fra i comandi 50 e 132.
+
+**Colonna nella dashboard (19:20–19:27):** «Rettangolo troppo piccolo» a ogni tentativo: il trascinamento col trackpad arrivava come clic (rettangolo di zero pixel). Ora la colonna si disegna anche a due clic, un angolo e poi quello opposto (`0d7580d`). La bottiglia sembra pendere a sinistra: il bordo del mobile nell'immagine è verticale (0,0°), quindi il telefono è dritto ed è la bottiglia a pendere di 2–3° (errore di quota trascurabile, circa 0,14 %). Zero di P1 sul fondo: 0,0 cm.
+
+**4.4 al banco (19:30–19:37):** gradini di ±391 Pa con P1 sul fondo (`K,Z,0,0,0,10`, `K,E,93560`, R fra 1 e 5 cm), 6 gradini per guadagno, verdetto con `pc/analisi_f4.py --prova 4.4`:
+
+| PI (kp / ki) | assestamento | sovraelongazione | gradini sotto 0,5 s |
+|---|---|---|---|
+| 0,02 / 0,4 (progetto) | 0,47–0,74 s | 38–70 % | 1 su 6 |
+| 0,02 / 0,1 (tarato il 10 nov) | 0,26–0,66 s | 3–10 % | 1 su 6 |
+| 0,03 / 0,1 | 0,22–0,78 s | 2–9 % | 1 su 6 |
+| 0,04 / 0,1 | 0,14–1,30 s | 2–5 % | 2 su 6 |
+| **0,03 / 0,2** | **0,14–0,35 s** (±391 Pa: 0,17–0,20) | **5–16 %** | **6 su 6** |
+| 0,04 / 0,2 | interrotta | | |
+
+Col gioco sceso da 22° a 2,3° basta un integrale più forte: **4.4 superata con 0,03 / 0,2**. L'ultima serie si è interrotta alle 19:36:53 con SAFE `PERSO`: Gabriele ha urtato il telefono (non era il filo rosso). File `dati/2026-12-05/2026-12-05_pi-*_01.csv`.

@@ -33,9 +33,9 @@
 
 **Milestone:** M0 ✔ · M1 ✔ (24 ott) · M2 ✔ (5 nov) · M3 ✔ (5 nov) · **M4 non dichiarata**: criterio superato il 10 nov (88,7 s e 81,9 s entro ±1 cm), ma Gabriele ha deciso il 12 nov di dichiararla solo dopo la sistemazione del servo (4.7) · M5, M6 da fare.
 
-**Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
+**Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; **4.4 rifatta e superata col supporto stampato** (5 dic sera); in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
-**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,66 kPa** contro 100,6–101,6 di Roma. **P1 ritarato** (A6, 5 dic sera): soglia di distacco **93,06 kPa** (−0,60 dalla stanza; misurata a mano tre volte, comandi 76/82/84), `pc/chiusura.py` → **chiudere a 86**, fascia di lavoro 50–132. Taratura con l'obiettivo relativo alla stanza (soglia circa 0,75 kPa sotto; `hardware/taratura-palombaro.md`), da rifare a ogni cambio di quota (fra pochi giorni Roma). **Il progetto deve funzionare a qualsiasi quota** (Gabriele, 5 dic). Supporto stampato sulla tavoletta · **firmware 0.3.1 caricato** (5 dic sera, riga `# stanza = 93661 Pa`) · **cavo USB-C sostituito** (il vecchio dava corrente ma non dati: tre distacchi il 5 dic) · **il sensore BMP280 si stacca (errori I2C → SAFE) quando si muove il filo rosso (3V3)** del suo cavo: 4 volte il 5 dic sera; Gabriele non ha tempo di risaldarlo, ci fa attenzione (con «Esci da SAFE» si riparte); da risaldare se interrompe le prove · dashboard: «letture/s» di nuovo visibile (dalla riga `A`) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione** · dashboard: centro a 91 e pulsante «Esci da SAFE» accanto al cursore.
+**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,66 kPa** contro 100,6–101,6 di Roma. **P1 ritarato** (A6, 5 dic sera): soglia di distacco **93,06 kPa** (−0,60 dalla stanza; misurata a mano tre volte, comandi 76/82/84), `pc/chiusura.py` → **chiudere a 86**, fascia di lavoro 50–132. Taratura con l'obiettivo relativo alla stanza (soglia circa 0,75 kPa sotto; `hardware/taratura-palombaro.md`), da rifare a ogni cambio di quota (fra pochi giorni Roma). **Il progetto deve funzionare a qualsiasi quota** (Gabriele, 5 dic). Supporto stampato sulla tavoletta · **firmware 0.3.1 caricato** (5 dic sera, riga `# stanza = 93661 Pa`) · **cavo USB-C sostituito** (il vecchio dava corrente ma non dati: tre distacchi il 5 dic) · **il sensore BMP280 si stacca (errori I2C → SAFE) quando si muove il filo rosso (3V3)** del suo cavo: 4 volte il 5 dic sera; Gabriele non ha tempo di risaldarlo, ci fa attenzione (con «Esci da SAFE» si riparte); da risaldare se interrompe le prove · dashboard: «letture/s» di nuovo visibile (dalla riga `A`) · **PI della pressione 0,03 / 0,2** (4.4 superata il 5 dic sera) da rimandare a ogni avvio con `K,P,0.03,0.2` · **p0 da ricalibrare a ogni sessione** · dashboard: centro a 91 e pulsante «Esci da SAFE» accanto al cursore.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
 - **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco;
@@ -51,9 +51,9 @@
 
 ## 4. Prossimi passi (in ordine)
 
-1. Richiudere il circuito a **86** (A6), poi ponte (`pc/bridge.py`) e telecamera al posto del registratore semplice: servono alla 4.4 (CSV degli esperimenti) e alla 4.5 (quota). `K,G,30.2` per il PID su un anello; p0 con CALIBRAZIONE o `K,E`.
-2. **4.4** provando **prima il PI di progetto 0,02 / 0,4**, poi il tarato.
-3. **4.5** → decisione su M4.
+1. Telecamera di nuovo a posto (urtata alle 19:36: SAFE `PERSO`): colonna ridisegnata (azzera il righello), «Salva riferimento», P1 sul fondo 10 s → quota circa 0. Colonna anche a due clic (trackpad).
+2. **4.5** con `K,P,0.03,0.2`, `K,Z,475,11.9,400,10` (PID) e `K,Z,475,0,400,10` (PD), p0 con CALIBRAZIONE → decisione di Gabriele su M4.
+3. Filo rosso 3V3 del sensore: fermarlo con nastro o fascetta vicino alle due estremità (niente saldatura).
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
 5. F6: campagna finale, grafici, video, relazione, demo, consegna (M6, 13 dic).
 
@@ -75,13 +75,14 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 | Siringa nuova (misure vere, 2 dic) | disco Ø24 × 1 mm · croce dello stelo 15 mm · flangia–disco a 0 ml 17 mm · cilindro Ø21 · corsa 70 mm · flangia 37,5 × 25 × 2 |
 | Trasmissione | braccio 35 mm · biella rigida 90,15 mm · perni M3×20 con dadi normali (niente autobloccanti) |
 | Servo | centro meccanico a **91**; limiti **26–156** senza urti (5 dic); corsa 58 mm ≈ 16,6 ml; SAFE a 146; rotazione vera ≈ 85 % del comando |
-| PI pressione | progetto 0,02 / 0,4 · tarato al banco 0,02 / 0,1 |
+| PI pressione | **0,03 / 0,2** (5 dic, supporto stampato: gradini di ±391 Pa in 0,17–0,20 s, 5–9 %) · progetto 0,02 / 0,4 (61–70 %) · vecchio tarato 0,02 / 0,1 (0,6 s) |
 | Gioco del vecchio montaggio | ~22° (causa principale del supporto stampato) |
 | Telecamera | ~58,7 fps misurati; indice 0, via Wi-Fi |
 | Budget | ≈ 70 € previsti, tetto 90 € |
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **5 dic** — 4.4 superata con il PI 0,03 / 0,2 (tutti e sei i gradini sotto 0,5 s).
 - **5 dic** — limiti del servo allargati a 26–156 (Gabriele), provati senza urti; SAFE resta a 146.
 - **5 dic** — croce rimessa in fase rimontandola con il servo fermo a 91 (scartata la ricerca di un centro nuovo: avrebbe cambiato limiti e SAFE).
 - **5 dic** — banco a Platania (93,7 kPa); il progetto deve funzionare a qualsiasi quota: limiti del firmware relativi alla stanza (0.3.1), taratura di P1 relativa.
