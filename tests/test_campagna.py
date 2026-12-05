@@ -2,13 +2,19 @@
 
 Uso: .venv/bin/python -m unittest tests/test_campagna.py
 """
+import json
+import os
+import shutil
 import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pc"))
 import campagna as C  # noqa: E402
 from comanda import prepara  # noqa: E402
+from protocollo import componi  # noqa: E402
 
 
 class Piano(unittest.TestCase):
@@ -60,16 +66,63 @@ class Scenari(unittest.TestCase):
             self.assertTrue(any(a.startswith("!") for _, a in C.SCENARI[nome].passi), nome)
 
 
+def riga_registro(ora: str, corpo: str) -> str:
+    return f"{ora} {componi(corpo)}\n"
+
+
 class Registro(unittest.TestCase):
-    def test_stato_dall_ultima_riga_t(self):
-        testo = ("14:08:21.292 $T,39410,394230,93665,910,H,95000,0.0,0.0,2102*17\n"
-                 "14:08:21.302 $C,1,394240,700,690,1,2,3*00\n"
-                 "14:08:21.312 $T,39412,394250,93660,912,T,95010,0.0,0.0,2102*13\n"
-                 "14:08:21.32")
+    def test_stato_dall_ultima_riga_t_valida(self):
+        testo = (riga_registro("14:08:21.292", "T,39410,394230,93665,910,H,95000,0.0,0.0,2102")
+                 + riga_registro("14:08:21.302", "C,1,394240,700,690,1,2,3")
+                 + riga_registro("14:08:21.312", "T,39412,394250,93660,912,T,95010,0.0,0.0,2102")
+                 + "14:08:21.32")
         self.assertEqual(C.ultimo_stato(testo), "T")
+
+    def test_riga_rovinata_saltata(self):
+        # il controllo non torna (lettera cambiata): vale la riga valida prima
+        buona = riga_registro("14:08:21.292", "T,39410,394230,93665,910,H,95000,0.0,0.0,2102")
+        rovinata = riga_registro("14:08:21.302", "T,39411,394240,93665,910,H,95000,0.0,0.0,2102").replace(",H,", ",M,")
+        self.assertEqual(C.ultimo_stato(buona + rovinata), "H")
 
     def test_nessuna_riga_t(self):
         self.assertIsNone(C.ultimo_stato("# palombaro 0.3.1\n"))
+
+
+class BancoFermo(unittest.TestCase):
+    """Se il ponte o la scheda si fermano, la campagna si ferma invece di andare avanti con dati vecchi."""
+
+    def setUp(self):
+        self.cartella = Path(tempfile.mkdtemp()) / "2026-12-05"
+        (self.cartella / "telecamera").mkdir(parents=True)
+        self.registro = self.cartella / "2026-12-05_bridge.log"
+        self.registro.write_text(riga_registro("14:08:21.292", "T,1,2,93665,910,H,95000,0.0,0.0,2102"),
+                                 encoding="utf-8")
+        self.banco = C.Banco(self.cartella, None)
+
+    def tearDown(self):
+        shutil.rmtree(self.cartella.parent)
+
+    def test_registro_fresco(self):
+        self.assertEqual(self.banco.stato(), "H")
+
+    def test_registro_fermo(self):
+        vecchio = time.time() - 10
+        os.utime(self.registro, (vecchio, vecchio))
+        with self.assertRaises(C.Fermata):
+            self.banco.stato()
+
+    def test_registro_senza_righe_t(self):
+        self.registro.write_text("# palombaro 0.3.1\n", encoding="utf-8")
+        with self.assertRaises(C.Fermata):
+            self.banco.stato()
+
+    def test_quota_vecchia_non_vale(self):
+        stato = self.cartella / "telecamera" / "stato.json"
+        marcatore = {"trovato": True, "quota_mm": 70.0}
+        stato.write_text(json.dumps({"t": time.time(), "marcatore": marcatore}), encoding="utf-8")
+        self.assertEqual(self.banco.quota_mm(), 70.0)
+        stato.write_text(json.dumps({"t": time.time() - 5, "marcatore": marcatore}), encoding="utf-8")
+        self.assertIsNone(self.banco.quota_mm())
 
 
 if __name__ == "__main__":

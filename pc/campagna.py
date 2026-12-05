@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from comanda import manda, prepara
+from protocollo import analizza
 
 CONTROLLORI: dict[str, list[str]] = {
     "onoff": ["K,P,0.02,0.1", "K,O,5,1000"],               # 4.3: isteresi 5 mm, ±1000 Pa
@@ -57,6 +58,9 @@ FERMO_PARTENZA_S = 5.0
 ATTESA_PARTENZA_S = 60.0
 ATTESA_CALIBRAZIONE_S = 180.0
 CONTROLLO_S = 0.5
+REGISTRO_FERMO_S = 2.0          # il ponte scrive 100 righe T al secondo: 2 s di silenzio = ponte o scheda fermi
+QUOTA_VECCHIA_S = 1.0           # stato.json della telecamera: 5 volte al secondo
+STATI = set("MCHST")
 
 
 class Prova(NamedTuple):
@@ -81,12 +85,15 @@ def piano(controllori: list[str], scenari: list[str], ripetizioni: int) -> list[
 
 
 def ultimo_stato(testo: str) -> str | None:
-    """La lettera dello stato nell'ultima riga T completa del registro («HH:MM:SS.mmm $T,seq,t,p,u,stato,…»)."""
+    """La lettera dello stato nell'ultima riga T valida del registro («HH:MM:SS.mmm $T,seq,t,p,u,stato,…*CC»):
+    il controllo deve tornare e lo stato deve essere uno di quelli del firmware; le righe rovinate si saltano."""
     righe = testo.splitlines() if testo.endswith("\n") else testo.splitlines()[:-1]
     for riga in reversed(righe):
-        if " $T," in riga:
-            campi = riga.split(" $T,", 1)[1].split(",")
-            return campi[4] if len(campi) > 4 else None
+        if " $T," not in riga:
+            continue
+        messaggio = analizza(riga.split(" ", 1)[1])
+        if messaggio and messaggio[0] == "T" and len(messaggio[1]) > 4 and messaggio[1][4] in STATI:
+            return messaggio[1][4]
     return None
 
 
@@ -102,16 +109,26 @@ class Banco:
         self.registro = registro or cartella / f"{self.giorno}_bridge.log"
         self.stato_telecamera = cartella / "telecamera" / "stato.json"
 
-    def stato(self) -> str | None:
+    def stato(self) -> str:
+        """Lo stato della scheda adesso; Fermata se il registro è fermo o non ha righe T valide (mai uno stato vecchio)."""
+        fermo = time.time() - self.registro.stat().st_mtime
+        if fermo > REGISTRO_FERMO_S:
+            raise Fermata(f"il registro del ponte è fermo da {fermo:.0f} s: ponte o scheda scollegati")
         with self.registro.open("rb") as f:
             f.seek(max(0, f.seek(0, os.SEEK_END) - 4096))
-            return ultimo_stato(f.read().decode("utf-8", "replace"))
+            stato = ultimo_stato(f.read().decode("utf-8", "replace"))
+        if stato is None:
+            raise Fermata("nel registro del ponte non c'è una riga T valida")
+        return stato
 
     def quota_mm(self) -> float | None:
         try:
-            m = json.loads(self.stato_telecamera.read_text(encoding="utf-8")).get("marcatore") or {}
+            d = json.loads(self.stato_telecamera.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
+        if not isinstance(d.get("t"), (int, float)) or time.time() - d["t"] > QUOTA_VECCHIA_S:
+            return None                                   # telecamera ferma: una quota vecchia non vale
+        m = d.get("marcatore") or {}
         return m["quota_mm"] if m.get("trovato") and m.get("quota_mm") is not None else None
 
     def manda(self, *corpi: str) -> None:
@@ -165,11 +182,12 @@ def partenza(banco: Banco, prova: Prova) -> bool:
     """Guadagni e quota di partenza; True se P1 è fermo lì entro ±5 mm per 5 s."""
     s = SCENARI[prova.scenario]
     banco.manda(*CONTROLLORI[prova.controllore], f"R,{s.partenza_dmm}")
-    limite, dentro_da = time.time() + ATTESA_PARTENZA_S, None
+    limite, dentro_da, vista = time.time() + ATTESA_PARTENZA_S, None, False
     while time.time() < limite:
         if banco.stato() == "S":
             raise Fermata("SAFE prima della prova")
         q = banco.quota_mm()
+        vista = vista or q is not None
         if q is not None and abs(q - s.partenza_dmm / 10) <= FASCIA_PARTENZA_MM:
             dentro_da = dentro_da or time.time()
             if time.time() - dentro_da >= FERMO_PARTENZA_S:
@@ -177,6 +195,8 @@ def partenza(banco: Banco, prova: Prova) -> bool:
         else:
             dentro_da = None
         time.sleep(CONTROLLO_S)
+    if not vista:
+        raise Fermata("nessuna quota dalla telecamera in 60 s: telecamera.py gira?")
     return False
 
 
@@ -266,6 +286,7 @@ def main(argomenti: list[str]) -> int:
         try:
             esito = esegui(banco, prova)
         except Fermata as motivo:
+            banco.esperimento("FINE")                 # se il ponte è vivo chiude il CSV; se no non fa niente
             avvisa(f"campagna ferma: {motivo}")
             print(f"Per riprendere dalla prova {n}: rilancia con le prove che mancano.", flush=True)
             return 1
