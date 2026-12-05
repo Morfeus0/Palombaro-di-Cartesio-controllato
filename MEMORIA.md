@@ -51,9 +51,10 @@
 
 ## 4. Prossimi passi (in ordine)
 
-1. Telecamera di nuovo a posto (urtata alle 19:36: SAFE `PERSO`): colonna ridisegnata (azzera il righello), «Salva riferimento», P1 sul fondo 10 s → quota circa 0. Colonna anche a due clic (trackpad).
-2. **4.5** con `K,P,0.03,0.2`, `K,Z,475,11.9,400,10` (PID) e `K,Z,475,0,400,10` (PD), p0 con CALIBRAZIONE → decisione di Gabriele su M4.
-3. Filo rosso 3V3 del sensore: fermarlo con nastro o fascetta vicino alle due estremità (niente saldatura).
+1. **Decisione di Gabriele su M4**: la 4.5 è superata il 5 dic sera (PID 86,9 s entro ±1 cm, RMS 2,8 mm; PD 85,6 s, RMS 2,2 mm; p0 calibrato 93 265 Pa).
+2. **30 fps invece di 60** (anche il 5 nov: tornati a 59 ricollegando l'iPhone): misura con `pc/misura_fps.py`, poi controllo automatico degli fps all'avvio in `pc/telecamera.py`.
+3. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
+4. Filo rosso 3V3 del sensore: fermarlo con nastro o fascetta vicino alle due estremità (niente saldatura).
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
 5. F6: campagna finale, grafici, video, relazione, demo, consegna (M6, 13 dic).
 
@@ -83,6 +84,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **5 dic** — 4.5 superata con PID e PD (M4 da dichiarare: decide Gabriele).
 - **5 dic** — 4.4 superata con il PI 0,03 / 0,2 (tutti e sei i gradini sotto 0,5 s).
 - **5 dic** — limiti del servo allargati a 26–156 (Gabriele), provati senza urti; SAFE resta a 146.
 - **5 dic** — croce rimessa in fase rimontandola con il servo fermo a 91 (scartata la ricerca di un centro nuovo: avrebbe cambiato limiti e SAFE).

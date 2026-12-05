@@ -1160,3 +1160,14 @@ Sera (circa 20:15–22:40, Claude al computer, non contato): video di M4 con Hyp
 | 0,04 / 0,2 | interrotta | | |
 
 Col gioco sceso da 22° a 2,3° basta un integrale più forte: **4.4 superata con 0,03 / 0,2**. L'ultima serie si è interrotta alle 19:36:53 con SAFE `PERSO`: Gabriele ha urtato il telefono (non era il filo rosso). File `dati/2026-12-05/2026-12-05_pi-*_01.csv`.
+
+**30 fps (19:40):** la telecamera dà 30 fps anche se ne chiede 60. Il 5 novembre era successo lo stesso: non dipendeva dalla luce, e i 59 fps erano tornati quando l'iPhone si era ricollegato. Da risolvere una volta per tutte; la 4.5 si fa a 30 fps (l'anello della quota è a 30 Hz). Dashboard: comando di avvio della telecamera sempre visibile, con «Copia» (`d87d78c`). Idea di Gabriele, da lunedì: un supporto fisso per l'iPhone.
+
+**4.5 al banco (19:45–19:51):** telecamera rimessa (colonna, riferimento, zero). `K,P,0.03,0.2`, CALIBRAZIONE dal servo a 86: **p0 = 93 265 Pa** (a mano 93 060), HOLD alle 19:46:22. Per ogni regolatore 30 s a 5 cm, gradino a 10 cm, 90 s fermi (`pc/analisi_f4.py --prova 4.5`):
+
+| Regolatore | gradino 5 → 10 cm | M4 (entro ±1 cm di fila) | errore massimo · RMS | ciclo a 10 cm |
+|---|---|---|---|---|
+| PID `K,Z,475,11.9,400,10` | 5,5 s, 17 % | **86,9 s** | 9,0 mm · 2,8 mm | ±0,43 cm, 8,2 s |
+| PD `K,Z,475,0,400,10` | 5,2 s, 21 % | **85,6 s** | 10,0 mm · 2,2 mm | ±0,39 cm, 8,0 s |
+
+**4.5 superata** con tutti e due; M4 da dichiarare (decide Gabriele). Rispetto al 10 novembre (RMS 0,9–1,4 mm) resta un'oscillazione lenta di circa ±4 mm con periodo di 8 s: coerente con il margine di fase più basso a Platania (`analisi/robustezza_quota.m`). File `dati/2026-12-05/2026-12-05_m4-*_01.csv`.
