@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: sabato 5 dicembre 2026** (Claude, chat del 4–5 dicembre).
+> **Ultimo aggiornamento: sabato 5 dicembre 2026, pomeriggio** (Claude, chat del 4–5 dicembre).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -35,20 +35,22 @@
 
 **Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
-**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,7 kPa** contro 100,6–101,6 di Roma. P1 tarato a Roma (soglia 99,12 kPa assoluti il 10 nov) qui galleggia: serve circa +5,5 kPa, oltre la corsa della siringa → **ritarare P1** prima della 4.4. Supporto stampato sulla tavoletta (5 dic) · firmware **0.3 caricato** il 5 dic (la B2 fa da prova di non regressione; se qualcosa non va si ricarica la 0.2) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
+**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,7 kPa** contro 100,6–101,6 di Roma. P1 svuotato: **taratura da zero** (A6) con l'obiettivo relativo alla stanza (soglia circa 0,75 kPa sotto; `hardware/taratura-palombaro.md`), da rifare a ogni cambio di quota (fra pochi giorni Roma). **Il progetto deve funzionare a qualsiasi quota** (Gabriele, 5 dic). Supporto stampato sulla tavoletta (5 dic) · firmware **0.3 caricato**, **0.3.1 pronta** (limiti relativi alla stanza, `docs/protocollo.md` § 12): caricarla all'inizio dell'A2 con `--upload-port /dev/cu.usbserial-0001` · **alle 14:23 la scheda è sparita dalle porte USB**: controllare il cavo · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
 - **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco; centro meccanico a comando **91** (mandato dalla dashboard);
 - mancano le misure della 4.7 (A2–A5: limiti, tenuta, comando → kPa, gioco);
 - croce del servo smontata e rimessa a mano: verificare il centro con `S,910` (91 oppure 91 ± 14,4); siringa girata verso il basso, quindi la corsa si misura in mm con il righello.
 
-**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Compilato e provato sul Mac (43 + 161 test), **caricato sull'ESP32 il 5 dic**: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms).
+**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 + 189 test).
+
+**Strumenti nuovi (5 dic):** `pc/chiusura.py` (comando di chiusura del circuito, o di quanto ritarare P1) · `pc/campagna.py` (E1 fatta: 45 prove, indice e metriche) · `pc/metriche.py` (E3: RMS a regime, gradini, disturbi, TRACKING) · `analisi/robustezza_quota.m` (Platania: −3° di margine di fase; il PI 0,4 dà +13°).
 
 **Piano di chiusura del 5 dicembre:** `docs/piano-chiusura-5-dicembre.md` (backlog agile, stime, sprint S1–S6). Lavoro totale stimato 22,3 h (al banco 12,55), percorso critico circa 14,3 h: chiudere tutto in giornata non è realistico; le decisioni del § 7 di quel file spettano a Gabriele.
 
 ## 4. Prossimi passi (in ordine)
 
-1. Seguire gli sprint di `docs/piano-chiusura-5-dicembre.md`: prima il passo 11 e le misure della 4.7 (S1).
+1. A2: cavo USB, caricare la 0.3.1 (riga `# stanza`), tappo avvitato, alimentatore, `S,910` per la fase della croce; poi A3–A5 e A6 (taratura di P1 da zero, verificata con `pc/chiusura.py`).
 2. **4.4** provando **prima il PI di progetto 0,02 / 0,4**, poi il tarato.
 3. **4.5** → decisione su M4.
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
@@ -79,6 +81,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **5 dic** — banco a Platania (93,7 kPa); il progetto deve funzionare a qualsiasi quota: limiti del firmware relativi alla stanza (0.3.1), taratura di P1 relativa.
 - **5 dic** — Gabriele vuole chiudere il progetto in giornata, esclusi relazione e presentazione: piano agile in `docs/piano-chiusura-5-dicembre.md`.
 - **4 dic** — croce in fase con il centro meccanico a comando 91 (non 86).
 - **2 dic** — misure della siringa sbagliate: pinza ridisegnata (T04); base siringa confermata.
@@ -106,6 +109,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 | Relazione | `relazione/` (02 banco · 03 sensori · 04 modello · 05 controllo · 06 supervisore) |
 | Dati e video | `dati/AAAA-MM-GG/` · `media/` |
 | Piano di chiusura (backlog, stime, sprint) | `docs/piano-chiusura-5-dicembre.md` |
+| Campagna finale e metriche | `pc/campagna.py` (`--a-vuoto` per vedere la sequenza) · `pc/metriche.py` |
 | Sito e bollettino | `landing/` (`progresso-dati.js` per il bollettino serale) · test con `node --test tests/` |
 | Hardware, taratura, collegamenti | `hardware/*.md` |
 
