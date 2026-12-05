@@ -41,7 +41,7 @@
 - **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco;
 - **croce rimessa in fase a 91** la sera del 5 dic (rimontata con il servo fermo a 91; era stata rimessa a mano a servo spento e il centro si era perso);
 - **A3 fatto** (5 dic sera, misura fermo flangia → inizio pinza): 72 mm a 36 · 46 a 91 · 21 a 146; il servo ruota circa l'**85 %** del comando, quindi **limiti allargati a 26–156** (firmware caricato, provati a passi di 2°, nessun urto): **76 mm a 26, 18 a 156 → corsa 58 mm ≈ 16,6 ml**. SAFE resta a 146;
-- mancano A4 (tenuta), A5 (comando → kPa), gioco.
+- **A4 e A5 fatte** (5 dic sera, `pc/scala_pressione.py`, `dati/2026-12-05/2026-12-05_scala_01.txt`): circuito chiuso a 26, **30,2 Pa/grado** (retta; 34–40 al centro, 7–20 agli estremi), escursione 26→156 **3,62 kPa**, **gioco ≈ 80 Pa ≈ 2,3°** (era 22° col montaggio vecchio), **tenuta 98,9 % dopo 10 minuti**. Ripetibilità andata/andata bis 27–92 Pa, dominata da una deriva termica dopo aver avvitato il tappo (non ancora i ±25 Pa del piano).
 
 **Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 test del firmware, 194 Python).
 
@@ -51,7 +51,7 @@
 
 ## 4. Prossimi passi (in ordine)
 
-1. Fili del sensore (I2C) che si staccano toccando il banco; poi A4 (tenuta, tappo avvitato), A5 (comando → kPa, da passare a `pc/chiusura.py --pa-grado`) e A6 (taratura di P1 da zero).
+1. A6: taratura di P1 da zero (`pc/chiusura.py --stanza … --soglia … --pa-grado 30.2`); `K,G,30.2` per il PID su un anello.
 2. **4.4** provando **prima il PI di progetto 0,02 / 0,4**, poi il tarato.
 3. **4.5** → decisione su M4.
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
