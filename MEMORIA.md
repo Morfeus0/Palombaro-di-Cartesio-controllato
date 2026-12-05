@@ -42,7 +42,7 @@
 - mancano le misure della 4.7 (A2–A5: limiti, tenuta, comando → kPa, gioco);
 - croce del servo smontata e rimessa a mano: verificare il centro con `S,910` (91 oppure 91 ± 14,4); siringa girata verso il basso, quindi la corsa si misura in mm con il righello.
 
-**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 + 189 test).
+**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 test del firmware, 194 Python).
 
 **Strumenti nuovi (5 dic):** `pc/chiusura.py` (comando di chiusura del circuito, o di quanto ritarare P1) · `pc/campagna.py` (E1 fatta: 45 prove, indice e metriche) · `pc/metriche.py` (E3: RMS a regime, gradini, disturbi, TRACKING) · `analisi/robustezza_quota.m` (Platania: −3° di margine di fase; il PI 0,4 dà +13°).
 
