@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: sabato 5 dicembre 2026, pomeriggio** (Claude, chat del 4–5 dicembre).
+> **Ultimo aggiornamento: sabato 5 dicembre 2026, sera** (Claude, chat del 4–5 dicembre).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -35,12 +35,13 @@
 
 **Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
-**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,7 kPa** contro 100,6–101,6 di Roma. P1 svuotato: **taratura da zero** (A6) con l'obiettivo relativo alla stanza (soglia circa 0,75 kPa sotto; `hardware/taratura-palombaro.md`), da rifare a ogni cambio di quota (fra pochi giorni Roma). **Il progetto deve funzionare a qualsiasi quota** (Gabriele, 5 dic). Supporto stampato sulla tavoletta (5 dic) · firmware **0.3 caricato**, **0.3.1 pronta** (limiti relativi alla stanza, `docs/protocollo.md` § 12): caricarla all'inizio dell'A2 con `--upload-port /dev/cu.usbserial-0001` · **alle 14:23 la scheda è sparita dalle porte USB**: controllare il cavo · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
+**Banco:** **dal 5 dic a Platania (Calabria), circa 750 m**: stanza a **93,66 kPa** contro 100,6–101,6 di Roma. P1 svuotato: **taratura da zero** (A6) con l'obiettivo relativo alla stanza (soglia circa 0,75 kPa sotto; `hardware/taratura-palombaro.md`), da rifare a ogni cambio di quota (fra pochi giorni Roma). **Il progetto deve funzionare a qualsiasi quota** (Gabriele, 5 dic). Supporto stampato sulla tavoletta · **firmware 0.3.1 caricato** (5 dic sera, riga `# stanza = 93661 Pa`) · **cavo USB-C sostituito** (il vecchio dava corrente ma non dati: tre distacchi il 5 dic) · **il sensore BMP280 si stacca (errori I2C → SAFE) ogni volta che si tocca il banco**: 4 volte il 5 dic sera; da sistemare prima di A4 e delle prove di controllo · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione** · dashboard: centro a 91 e pulsante «Esci da SAFE» accanto al cursore.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
-- **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco; centro meccanico a comando **91** (mandato dalla dashboard);
-- mancano le misure della 4.7 (A2–A5: limiti, tenuta, comando → kPa, gioco);
-- croce del servo smontata e rimessa a mano: verificare il centro con `S,910` (91 oppure 91 ± 14,4); siringa girata verso il basso, quindi la corsa si misura in mm con il righello.
+- **montaggio finito** (passi 1–11, 5 dic): pinza **T04** senza gioco;
+- **croce rimessa in fase a 91** la sera del 5 dic (rimontata con il servo fermo a 91; era stata rimessa a mano a servo spento e il centro si era perso);
+- **A3 fatto** (5 dic sera, misura fermo flangia → inizio pinza): **72 mm a 36 · 46 a 91 · 21 a 146**, nessun urto. Corsa simmetrica (+26 / −25 mm: fase giusta), **51 mm ≈ 14,6 ml** invece dei 58 del CAD: il servo ruota circa l'**85 %** del comando;
+- mancano A4 (tenuta), A5 (comando → kPa), gioco.
 
 **Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 test del firmware, 194 Python).
 
@@ -50,7 +51,7 @@
 
 ## 4. Prossimi passi (in ordine)
 
-1. A2: cavo USB, caricare la 0.3.1 (riga `# stanza`), tappo avvitato, alimentatore, `S,910` per la fase della croce; poi A3–A5 e A6 (taratura di P1 da zero, verificata con `pc/chiusura.py`).
+1. Fili del sensore (I2C) che si staccano toccando il banco; poi A4 (tenuta, tappo avvitato), A5 (comando → kPa, da passare a `pc/chiusura.py --pa-grado`) e A6 (taratura di P1 da zero).
 2. **4.4** provando **prima il PI di progetto 0,02 / 0,4**, poi il tarato.
 3. **4.5** → decisione su M4.
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
@@ -58,12 +59,13 @@
 
 ## 5. Questioni aperte (da chiedere a Gabriele a una pausa del montaggio; decide lui)
 
-1. **5.3 filtro α-β:** α = 0,5 → rumore sulla velocità 5 volte più basso, 50 ms di ritardo. Dove eseguirlo (proposta: ESP32, a ogni fotogramma) e se metterlo nel firmware 0.3.
-2. **5.7:** rileggere insieme le sette proprietà del supervisore (relazione cap. 6) e decidere se è chiusa.
-3. **5.4–5.5:** TRACKING nel firmware (stati e comando P) e prova del pannello «Controllo» della dashboard al banco.
-4. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
-5. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
-6. Le pause di `pc/telecamera.py` (carico).
+1. **Limiti del servo:** tenere 36–146 (14,6 ml di corsa) o allargarli (circa 26–156 darebbe i ±55° veri del CAD, 16,4 ml)? Proposta: tenerli, decidere dopo l'A5 solo se manca pressione.
+2. **5.3 filtro α-β:** α = 0,5 → rumore sulla velocità 5 volte più basso, 50 ms di ritardo. Dove eseguirlo (proposta: ESP32, a ogni fotogramma) e se metterlo nel firmware 0.3.
+3. **5.7:** rileggere insieme le sette proprietà del supervisore (relazione cap. 6) e decidere se è chiusa.
+4. **5.4–5.5:** TRACKING nel firmware (stati e comando P) e prova del pannello «Controllo» della dashboard al banco.
+5. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
+6. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
+7. Le pause di `pc/telecamera.py` (carico).
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 
@@ -73,7 +75,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 |---|---|
 | Siringa nuova (misure vere, 2 dic) | disco Ø24 × 1 mm · croce dello stelo 15 mm · flangia–disco a 0 ml 17 mm · cilindro Ø21 · corsa 70 mm · flangia 37,5 × 25 × 2 |
 | Trasmissione | braccio 35 mm · biella rigida 90,15 mm · perni M3×20 con dadi normali (niente autobloccanti) |
-| Servo | messa in fase della croce a 86°; nessun urto da 36° a 146° (pinza T04) |
+| Servo | centro meccanico a **91**; nessun urto da 36 a 146 (pinza T04, provato il 5 dic); corsa 51 mm ≈ 14,6 ml; rotazione vera ≈ 85 % del comando |
 | PI pressione | progetto 0,02 / 0,4 · tarato al banco 0,02 / 0,1 |
 | Gioco del vecchio montaggio | ~22° (causa principale del supporto stampato) |
 | Telecamera | ~58,7 fps misurati; indice 0, via Wi-Fi |
@@ -81,6 +83,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **5 dic** — croce rimessa in fase rimontandola con il servo fermo a 91 (scartata la ricerca di un centro nuovo: avrebbe cambiato limiti e SAFE).
 - **5 dic** — banco a Platania (93,7 kPa); il progetto deve funzionare a qualsiasi quota: limiti del firmware relativi alla stanza (0.3.1), taratura di P1 relativa.
 - **5 dic** — Gabriele vuole chiudere il progetto in giornata, esclusi relazione e presentazione: piano agile in `docs/piano-chiusura-5-dicembre.md`.
 - **4 dic** — croce in fase con il centro meccanico a comando 91 (non 86).
