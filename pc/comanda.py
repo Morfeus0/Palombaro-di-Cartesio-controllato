@@ -1,16 +1,19 @@
-"""Manda comandi del protocollo all'ESP32 attraverso il ponte (firmware 0.2, sottofasi 4.2–4.5).
+"""Manda comandi del protocollo all'ESP32 attraverso il ponte (firmware 0.2 e 0.3, sottofasi 4.2–5.6).
 
 Il ponte (pc/bridge.py) inoltra così come sono le righe del file dei comandi che cominciano con '$': qui si aggiungono
 '$' e il controllo (docs/protocollo.md) e si scrivono nel file dei comandi di oggi.
 
 Uso:  .venv/bin/python pc/comanda.py "R,1000" "M,CALIBRAZIONE"
-Comandi del firmware 0.2:
+Comandi del firmware 0.2 (e, segnati 0.3, quelli aggiunti il 5 dicembre):
   M,MANUALE | M,CALIBRAZIONE | M,HOLD | M,SAFE    cambio di stato
   R,<quota in decimi di mm>                       quota voluta (100–1700, cioè 1–17 cm)
   K,P,<kp °/Pa>,<ki °/(Pa·s)>                     PI della pressione
   K,Z,<kp Pa/cm>,<ki Pa/(cm·s)>,<kd Pa·s/cm>,<N>  PID della quota (e lo sceglie per HOLD)
   K,O,<isteresi mm>,<ampiezza Pa>                 On-Off con isteresi (e lo sceglie per HOLD)
   K,E,<p0 Pa>                                     equilibrio con P1 sul fondo, senza calibrare
+  K,U,<kp °/cm>,<ki °/(cm·s)>,<kd °·s/cm>,<N>     0.3: PID su un anello, quota → servo (e lo sceglie)
+  K,G,<Pa per grado>                              0.3: pendenza comando → pressione per il PID su un anello
+  P,GRADINI|ONDA,<centro dmm>,<ampiezza dmm>,<periodo ms>   0.3: profilo, da HOLD entra in TRACKING
   S,<decimi di grado> | E | V                     servo in MANUALE, emergenza, versione
 """
 import os
@@ -20,9 +23,10 @@ from pathlib import Path
 
 from protocollo import componi
 
-TIPI = {"M", "R", "K", "S", "E", "V"}
+TIPI = {"M", "R", "K", "S", "E", "V", "P"}
 STATI = {"MANUALE", "CALIBRAZIONE", "HOLD", "SAFE"}
-ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1}      # quanti numeri vuole ogni K
+ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1, "U": 4, "G": 1}      # quanti numeri vuole ogni K (U e G: firmware 0.3)
+PROFILI = {"GRADINI", "ONDA"}                                     # P (firmware 0.3, sottofase 5.4)
 
 
 def _numero(testo: str) -> bool:
@@ -34,7 +38,7 @@ def _numero(testo: str) -> bool:
 
 
 def prepara(corpo: str) -> str:
-    """La riga completa con '$' e il controllo; ValueError se il comando non è uno di quelli del firmware 0.2."""
+    """La riga completa con '$' e il controllo; ValueError se il comando non è uno di quelli del firmware 0.3."""
     campi = corpo.strip().split(",")
     tipo, valori = campi[0], campi[1:]
     if tipo not in TIPI:
@@ -45,9 +49,11 @@ def prepara(corpo: str) -> str:
         raise ValueError(f"{tipo} vuole un numero intero")
     if tipo == "K":
         if not valori or valori[0] not in ANELLI or len(valori) - 1 != ANELLI[valori[0]]:
-            raise ValueError("K vuole P,kp,ki | Z,kp,ki,kd,n | O,isteresi,ampiezza | E,p0")
+            raise ValueError("K vuole P,kp,ki | Z,kp,ki,kd,n | O,isteresi,ampiezza | E,p0 | U,kp,ki,kd,n | G,pa_per_grado")
         if not all(_numero(v) for v in valori[1:]):
             raise ValueError("i guadagni di K sono numeri con il punto, non con la virgola")
+    if tipo == "P" and (len(valori) != 4 or valori[0] not in PROFILI or not all(v.isdigit() for v in valori[1:])):
+        raise ValueError("P vuole GRADINI|ONDA,centro_dmm,ampiezza_dmm,periodo_ms (interi)")
     if tipo in ("E", "V") and valori:
         raise ValueError(f"{tipo} non vuole campi")
     return componi(corpo.strip()).rstrip("\n")

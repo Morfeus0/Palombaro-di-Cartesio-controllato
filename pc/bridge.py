@@ -108,8 +108,8 @@ class Riferimenti:
             self.firmware = campi
 
     def quota_rif(self, stato: str) -> int | None:
-        """La quota voluta solo in HOLD; fuori da HOLD la dimentica (al rientro aspetta una C nuova)."""
-        if stato != "H":
+        """La quota voluta in HOLD e TRACKING (0.3); fuori la dimentica (al rientro aspetta una C nuova)."""
+        if stato not in ("H", "T"):
             self.ultima_quota_rif = None
         return self.ultima_quota_rif
 

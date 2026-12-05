@@ -6,7 +6,7 @@
 
 namespace supervisore {
 
-enum class Stato { MANUALE, CALIBRAZIONE, HOLD, SAFE };
+enum class Stato { MANUALE, CALIBRAZIONE, HOLD, SAFE, TRACKING };  // TRACKING: 0.3 (5.4)
 
 struct Soglie {
   // 10 nov sera (Gabriele: «sii più chill»): l'avvio del video ferma il Mac fino a 1,15 s e la telecamera fino a 1,9 s;

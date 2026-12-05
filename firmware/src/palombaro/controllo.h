@@ -50,4 +50,22 @@ float passo(Pid& pid, float rifM, float misuraM);
 void azzera(OnOff& oo);                          // parte tirando: P1 sale (dal fondo è l'unica cosa che serve)
 float passo(OnOff& oo, float rifM, float misuraM);
 
+// PID su un anello (0.3, sottofase 5.2): la quota comanda direttamente l'angolo del servo, senza l'anello della
+// pressione. Serve come confronto con la cascata. Uscita = angolo di equilibrio + PID (gradi; guadagni in °/m).
+// Feedforward statico: la retta comando → pressione, fissata all'avvio sul punto in cui si trova il banco (angolo e
+// pressione misurata in quell'istante) con la pendenza paPerGrado della tabella della 4.7. Dopo l'avvio la pressione
+// non si legge più: l'integrale corregge la perdita d'aria e l'errore della retta.
+struct UnAnello {
+  Pid pid;              // uMin e uMax li ricalcola passo(): sono i limiti del servo meno il feedforward
+  float paPerGrado;     // Pa/°, pendenza della tabella comando → pressione
+  float angoloMin;      // °
+  float angoloMax;      // °
+  float angoloAvvio = 0.0f;
+  float pressioneAvvio = 0.0f;
+};
+
+void azzera(UnAnello& ua, float misuraIniziale, float angoloAvvio, float pressioneAvvioPa);
+float angoloEquilibrio(const UnAnello& ua, float pressioneVolutaPa);
+float passo(UnAnello& ua, float rifM, float misuraM, float pressioneEquilibrioPa);  // angolo del servo [°]
+
 }  // namespace controllo

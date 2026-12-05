@@ -74,6 +74,13 @@ class Riferimenti(unittest.TestCase):
         self.assertIsNone(r.quota_rif("S"))
         self.assertIsNone(r.quota_rif("H"))          # uscito da HOLD: serve una C nuova
 
+    def test_quota_voluta_anche_in_tracking(self):
+        r = br.Riferimenti()
+        r.leggi("C", ["301", "123460", "1523", "21", "1500", "-18.4", "2.2", "-5.0", "101420"])
+        self.assertEqual(r.quota_rif("T"), 1500)      # 0.3: in TRACKING la quota voluta la dà il profilo
+        r.leggi("C", ["302", "123490", "1530", "21", "1510", "-18.4", "2.2", "-5.0", "101420"])
+        self.assertEqual(r.quota_rif("H"), 1510)      # fine del profilo: si torna in HOLD senza perderla
+
     def test_versione_dalla_v(self):
         r = br.Riferimenti()
         r.leggi("V", ["0.2", "1"])

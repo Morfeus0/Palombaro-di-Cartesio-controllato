@@ -86,6 +86,47 @@ void test_on_off_cambia_solo_fuori_dall_isteresi() {
   TEST_ASSERT_EQUAL_FLOAT(-300.0f, passo(oo, 0.10f, 0.094f));    // 6 mm sotto: meno pressione
 }
 
+// --- PID su un anello: quota → angolo del servo, feedforward dalla retta comando → pressione --------------------
+UnAnello unAnelloProva() {
+  // Guadagni della cascata divisi per 36 Pa/°; Ts dell'anello esterno (30 ms)
+  UnAnello ua{Pid{47500.0f / 36.0f, 1190.0f / 36.0f, 0.0f, 10.0f, 0.03f, 0.0f, 0.0f}, 36.0f, 36.0f, 146.0f};
+  azzera(ua, 0.07f, 80.0f, 101000.0f);   // all'avvio: P1 a 7 cm, servo a 80°, 101 000 Pa misurati
+  return ua;
+}
+
+void test_un_anello_feedforward_sulla_retta() {
+  UnAnello ua = unAnelloProva();
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 80.0f, angoloEquilibrio(ua, 101000.0f));
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 90.0f, angoloEquilibrio(ua, 101360.0f));   // 360 Pa in più = 10° in più
+}
+
+void test_un_anello_a_regime_da_l_angolo_di_equilibrio() {
+  UnAnello ua = unAnelloProva();
+  // Quota giusta, nessun errore: il servo va all'angolo della pressione di equilibrio
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 85.0f, passo(ua, 0.07f, 0.07f, 101180.0f));
+}
+
+void test_un_anello_p1_troppo_alto_spinge_di_piu() {
+  UnAnello ua = unAnelloProva();
+  // 1 cm sopra: proporzionale 47500/36 °/m · 0,01 m ≈ 13,2° in più, più un poco di integrale
+  const float u = passo(ua, 0.07f, 0.08f, 101000.0f);
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, 80.0f + 13.19f + 0.01f, u);
+}
+
+void test_un_anello_resta_nei_limiti_e_non_carica_l_integrale() {
+  UnAnello ua = unAnelloProva();
+  for (int i = 0; i < 1000; i++) passo(ua, 0.07f, 0.15f, 101000.0f);   // 8 cm sopra a lungo: servo fermo a 146
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 146.0f, passo(ua, 0.07f, 0.15f, 101000.0f));
+  // appena P1 torna sotto il riferimento l'angolo scende subito: l'integrale non si è caricato oltre il limite
+  TEST_ASSERT_TRUE(passo(ua, 0.07f, 0.06f, 101000.0f) < 146.0f - 10.0f);
+}
+
+void test_un_anello_feedforward_tagliato_ai_limiti() {
+  UnAnello ua = unAnelloProva();
+  // pressione voluta irraggiungibile: anche il feedforward da solo resta dentro la corsa del servo
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 146.0f, passo(ua, 0.07f, 0.07f, 110000.0f));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_pi_parte_dal_valore_iniziale);
@@ -96,5 +137,10 @@ int main() {
   RUN_TEST(test_pid_derivata_filtrata_quando_p1_sale);
   RUN_TEST(test_pid_integrale_corregge_un_errore_costante);
   RUN_TEST(test_on_off_cambia_solo_fuori_dall_isteresi);
+  RUN_TEST(test_un_anello_feedforward_sulla_retta);
+  RUN_TEST(test_un_anello_a_regime_da_l_angolo_di_equilibrio);
+  RUN_TEST(test_un_anello_p1_troppo_alto_spinge_di_piu);
+  RUN_TEST(test_un_anello_resta_nei_limiti_e_non_carica_l_integrale);
+  RUN_TEST(test_un_anello_feedforward_tagliato_ai_limiti);
   return UNITY_END();
 }

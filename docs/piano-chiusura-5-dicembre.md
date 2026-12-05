@@ -161,6 +161,11 @@ Orari con le stime probabili, partendo alle 13:00.
 | **S5** | 23:05–02:05 | Campagna finale | E2, con le riprese | indice e validità prova per prova | campagna completa o ridotta |
 | **S6** | 02:05 → | Pacchetto | E6, se Gabriele la vuole | E3, E4, E5, (E7) | **M6 pronta** (senza relazione) |
 
+**Avanzamento:**
+- **S1 in corso** (5 dic, dalle 13:30): Gabriele fa A1 (passo 11).
+- **C1, C2 e C3 fatti al computer:** firmware 0.3 compilato e provato sul Mac, non ancora caricato (`docs/protocollo.md` § 11).
+- C4 aspetta la decisione su α-β e sui limiti di corsa.
+
 **Giornaliero** (2 minuti, all'inizio di ogni sprint): cosa è fatto, cosa si fa ora, cosa blocca. Prima di dire qualunque cosa leggo il registro della seriale.
 
 **Andamento** (ore di lavoro restanti, da aggiornare a ogni revisione):

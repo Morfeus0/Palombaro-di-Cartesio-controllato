@@ -35,12 +35,14 @@
 
 **Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; in corso la **4.7** (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
-**Banco:** montaggio vecchio ancora in piedi · firmware **0.2** · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
+**Banco:** montaggio vecchio in smontaggio (passo 11, 5 dic) · firmware **0.2** (0.3 pronta) · PI tarato **0,02 / 0,1** da rimandare a ogni avvio · **p0 da ricalibrare a ogni sessione**.
 
 **Montaggio 4.7** (guida: `docs/guida-montaggio-4.7.md`, «Dove siamo»):
 - fatti i passi 1–10: pinza **T04** montata il 5 dic, si incastra e non ha gioco; centro meccanico a comando **91** (mandato dalla dashboard);
 - **manca il passo 11** (smontaggio del banco vecchio, base sulla tavoletta) e poi le misure della 4.7 (limiti, tenuta, comando → kPa, gioco);
-- sensore BMP280 scollegato; sull'ESP32 c'è `prova_banco`: **ricaricare il firmware 0.2** prima delle prove.
+- sensore BMP280 scollegato; sull'ESP32 c'è `prova_banco`: **ricaricare il firmware 0.2** prima delle prove (A2).
+
+**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Compilato e provato sul Mac (43 + 161 test), **non ancora caricato**: si carica in C5, dopo M4 con la 0.2.
 
 **Piano di chiusura del 5 dicembre:** `docs/piano-chiusura-5-dicembre.md` (backlog agile, stime, sprint S1–S6). Lavoro totale stimato 22,3 h (al banco 12,55), percorso critico circa 14,3 h: chiudere tutto in giornata non è realistico; le decisioni del § 7 di quel file spettano a Gabriele.
 
@@ -98,7 +100,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 | Montaggio 4.7 | `docs/guida-montaggio-4.7.md` |
 | CAD, trasmissioni T03/T04 | `hardware/cad-base/README.md` · sezioni «Trasmissione T03/T04»; modelli `modello.cjs`, `trasmissione.cjs` |
 | Protocollo seriale | `docs/protocollo.md` (§ 9 decisioni, § 10 firmware 0.2) |
-| Firmware ESP32 | `firmware/src/` (PlatformIO) |
+| Firmware ESP32 | `firmware/src/` (PlatformIO); 0.3 descritta in `docs/protocollo.md` § 11 |
 | Lato Mac | `pc/` (`bridge.py`, `telecamera.py`, `filtro_ab.py`, `analisi_f4.py`, `dashboard/`) |
 | Modello e controllori | `analisi/` (`modello.m`, `progetto_controllori.m`, `palombaro.slx`, `parametri.md`) |
 | Relazione | `relazione/` (02 banco · 03 sensori · 04 modello · 05 controllo · 06 supervisore) |

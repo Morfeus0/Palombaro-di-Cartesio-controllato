@@ -1117,3 +1117,10 @@ Sera (circa 20:15–22:40, Claude al computer, non contato): video di M4 con Hyp
 **Gabriele:** tutto in stampa (cartella `hardware/cad-base/da-stampare definitivo/`, base e trasmissione T03 identiche ai file del progetto, controllate byte per byte); comprata la viteria tranne M3×25, dadi autobloccanti e autofilettanti 2,2 × 9,5 (al posto delle M3×25 più M3×20).
 
 **Claude:** perni rimontati senza autobloccanti e con sole M3×20: la vite entra dall'alto e la testa trattiene la biella; la vite è bloccata al pezzo fisso da dadi normali serrati (sul braccio dado distanziale sopra e dado sotto; sulla pinza vite filettata nell'orecchia, sei rondelle come distanziale e dado sotto contro il cono). Nessun dado resta lento, quindi l'autobloccante non serve. Modello aggiornato, nessuna interferenza su tutta la corsa, STL invariati. **Le autofilettanti 2,2 × 9,5 restano indispensabili** (fissano il braccio alla squadretta a croce): da ordinare. L'esportazione non scrive più la cartella di consegna.
+
+## 2026-12-05 · pinza T04 montata, piano di chiusura, firmware 0.3
+
+**Gabriele:** arrivata la pinza T04: si incastra sul disco e non ha gioco; supporto servo–siringa completo (passi 5, 6, 9). Il comando 91 della messa in fase del 4 dicembre l'aveva mandato dalla dashboard (nel registro non compare perché si era fermato alle 16:05). Vuole chiudere il progetto in giornata, esclusi relazione e presentazione, «nel migliore ordine più efficiente possibile».
+
+**Claude:** piano agile in `docs/piano-chiusura-5-dicembre.md` (5 epiche, 22,3 h di lavoro, 12,55 al banco, percorso critico circa 14,3 h). Mentre Gabriele fa il passo 11 (A1), **firmware 0.3** (storie C1–C3, `docs/protocollo.md` § 11): stato TRACKING con i profili `P` (GRADINI, ONDA, ritorno automatico in HOLD), PID su un anello `K,U` con feedforward dalla retta comando → pressione (`K,G`) per il confronto della 5.2, tempo di calcolo del ciclo nella riga `A` per la 5.6. Compilato (RAM 6,9 %, flash 25 %), 43 test sul Mac e 161 test Python superati; `comanda.py` e ponte aggiornati. Non ancora caricato sulla scheda.
+

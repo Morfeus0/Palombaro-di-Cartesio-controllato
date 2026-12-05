@@ -209,3 +209,25 @@ la calibrazione si annulla → SAFE (`PARTENZA_BASSA`). Si riparte con la pressi
    di circa il 10 %. La soglia è `supervisore::Soglie`; il test `test_telecamera_muta_e_p1_perso` prova 184, 256 e 301 ms.
 3. **PID come regolatore predefinito in HOLD** (già così nel firmware: `usaOnOff = false`). Il solo P e il PD della 4.5
    si scelgono con `K,Z` (ki = 0, e kd = 0 per il solo P), l'On-Off con `K,O`.
+
+## 11. Firmware 0.3 (5 dicembre, Claude, compilato e provato sul Mac, non ancora al banco)
+
+Aggiunge alla 0.2 tre cose del piano di chiusura (`docs/piano-chiusura-5-dicembre.md`, storie C1–C3), senza cambiare il
+formato delle righe esistenti: la riga `A` ha due campi in fondo.
+
+| Riga | Formato e unità | Note |
+|---|---|---|
+| `P` | `GRADINI` o `ONDA`, centro [dmm], ampiezza [dmm], periodo [ms] | **solo da HOLD**, con la quota fresca: entra in TRACKING (`X,HOLD,TRACKING,PROFILO`). GRADINI: centro − ampiezza, centro, centro + ampiezza, centro, un periodo ciascuno. ONDA: centro + ampiezza · sin(2π t / periodo) per tre periodi. Alla fine torna in HOLD da solo (`X,TRACKING,HOLD,FINE_PROFILO`) con il riferimento al centro. Tutto il profilo fra 1 e 17 cm, periodo fra 2 e 120 s. Risposte: `OK,P`, `NO,P,FUORI_LIMITI`, `NO,P,SCONOSCIUTO`, `NO,P,<stato>` (non in HOLD), `NO,P,QUOTA` |
+| `M` | `TRACKING` | `NO,M,USA_P`: in TRACKING si entra solo con `P` (modello `analisi/supervisore.py --tracking`). `M,HOLD` da TRACKING interrompe il profilo e tiene l'ultimo riferimento |
+| `R` | | in TRACKING `NO,R,TRACKING`: il riferimento lo dà il profilo |
+| `K,U` | `kp` [°/cm], `ki` [°/(cm·s)], `kd` [°·s/cm], `n` [1/s] | **PID su un anello** (5.2): la quota comanda direttamente il servo, il PI della pressione è spento. Angolo = angolo di equilibrio + PID. Angolo di equilibrio: la retta comando → pressione fissata all'avvio del controllo sul punto in cui si trova il banco (angolo del servo e pressione misurata in quell'istante), con la pendenza `K,G`; dopo l'avvio la pressione non si usa più. Anti-windup sui limiti veri del servo. Lo sceglie per HOLD e TRACKING. Iniziali: i guadagni della cascata divisi per 36 Pa/° (13,2 °/cm, 0,33 °/(cm·s), 11,1 °·s/cm, N = 10) |
+| `K,G` | Pa per grado, fra 5 e 500 | pendenza della tabella comando → pressione (4.7); iniziale 36 Pa/° |
+| `K,Z`, `K,O`, `K,U` | | se cambiano l'anello esterno in HOLD o TRACKING, il controllo riparte da dove è il servo (come all'avvio) |
+| `T` | `pi_p`, `pi_i` | 0 anche con il PID su un anello (PI spento); `p_rif` = 0 |
+| `C` | `pid_p`, `pid_i`, `pid_d` | in **gradi** con il PID su un anello, in Pa con la cascata; `p_rif` = 0 con il PID su un anello. Anche in TRACKING |
+| `A` | … , `calcolo_max_us`, `calcolo_medio_us` | 5.6: tempo di calcolo del ciclo da 10 ms nell'ultimo secondo, dal risveglio alla fine (righe T e C comprese); carico = medio / 10 000 µs. L'irregolarità del periodo c'era già (`scarto_max_us`, `ritardi`) |
+| `V` | `0.3,1` | |
+
+Prove sul Mac: 43 test (`pio test -e protocollo`: 5 nuovi sui profili, 5 sul PID su un anello) e 161 test Python
+(`comanda.py` accetta `P`, `K,U`, `K,G`; il ponte registra la quota voluta anche in TRACKING).
+

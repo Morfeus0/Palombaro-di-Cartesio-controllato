@@ -1,4 +1,6 @@
-// Firmware 0.2 del palombaro (sottofasi 4.2–4.5): stati MANUALE, CALIBRAZIONE, HOLD e SAFE, con i controllori.
+// Firmware 0.3 del palombaro (sottofasi 4.2–5.6): stati MANUALE, CALIBRAZIONE, HOLD, TRACKING e SAFE, con i controllori.
+// 0.3 (5 dicembre): TRACKING con i profili del comando P (5.4), PID su un anello come confronto della cascata (5.2,
+// K,U e K,G), tempo di calcolo del ciclo nella riga A (5.6).
 // Contratto: docs/protocollo.md (versione 1, più i comandi R e K e la riga C descritti lì). 0.1: sottofase 2.5.
 //
 // Tutto gira in un solo ciclo periodico da 10 ms (100 Hz), in un task di FreeRTOS: lettura dei messaggi dal Mac,
@@ -17,6 +19,7 @@
 
 #include "calibrazione.h"
 #include "controllo.h"
+#include "profilo.h"
 #include "protocollo.h"
 #include "sensore.h"
 #include "siringa.h"
@@ -26,7 +29,7 @@ namespace {
 
 using supervisore::Stato;
 
-constexpr const char* VERSIONE = "0.2";
+constexpr const char* VERSIONE = "0.3";
 constexpr int VERSIONE_PROTOCOLLO = 1;
 constexpr uint32_t BAUD = 460800;                 // decisione 1
 constexpr uint32_t PERIODO_MS = 10;               // 100 Hz
@@ -44,6 +47,9 @@ struct Contatori {
   uint32_t letture = 0;     // letture valide del sensore nell'ultimo secondo
   int64_t scartoMaxUs = 0;  // massimo |periodo − 10 ms| nell'ultimo secondo
   uint32_t ritardi = 0;     // cicli arrivati in ritardo di più di un periodo (dall'avvio)
+  int64_t calcoloMaxUs = 0;     // 0.3: tempo di calcolo del ciclo più lungo nell'ultimo secondo
+  int64_t calcoloSommaUs = 0;   // ... e somma, per la media (carico = media / 10 ms)
+  uint32_t cicliMisurati = 0;
 };
 
 struct Quota {
@@ -59,7 +65,16 @@ struct Quota {
 controllo::Pi pi{0.02f, 0.4f, 0.01f, 36.0f, 146.0f};
 controllo::Pid pid{47500.0f, 1190.0f, 40000.0f, 10.0f, 0.03f, -2000.0f, 2000.0f};
 controllo::OnOff onOff{0.005f, 700.0f};
-bool usaOnOff = false;
+// 0.3: PID su un anello (quota → servo). Guadagni iniziali: quelli della cascata divisi per la pendenza della
+// tabella comando → pressione (circa 36 Pa/°, 0,16 ml/°); la pendenza vera arriva dalla 4.7 con K,G.
+constexpr float PA_PER_GRADO_INIZIALE = 36.0f;
+controllo::UnAnello unAnello{controllo::Pid{47500.0f / PA_PER_GRADO_INIZIALE, 1190.0f / PA_PER_GRADO_INIZIALE,
+                                            40000.0f / PA_PER_GRADO_INIZIALE, 10.0f, 0.03f, 0.0f, 0.0f},
+                             PA_PER_GRADO_INIZIALE, siringa::DECIMI_MIN / 10.0f, siringa::DECIMI_MAX / 10.0f};
+enum class Esterno { PID, ON_OFF, UN_ANELLO };    // anello esterno in HOLD e TRACKING: lo sceglie K,Z, K,O o K,U
+Esterno esterno = Esterno::PID;
+profilo::Profilo prof{profilo::Tipo::GRADINI, 0.07f, 0.03f, 20000};
+uint32_t inizioProfiloMs = 0;
 supervisore::Soglie soglie;
 calibrazione::Parametri parCalibrazione;
 calibrazione::Stato statoCalibrazione;
@@ -89,6 +104,7 @@ const char* nomeStato(Stato s) {
     case Stato::CALIBRAZIONE: return "CALIBRAZIONE";
     case Stato::HOLD: return "HOLD";
     case Stato::SAFE: return "SAFE";
+    case Stato::TRACKING: return "TRACKING";
     default: return "MANUALE";
   }
 }
@@ -98,6 +114,7 @@ char letteraStato(Stato s) {
     case Stato::CALIBRAZIONE: return 'C';
     case Stato::HOLD: return 'H';
     case Stato::SAFE: return 'S';
+    case Stato::TRACKING: return 'T';
     default: return 'M';
   }
 }
@@ -125,7 +142,10 @@ void invia(const char* formato, ...) {
   if (n > 0) Serial.write(reinterpret_cast<const uint8_t*>(buf), n);
 }
 
-bool automatico(Stato s) { return s == Stato::CALIBRAZIONE || s == Stato::HOLD; }
+bool automatico(Stato s) { return s == Stato::CALIBRAZIONE || s == Stato::HOLD || s == Stato::TRACKING; }
+
+// Il PI della pressione muove il servo in CALIBRAZIONE sempre, in HOLD e TRACKING solo con la cascata.
+bool piAttivo() { return stato == Stato::CALIBRAZIONE || (automatico(stato) && esterno != Esterno::UN_ANELLO); }
 
 void cambiaStato(Stato nuovo, const char* motivo) {
   if (nuovo == stato) return;
@@ -189,6 +209,7 @@ void avviaControllo() {
   controllo::azzera(pi, static_cast<float>(siringa::posizione()) / 10.0f);
   controllo::azzera(pid, quota.m);
   controllo::azzera(onOff);
+  controllo::azzera(unAnello, quota.m, static_cast<float>(siringa::posizione()) / 10.0f, ultima.pressionePa);
   msErroreGrande = 0;
 }
 
@@ -218,8 +239,10 @@ void comandoModalita(const protocollo::Messaggio& m) {
     if (!hold) calibrazione::avvia(statoCalibrazione, ultima.pressionePa);
     cambiaStato(hold ? Stato::HOLD : Stato::CALIBRAZIONE, "RICHIESTA");
     invia("OK,M");
+  } else if (strcmp(richiesta, "TRACKING") == 0) {
+    invia("NO,M,USA_P");                          // 0.3: in TRACKING si entra da HOLD con il comando P
   } else {
-    invia("NO,M,NON_DISPONIBILE");                // TRACKING arriva con la fase 5
+    invia("NO,M,NON_DISPONIBILE");
   }
 }
 
@@ -227,6 +250,8 @@ void comandoRiferimento(const protocollo::Messaggio& m) {
   long dmm = 0;
   if (m.n != 1 || !protocollo::intero(m.campi[0], dmm)) {
     cont.errFormato++;
+  } else if (stato == Stato::TRACKING) {
+    invia("NO,R,TRACKING");                       // il riferimento lo dà il profilo; prima M,HOLD
   } else if (dmm < QUOTA_RIF_MIN_DMM || dmm > QUOTA_RIF_MAX_DMM) {
     invia("NO,R,FUORI_LIMITI");
   } else {
@@ -235,8 +260,43 @@ void comandoRiferimento(const protocollo::Messaggio& m) {
   }
 }
 
+// P,tipo,centro_dmm,ampiezza_dmm,periodo_ms (0.3, sottofase 5.4): solo da HOLD, con la quota fresca; il profilo
+// parte subito e alla fine si torna in HOLD da soli (X,TRACKING,HOLD,FINE_PROFILO), con il riferimento al centro.
+void comandoProfilo(const protocollo::Messaggio& m) {
+  long centro = 0, ampiezza = 0, periodo = 0;
+  profilo::Tipo tipo = profilo::Tipo::GRADINI;
+  if (m.n != 4 || !protocollo::intero(m.campi[1], centro) || !protocollo::intero(m.campi[2], ampiezza) ||
+      !protocollo::intero(m.campi[3], periodo)) {
+    cont.errFormato++;
+    return;
+  }
+  if (!profilo::tipoDaNome(m.campi[0], tipo)) { invia("NO,P,SCONOSCIUTO"); return; }
+  const profilo::Profilo nuovo{tipo, static_cast<float>(centro) / 10000.0f, static_cast<float>(ampiezza) / 10000.0f,
+                               periodo > 0 ? static_cast<uint32_t>(periodo) : 0u};
+  if (!profilo::valido(nuovo, QUOTA_RIF_MIN_DMM / 10000.0f, QUOTA_RIF_MAX_DMM / 10000.0f)) {
+    invia("NO,P,FUORI_LIMITI");
+    return;
+  }
+  if (stato != Stato::HOLD) { invia("NO,P,%s", nomeStato(stato)); return; }
+  if (!quotaFresca(millis())) { invia("NO,P,QUOTA"); return; }
+  prof = nuovo;
+  inizioProfiloMs = millis();
+  quotaRif = profilo::riferimento(prof, 0);
+  cambiaStato(Stato::TRACKING, "PROFILO");
+  invia("OK,P");
+}
+
+// Cambiando anello esterno mentre il controllo è acceso si riparte da dove è il servo, come all'avvio:
+// passando dal PID su un anello alla cascata l'integrale del PI sarebbe vecchio.
+void scegliEsterno(Esterno nuovo) {
+  const bool cambia = nuovo != esterno;
+  esterno = nuovo;
+  if (cambia && (stato == Stato::HOLD || stato == Stato::TRACKING)) avviaControllo();
+}
+
 // K,P,kp,ki (°/Pa, °/(Pa·s)) · K,Z,kp,ki,kd,n (Pa/cm, Pa/(cm·s), Pa·s/cm, 1/s) · K,O,isteresi_mm,ampiezza_Pa
-// · K,E,p0_Pa. Z e O scelgono anche quale anello esterno usare in HOLD.
+// · K,E,p0_Pa · 0.3: K,U,kp,ki,kd,n (°/cm, °/(cm·s), °·s/cm, 1/s) · K,G,pa_per_grado.
+// Z, O e U scelgono anche quale anello esterno usare in HOLD e TRACKING.
 void comandoGuadagni(const protocollo::Messaggio& m) {
   float v[4] = {0, 0, 0, 0};
   const size_t valori = m.n > 0 ? m.n - 1 : 0;
@@ -248,10 +308,16 @@ void comandoGuadagni(const protocollo::Messaggio& m) {
     pi.kp = v[0]; pi.ki = v[1];
   } else if (anello == 'Z' && valori == 4 && v[3] > 0.0f) {
     pid.kp = v[0] * 100.0f; pid.ki = v[1] * 100.0f; pid.kd = v[2] * 100.0f; pid.n = v[3];
-    usaOnOff = false;
+    scegliEsterno(Esterno::PID);
   } else if (anello == 'O' && valori == 2 && v[0] > 0.0f) {
     onOff.isteresi = v[0] / 1000.0f; onOff.ampiezza = v[1];
-    usaOnOff = true;
+    scegliEsterno(Esterno::ON_OFF);
+  } else if (anello == 'U' && valori == 4 && v[3] > 0.0f) {
+    unAnello.pid.kp = v[0] * 100.0f; unAnello.pid.ki = v[1] * 100.0f; unAnello.pid.kd = v[2] * 100.0f;
+    unAnello.pid.n = v[3];
+    scegliEsterno(Esterno::UN_ANELLO);
+  } else if (anello == 'G' && valori == 1 && v[0] >= 5.0f && v[0] <= 500.0f) {
+    unAnello.paPerGrado = v[0];
   } else if (anello == 'E' && valori == 1 && v[0] > 90000.0f && v[0] < 110000.0f) {
     p0 = v[0]; p0Noto = true;
   } else {
@@ -282,7 +348,7 @@ void gestisci(const protocollo::Messaggio& m) {
   } else if (strcmp(m.tipo, "V") == 0) {
     invia("V,%s,%d", VERSIONE, VERSIONE_PROTOCOLLO);
   } else if (strcmp(m.tipo, "P") == 0) {
-    invia("NO,P,NON_DISPONIBILE");                // profili di TRACKING: fase 5
+    comandoProfilo(m);
   } else {
     invia("NO,%s,SCONOSCIUTO", m.tipo);
   }
@@ -323,10 +389,38 @@ void leggiSensore() {
   cont.letture++;
 }
 
-void rigaC(uint32_t tMs, float proporzionale) {
+// pid_p, pid_i, pid_d in Pa con la cascata (con l'On-Off: la correzione e due zeri), in gradi con il PID su un anello.
+void rigaC(uint32_t tMs, float proporzionale, float integrale, float derivata) {
   invia("C,%lu,%lu,%ld,%ld,%ld,%.1f,%.1f,%.1f,%ld", static_cast<unsigned long>(seqC++),
         static_cast<unsigned long>(tMs), lroundf(quota.m * 10000.0f), quota.etaMs, lroundf(quotaRif * 10000.0f),
-        proporzionale, usaOnOff ? 0.0f : pid.integrale, usaOnOff ? 0.0f : pid.derivata, lroundf(pVoluta));
+        proporzionale, integrale, derivata, lroundf(pVoluta));
+}
+
+// Un passo dell'anello esterno (30 ms) in HOLD e TRACKING.
+void anelloEsterno(uint32_t tMs) {
+  const float errore = quota.m - quotaRif;
+  const float pEquilibrio = p0 + RHO_G * quotaRif;
+  switch (esterno) {
+    case Esterno::ON_OFF:
+      correzione = controllo::passo(onOff, quotaRif, quota.m);
+      pVoluta = pEquilibrio + correzione;
+      rigaC(tMs, correzione, 0.0f, 0.0f);
+      break;
+    case Esterno::PID:
+      correzione = controllo::passo(pid, quotaRif, quota.m);
+      pVoluta = pEquilibrio + correzione;
+      rigaC(tMs, pid.kp * errore, pid.integrale, pid.derivata);
+      break;
+    case Esterno::UN_ANELLO: {
+      const float angolo = controllo::passo(unAnello, quotaRif, quota.m, pEquilibrio);
+      siringa::vaiA(static_cast<int>(lroundf(angolo * 10.0f)));
+      pVoluta = 0.0f;                             // nessuna pressione voluta: il servo lo comanda la quota
+      rigaC(tMs, unAnello.pid.kp * errore, unAnello.pid.integrale, unAnello.pid.derivata);
+      break;
+    }
+  }
+  msErroreGrande = supervisore::aggiornaErroreGrande(msErroreGrande, errore, PERIODO_MS * CICLI_ANELLO_ESTERNO,
+                                                     soglie);
 }
 
 // I controllori: CALIBRAZIONE e HOLD scelgono la pressione voluta; il PI la insegue muovendo il servo.
@@ -349,14 +443,13 @@ void controlla(uint32_t numero, uint32_t tMs) {
       return;
     }
   }
-  if (stato == Stato::HOLD && numero % CICLI_ANELLO_ESTERNO == 0) {
-    correzione = usaOnOff ? controllo::passo(onOff, quotaRif, quota.m) : controllo::passo(pid, quotaRif, quota.m);
-    pVoluta = p0 + RHO_G * quotaRif + correzione;
-    msErroreGrande = supervisore::aggiornaErroreGrande(msErroreGrande, quota.m - quotaRif,
-                                                       PERIODO_MS * CICLI_ANELLO_ESTERNO, soglie);
-    rigaC(tMs, usaOnOff ? correzione : pid.kp * (quota.m - quotaRif));
+  if (stato == Stato::TRACKING) {
+    const uint32_t trascorsi = tMs - inizioProfiloMs;
+    quotaRif = profilo::riferimento(prof, trascorsi);
+    if (trascorsi >= profilo::durataMs(prof)) cambiaStato(Stato::HOLD, "FINE_PROFILO");
   }
-  if (automatico(stato)) {
+  if ((stato == Stato::HOLD || stato == Stato::TRACKING) && numero % CICLI_ANELLO_ESTERNO == 0) anelloEsterno(tMs);
+  if (piAttivo()) {
     const float u = controllo::passo(pi, pVoluta - ultima.pressionePa);
     siringa::vaiA(static_cast<int>(lroundf(u * 10.0f)));
   }
@@ -382,13 +475,18 @@ void ognisecondo(uint32_t tMs) {
   } else if (!sensoreOk && sensore::avvia()) {
     sensoreOk = true;  // si resta in SAFE: decide una persona, con M
   }
-  invia("A,%lu,%ld,%lu,%lu,%lu,%lu,%s,%ld,%lu,%u", static_cast<unsigned long>(tMs),
+  const long calcoloMedioUs = cont.cicliMisurati > 0 ? static_cast<long>(cont.calcoloSommaUs / cont.cicliMisurati) : 0;
+  invia("A,%lu,%ld,%lu,%lu,%lu,%lu,%s,%ld,%lu,%u,%ld,%ld", static_cast<unsigned long>(tMs),
         lroundf(ultima.temperaturaC * 100.0f), static_cast<unsigned long>(cont.letture),
         static_cast<unsigned long>(cont.errControllo), static_cast<unsigned long>(cont.errFormato),
         static_cast<unsigned long>(cont.persi), nomeRiavvio(), static_cast<long>(cont.scartoMaxUs),
-        static_cast<unsigned long>(cont.ritardi), sensoreOk ? sensore::indirizzo() : 0);
+        static_cast<unsigned long>(cont.ritardi), sensoreOk ? sensore::indirizzo() : 0,
+        static_cast<long>(cont.calcoloMaxUs), calcoloMedioUs);
   cont.letture = 0;
   cont.scartoMaxUs = 0;
+  cont.calcoloMaxUs = 0;
+  cont.calcoloSommaUs = 0;
+  cont.cicliMisurati = 0;
 }
 
 void ciclo(uint32_t numero, int64_t scartoUs) {
@@ -399,7 +497,7 @@ void ciclo(uint32_t numero, int64_t scartoUs) {
   controlla(numero, tMs);
   sorveglia(tMs);
   siringa::passo();
-  const bool aut = automatico(stato);
+  const bool aut = piAttivo();
   invia("T,%lu,%lu,%ld,%d,%c,%ld,%.1f,%.1f,%ld", static_cast<unsigned long>(seqT++), static_cast<unsigned long>(tMs),
         sensoreOk ? lroundf(ultima.pressionePa) : 0L, siringa::posizione(), letteraStato(stato),
         lroundf(pVoluta), aut ? pi.kp * (pVoluta - ultima.pressionePa) : 0.0f, aut ? pi.integrale : 0.0f,
@@ -415,12 +513,14 @@ void taskPeriodico(void*) {
     const int64_t adesso = esp_timer_get_time();
     const int64_t periodo = adesso - precedente;
     precedente = adesso;
-    if (numero == 1) {  // il primo «periodo» va dalla nascita del task al primo risveglio: non è un periodo vero
-      ciclo(numero, 0);
-      continue;
-    }
-    if (periodo > 2 * PERIODO_US) cont.ritardi++;
-    ciclo(numero, llabs(periodo - PERIODO_US));
+    // il primo «periodo» va dalla nascita del task al primo risveglio: non è un periodo vero
+    if (numero > 1 && periodo > 2 * PERIODO_US) cont.ritardi++;
+    ciclo(numero, numero == 1 ? 0 : llabs(periodo - PERIODO_US));
+    // 0.3 (5.6): tempo di calcolo del ciclo, dal risveglio alla fine (righe T e C comprese, nel buffer della seriale)
+    const int64_t calcolo = esp_timer_get_time() - adesso;
+    if (calcolo > cont.calcoloMaxUs) cont.calcoloMaxUs = calcolo;
+    cont.calcoloSommaUs += calcolo;
+    cont.cicliMisurati++;
   }
 }
 

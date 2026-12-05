@@ -51,4 +51,22 @@ float passo(OnOff& oo, float rifM, float misuraM) {
   return oo.spinge ? oo.ampiezza : -oo.ampiezza;
 }
 
+void azzera(UnAnello& ua, float misuraIniziale, float angoloAvvio, float pressioneAvvioPa) {
+  azzera(ua.pid, misuraIniziale);
+  ua.angoloAvvio = angoloAvvio;
+  ua.pressioneAvvio = pressioneAvvioPa;
+}
+
+float angoloEquilibrio(const UnAnello& ua, float pressioneVolutaPa) {
+  return ua.angoloAvvio + (pressioneVolutaPa - ua.pressioneAvvio) / ua.paPerGrado;
+}
+
+float passo(UnAnello& ua, float rifM, float misuraM, float pressioneEquilibrioPa) {
+  const float avanti = limita(angoloEquilibrio(ua, pressioneEquilibrioPa), ua.angoloMin, ua.angoloMax);
+  // L'anti-windup del PID lavora sui limiti veri del servo: la correzione può andare solo fin dove arriva il servo.
+  ua.pid.uMin = ua.angoloMin - avanti;
+  ua.pid.uMax = ua.angoloMax - avanti;
+  return avanti + passo(ua.pid, rifM, misuraM);
+}
+
 }  // namespace controllo
