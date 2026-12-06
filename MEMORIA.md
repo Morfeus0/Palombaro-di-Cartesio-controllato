@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: sabato 5 dicembre 2026, sera** (Claude, chat del 4–5 dicembre).
+> **Ultimo aggiornamento: domenica 6 dicembre 2026, mattina** (Claude in autonomia, Gabriele lontano dal banco).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -47,6 +47,13 @@
 
 **Strumenti nuovi (5 dic):** `pc/chiusura.py` (comando di chiusura del circuito, o di quanto ritarare P1) · `pc/campagna.py` (E1 fatta: 45 prove, indice e metriche) · `pc/metriche.py` (E3: RMS a regime, gradini, disturbi, TRACKING) · `analisi/robustezza_quota.m` (Platania: −3° di margine di fase; il PI 0,4 dà +13°).
 
+**Lavoro al computer del 6 dicembre (Claude, Gabriele lontano; niente firmware, niente comandi alla scheda):**
+- **E3 fatto:** `pc/rapporto_finale.py` giudica le prove sui criteri del foglio A4 (`criteri.md` + figure per controllore).
+- **Gemello e margini a Platania:** `analisi/guadagni-platania.md` (sintesi), `margini_platania.m`, `gemello_platania.m`. Servo identificato (ritardo 0,06 s, 80°/s); margini della cascata M4 39° a 30 fps; nel gemello la bottiglia schiacciata sposta P1 di 3,2 mm con la cascata e 15,2 mm col PID su un anello (tesi della 5.2). Il gemello è ottimista sull'anello della quota (al banco oscillazione di 4 mm, 8 s).
+- **Campagna** (`pc/campagna.py`) coi guadagni nuovi: cascata `K,P,0.03,0.2`+`K,Z,475,11.9,400,10`; PID su un anello `K,G,30.2`+`K,U,15.73,0.394,13.25,10`; On-Off `K,O,5,1000`. Prova a vuoto: 45 prove, 81 min.
+- **Controllo degli fps all'avvio** in `pc/telecamera.py` (avviso sotto 55, solo avviso): provato con telecamera finta, **da provare con l'iPhone**.
+- **CAD del supporto per l'iPhone** in `hardware/supporto-telefono/` (README con stampa e montaggio): snodo a rosette, scatti di 5° fra ±30°, lente a 15 cm in orizzontale; M3×20 + 2 dadi. Mai stampato.
+
 **Piano di chiusura del 5 dicembre:** `docs/piano-chiusura-5-dicembre.md` (backlog agile, stime, sprint S1–S6). Lavoro totale stimato 22,3 h (al banco 12,55), percorso critico circa 14,3 h: chiudere tutto in giornata non è realistico; le decisioni del § 7 di quel file spettano a Gabriele.
 
 ## 4. Prossimi passi (in ordine)
@@ -57,6 +64,7 @@
 4. Filo rosso 3V3 del sensore: fermarlo con nastro o fascetta vicino alle due estremità (niente saldatura).
 4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
 5. F6: campagna finale, grafici, video, relazione, demo, consegna (M6, 13 dic).
+6. Supporto dell'iPhone: due misure prima di stampare (spessore con la cover sul lato lungo, ≤ 12,5 mm; lente dal bordo lungo), poi stampa (README in `hardware/supporto-telefono/`).
 
 ## 5. Questioni aperte (da chiedere a Gabriele a una pausa del montaggio; decide lui)
 
@@ -67,6 +75,9 @@
 5. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
 6. Le pause di `pc/telecamera.py` (carico).
 7. **Supporto fisso per l'iPhone** (idea di Gabriele, 5 dic, ci pensa da lunedì 7): stampato su misura (base larga con biadesivo, sede a U con dente) o treppiedino comprato; distanza 50–80 cm, lente a metà colonna. Servono stampante sì/no, altezza, distanza, spessore con la cover.
+
+8. **Da decidere (6 dic):** ampiezza dell'On-Off nella campagna: ±1000 Pa (l'unica che stacca P1 dal fondo a 10 cm; ciclo ±4,5 cm) o ±500 (ciclo ±2,4 cm, ma P1 non risale dal fondo sopra i 5 cm). Per ora resta ±1000.
+9. **Osservazione (6 dic):** nei dati della 4.5 del 5 dic la quota ha «buchi» rettangolari di circa 4 mm (73–90 s del PID) a cui il controllore reagisce: da guardare se l'RMS della campagna si avvicina a 5 mm.
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 
@@ -116,7 +127,9 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 | Relazione | `relazione/` (02 banco · 03 sensori · 04 modello · 05 controllo · 06 supervisore) |
 | Dati e video | `dati/AAAA-MM-GG/` · `media/` |
 | Piano di chiusura (backlog, stime, sprint) | `docs/piano-chiusura-5-dicembre.md` |
-| Campagna finale e metriche | `pc/campagna.py` (`--a-vuoto` per vedere la sequenza) · `pc/metriche.py` |
+| Campagna finale e metriche | `pc/campagna.py` (`--a-vuoto` per vedere la sequenza) · `pc/metriche.py` · `pc/rapporto_finale.py` (criteri del foglio A4) |
+| Guadagni e previsioni col supporto stampato | `analisi/guadagni-platania.md` · `analisi/margini_platania.m` · `analisi/gemello_platania.m` |
+| Supporto dell'iPhone (CAD, STL, montaggio) | `hardware/supporto-telefono/README.md` |
 | Sito e bollettino | `landing/` (`progresso-dati.js` per il bollettino serale) · test con `node --test tests/` |
 | Hardware, taratura, collegamenti | `hardware/*.md` |
 
