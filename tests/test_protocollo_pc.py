@@ -49,9 +49,10 @@ class RegistroNuovo(unittest.TestCase):
         self.assertEqual(analizza_riga(riga),
                          {"tipo": "evento", "t": "20:30:00.123", "testo": "stato: MANUALE → SAFE (SENSORE)"})
 
-    def test_riga_a_non_va_negli_eventi(self):
+    def test_riga_a_da_le_letture_al_secondo(self):
+        # dal 5 dic (commit ef2c77e) la riga A dà alla dashboard le letture del sensore nell'ultimo secondo
         riga = "20:30:00.123 " + pr.componi("A,1000,2392,100,0,0,0,POWERON,85,0,119")
-        self.assertIsNone(analizza_riga(riga))
+        self.assertEqual(analizza_riga(riga), {"tipo": "evento", "t": "20:30:00.123", "testo": "letture/s: 100"})
 
 
 if __name__ == "__main__":
