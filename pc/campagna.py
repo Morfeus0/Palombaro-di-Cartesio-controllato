@@ -13,7 +13,7 @@ L'ordine è per ripetizione: prima tutte le prove della ripetizione 1, poi della
 Usa i programmi che girano già: il ponte (pc/bridge.py) con la telecamera (pc/telecamera.py). La dashboard non si tocca.
 Uso:  .venv/bin/python pc/campagna.py dati/<giorno> [--controllori cascata,pid,onoff]
           [--scenari quote,gradino,onda,colpetto,schiaccia] [--ripetizioni 3] [--a-vuoto]
-I guadagni sono quelli del 10 novembre e i valori iniziali della 0.3: dopo le prove D vanno aggiornati qui.
+I guadagni sono quelli del 6 dicembre (analisi/guadagni-platania.md): dopo le prove D vanno confermati qui.
 """
 from __future__ import annotations
 
@@ -32,10 +32,14 @@ from typing import NamedTuple
 from comanda import manda, prepara
 from protocollo import analizza
 
+# Guadagni del 6 dicembre (analisi/guadagni-platania.md), col supporto stampato e la telecamera a 30 fps:
+# PI della pressione della 4.4 del 5 dicembre; PID della quota della M4 (39° di margine di fase a 30 fps);
+# PID su un anello con lo stesso guadagno d'anello (K,U = K,Z / K,G, K,G = 30,2 Pa/° dalla A4–A5), così la 5.2
+# confronta solo lo schema. Se il PID su un anello oscilla: K,U,13.25,0.394,13.25,10 (44°).
 CONTROLLORI: dict[str, list[str]] = {
-    "onoff": ["K,P,0.02,0.1", "K,O,5,1000"],               # 4.3: isteresi 5 mm, ±1000 Pa
-    "pid": ["K,G,36", "K,U,13.2,0.33,11.1,10"],            # PID su un anello (0.3); K,G dalla 4.7
-    "cascata": ["K,P,0.02,0.1", "K,Z,475,11.9,400,10"],    # PI tarato + PID della quota (10 nov, M4)
+    "onoff": ["K,P,0.03,0.2", "K,O,5,1000"],               # isteresi 5 mm, ±1000 Pa (ampiezza da decidere)
+    "pid": ["K,G,30.2", "K,U,15.73,0.394,13.25,10"],       # PID su un anello (firmware 0.3)
+    "cascata": ["K,P,0.03,0.2", "K,Z,475,11.9,400,10"],    # PI della 4.4 + PID della quota della M4
 }
 
 

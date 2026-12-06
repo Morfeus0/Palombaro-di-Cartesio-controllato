@@ -33,6 +33,27 @@ class Piano(unittest.TestCase):
             C.piano(["cascata"], ["rampa"], 1)
 
 
+class Guadagni(unittest.TestCase):
+    """Guadagni del 6 dicembre (analisi/guadagni-platania.md): il confronto della 5.2 cambia solo lo schema."""
+
+    @staticmethod
+    def valori(controllore: str, comando: str) -> list[float]:
+        riga = next(r for r in C.CONTROLLORI[controllore] if r.startswith(comando + ","))
+        return [float(x) for x in riga.split(",")[2:]]
+
+    def test_pid_su_un_anello_ha_lo_stesso_guadagno_d_anello_della_cascata(self):
+        kz = self.valori("cascata", "K,Z")
+        (kg,) = self.valori("pid", "K,G")
+        ku = self.valori("pid", "K,U")
+        for z, u in zip(kz[:3], ku[:3]):
+            self.assertAlmostEqual(u, z / kg, delta=0.01 * z / kg)
+        self.assertEqual(ku[3], kz[3])                     # stesso filtro della derivata
+
+    def test_pi_della_pressione_del_5_dicembre(self):
+        for controllore in ("cascata", "onoff"):
+            self.assertEqual(self.valori(controllore, "K,P"), [0.03, 0.2])
+
+
 class Scenari(unittest.TestCase):
     def test_tutti_i_comandi_sono_validi_per_il_firmware(self):
         for nome in C.CONTROLLORI:
