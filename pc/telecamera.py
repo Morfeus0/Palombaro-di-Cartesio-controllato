@@ -50,8 +50,40 @@ BUCO_S = 0.5           # oltre questo tempo senza fotogrammi è un'interruzione 
 SILENZIO_S = 5.0       # oltre questo tempo senza fotogrammi si riavvia ffmpeg: se l'iPhone si scollega, ffmpeg resta
                        # aperto ma muto e la lettura non torna più (24 ottobre, 23:16)
 QUALITA_JPEG = 80
+# Controllo degli fps a ogni apertura (6 dicembre): il 5 dicembre l'iPhone mandava 30 fps invece di 60 e il ritardo
+# della quota era cresciuto senza che la dashboard lo dicesse.
+FPS_TOLLERANZA = 5     # sotto fps attesi − 5 (55 con l'iPhone) è un avvio lento
+ATTESA_FPS_S = 3.0     # i primi 3 s non contano: ffmpeg consegna di colpo i fotogrammi in memoria (553 fps il 24 ott.)
+MISURA_FPS_S = 5.0     # si giudica 5 s dopo l'apertura, sui fotogrammi arrivati dopo i primi 3 s
 
 log = logging.getLogger("telecamera")
+
+
+class ControlloFps:
+    """Una volta per ogni apertura della telecamera: arrivano gli fps attesi?
+
+    Solo un avviso (negli eventi della dashboard e in stato.json), niente riapertura automatica: il 5 dicembre,
+    dopo una chiusura forzata, la Fotocamera Continuity non ha più mandato fotogrammi fino al riavvio del Mac.
+    """
+
+    def __init__(self) -> None:
+        self.apertura_giudicata: float | None = None
+        self.esito: dict | None = None
+
+    def giudica(self, apertura: float, adesso: float, tempi: list[float], fps_attesi: float) -> str | None:
+        """L'avviso da mostrare, se l'apertura `apertura` dà pochi fps; None se va bene o non è ancora il momento."""
+        if apertura == self.apertura_giudicata or adesso - apertura < MISURA_FPS_S:
+            return None
+        self.apertura_giudicata = apertura
+        utili = [t for t in tempi if t >= apertura + ATTESA_FPS_S]
+        durata = utili[-1] - utili[0] if len(utili) >= 2 else 0.0
+        fps = (len(utili) - 1) / durata if durata > 0 else 0.0
+        self.esito = {"misurati": round(fps, 1), "attesi": fps_attesi, "ok": fps >= fps_attesi - FPS_TOLLERANZA}
+        if self.esito["ok"]:
+            return None
+        quanti = "nessun fotogramma" if fps == 0 else f"telecamera a {fps:.0f} fps invece di {fps_attesi:.0f}"
+        return (f"{quanti}: la quota arriva in ritardo. Chiudi questo programma, riavvia il Mac e controlla con "
+                "pc/misura_fps.py da Terminal.app; se restano pochi, ricollega l'iPhone")
 
 
 def orario(t: float) -> str:
@@ -382,6 +414,7 @@ class Postazione:
         self.luci: deque[tuple[float, float]] = deque()
         self.avvisato_fps = False
         self.ultimo_riavvio = 0.0
+        self.controllo_fps = ControlloFps()
 
     def esegui(self, comando: dict, fotogramma: np.ndarray | None, misure: dict | None) -> None:
         nome = comando["comando"]
@@ -444,6 +477,10 @@ class Postazione:
         if (stato.get("fps") or 0) > self.acq.sorgente.fps_nominali * 1.5 and not appena_aperta and not self.avvisato_fps:
             self.avvisato_fps = True  # un avviso basta: più fps di quanti l'iPhone ne mandi sono fotogrammi ripetuti
             self.acq.evento(f"fotogrammi troppo veloci ({stato['fps']:.0f} fps): sono ripetuti, l'immagine è in ritardo")
+        avviso = self.controllo_fps.giudica(self.acq.apertura, adesso, tempi, self.acq.sorgente.fps_nominali)
+        if avviso:
+            self.acq.evento(avviso)
+        stato["fps_avvio"] = self.controllo_fps.esito
         if misure:
             deriva, finestra = self.deriva(adesso, misure["luminosita"])
             riferimento = self.config.get("riferimento") or {}
