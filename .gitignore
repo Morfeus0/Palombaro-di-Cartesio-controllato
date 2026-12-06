@@ -36,3 +36,7 @@ dati/**/*.out
 
 # Simulink: cache del modello
 *.slxc
+
+# Registri grezzi troppo grandi: nel repository va la copia compressa (.log.gz)
+dati/2026-12-05/2026-12-05_bridge.log
+dati/2026-12-05/2026-12-05_seriale.log

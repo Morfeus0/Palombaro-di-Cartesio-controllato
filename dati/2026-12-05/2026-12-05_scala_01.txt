@@ -1,0 +1,70 @@
+# scala di pressione 2026-12-05 18:31:58  registro 2026-12-05_seriale.log
+# partenza a 26°: 93.500 kPa (circuito chiuso qui: pressione della stanza)
+andata     26°    93.487 kPa
+andata     36°    93.547 kPa
+andata     46°    93.743 kPa
+andata     56°    93.947 kPa
+andata     66°    94.211 kPa
+andata     76°    94.487 kPa
+andata     86°    94.867 kPa
+andata     96°    95.204 kPa
+andata    106°    95.545 kPa
+andata    116°    95.939 kPa
+andata    126°    96.243 kPa
+andata    136°    96.590 kPa
+andata    146°    96.842 kPa
+andata    156°    97.043 kPa
+ritorno   156°    97.025 kPa
+ritorno   146°    96.897 kPa
+ritorno   136°    96.670 kPa
+ritorno   126°    96.338 kPa
+ritorno   116°    96.026 kPa
+ritorno   106°    95.610 kPa
+ritorno    96°    95.273 kPa
+ritorno    86°    94.955 kPa
+ritorno    76°    94.544 kPa
+ritorno    66°    94.265 kPa
+ritorno    56°    93.924 kPa
+ritorno    46°    93.753 kPa
+ritorno    36°    93.590 kPa
+ritorno    26°    93.380 kPa
+andata2    26°    93.395 kPa
+andata2    36°    93.469 kPa
+andata2    46°    93.674 kPa
+andata2    56°    93.881 kPa
+andata2    66°    94.153 kPa
+andata2    76°    94.437 kPa
+andata2    86°    94.816 kPa
+andata2    96°    95.162 kPa
+andata2   106°    95.496 kPa
+andata2   116°    95.902 kPa
+andata2   126°    96.210 kPa
+andata2   136°    96.556 kPa
+andata2   146°    96.816 kPa
+andata2   156°    97.016 kPa
+# pendenza 30.2 Pa/grado  (pc/chiusura.py --pa-grado 30.2; K,G,30.2)
+# escursione 26→156: 3.622 kPa
+# gioco andata − ritorno: -57 Pa  ≈ -1.9°
+# tenuta a 156° per 600 s, da 97.016 kPa
+tenuta      30 s    96.979 kPa  resta 98.9%
+tenuta      60 s    96.975 kPa  resta 98.8%
+tenuta      90 s    96.973 kPa  resta 98.8%
+tenuta     120 s    96.970 kPa  resta 98.7%
+tenuta     150 s    96.972 kPa  resta 98.8%
+tenuta     180 s    96.970 kPa  resta 98.7%
+tenuta     210 s    96.968 kPa  resta 98.6%
+tenuta     240 s    96.965 kPa  resta 98.5%
+tenuta     270 s    96.958 kPa  resta 98.3%
+tenuta     300 s    96.952 kPa  resta 98.2%
+tenuta     330 s    96.947 kPa  resta 98.0%
+tenuta     360 s    96.946 kPa  resta 98.0%
+tenuta     390 s    96.943 kPa  resta 97.9%
+tenuta     420 s    96.948 kPa  resta 98.1%
+tenuta     450 s    96.954 kPa  resta 98.2%
+tenuta     480 s    96.961 kPa  resta 98.4%
+tenuta     510 s    96.968 kPa  resta 98.6%
+tenuta     540 s    96.972 kPa  resta 98.7%
+tenuta     570 s    96.978 kPa  resta 98.9%
+tenuta     600 s    96.977 kPa  resta 98.9%
+# tenuta: resta il 98.9% della sovrapressione dopo 600 s → OK (minimo 70%)
+# servo riportato a 26° (pressione di nuovo vicino alla stanza)

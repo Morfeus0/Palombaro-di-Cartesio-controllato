@@ -1,0 +1,12 @@
+19:53:41
+1920x1080: ffmpeg non ha risposto (telecamera occupata o permesso mancante)
+1280x720: ffmpeg non ha risposto (telecamera occupata o permesso mancante)
+
+19:57:55
+1920x1080: ffmpeg non ha risposto (telecamera occupata o permesso mancante)
+1280x720: ffmpeg non ha risposto (telecamera occupata o permesso mancante)
+
+19:59:48
+1920x1080: ffmpeg non ha risposto (telecamera occupata o permesso mancante)
+1280x720: ffmpeg non ha risposto (telecamera occupata o permesso mancante)
+
