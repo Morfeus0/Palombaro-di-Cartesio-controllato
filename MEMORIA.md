@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: domenica 6 dicembre 2026, mattina** (Claude in autonomia, Gabriele lontano dal banco).
+> **Ultimo aggiornamento: domenica 6 dicembre 2026, primo pomeriggio** (Claude in autonomia, Gabriele lontano dal banco).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -53,6 +53,9 @@
 - **Campagna** (`pc/campagna.py`) coi guadagni nuovi: cascata `K,P,0.03,0.2`+`K,Z,475,11.9,400,10`; PID su un anello `K,G,30.2`+`K,U,15.73,0.394,13.25,10`; On-Off `K,O,5,1000`. Prova a vuoto: 45 prove, 81 min.
 - **Controllo degli fps all'avvio** in `pc/telecamera.py` (avviso sotto 55, solo avviso): provato con telecamera finta, **da provare con l'iPhone**.
 - **CAD del supporto per l'iPhone** in `hardware/supporto-telefono/` (README con stampa e montaggio): snodo a rosette, scatti di 5° fra ±30°, lente a 15 cm in orizzontale; M3×20 + 2 dadi. Mai stampato.
+- **Presentazione per il prof** (`docs/presentazione/`, 10 slide, solo temi del corso: architettura, real-time e scheduling, PID digitali, eventi discreti; note del relatore). Vista solo con Quick Look: **da aprire in PowerPoint/Keynote** (i grafici delle slide 5 e 9 non sono stati visti disegnati).
+- **`README.md` di avvio** (E5) nella radice, **`docs/video-finale.md`** (scaletta di 2:48, riprese R1–R7, montaggio ffmpeg provato), **`docs/checklist-consegna.md`**.
+- **Relazione aggiornata (.md):** § 2.10 supporto montato e Platania, § 3.5 firmware 0.3/0.3.1 e fps, § 5.9 prove 4.4 e M4 del 5 dic.
 
 **Piano di chiusura del 5 dicembre:** `docs/piano-chiusura-5-dicembre.md` (backlog agile, stime, sprint S1–S6). Lavoro totale stimato 22,3 h (al banco 12,55), percorso critico circa 14,3 h: chiudere tutto in giornata non è realistico; le decisioni del § 7 di quel file spettano a Gabriele.
 
@@ -62,9 +65,9 @@
 2. Ad ogni avvio della scheda: `K,P,0.03,0.2`, CALIBRAZIONE dal servo a 86 (p0 era 93 265 Pa).
 3. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
 4. Filo rosso 3V3 del sensore: fermarlo con nastro o fascetta vicino alle due estremità (niente saldatura).
-4. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
-5. F6: campagna finale, grafici, video, relazione, demo, consegna (M6, 13 dic).
-6. Supporto dell'iPhone: due misure prima di stampare (spessore con la cover sul lato lungo, ≤ 12,5 mm; lente dal bordo lungo), poi stampa (README in `hardware/supporto-telefono/`).
+5. F6: campagna finale (`README.md` passi 7–9), poi **riprese del video a parte, dopo la campagna** (`docs/video-finale.md`), grafici, relazione, demo, consegna (`docs/checklist-consegna.md`; M6, 13 dic).
+6. Presentazione: aprirla e controllarla; dopo la campagna aggiornare le slide 7 e 10.
+7. Supporto dell'iPhone: due misure prima di stampare (spessore con la cover sul lato lungo, ≤ 12,5 mm; lente dal bordo lungo), poi stampa (README in `hardware/supporto-telefono/`).
 
 ## 5. Questioni aperte (da chiedere a Gabriele a una pausa del montaggio; decide lui)
 
@@ -78,6 +81,7 @@
 
 8. **Da decidere (6 dic):** ampiezza dell'On-Off nella campagna: ±1000 Pa (l'unica che stacca P1 dal fondo a 10 cm; ciclo ±4,5 cm) o ±500 (ciclo ±2,4 cm, ma P1 non risale dal fondo sopra i 5 cm). Per ora resta ±1000.
 9. **Osservazione (6 dic):** nei dati della 4.5 del 5 dic la quota ha «buchi» rettangolari di circa 4 mm (73–90 s del PID) a cui il controllore reagisce: da guardare se l'RMS della campagna si avvicina a 5 mm.
+10. **Da decidere (6 dic): video** — strada A (solo ffmpeg, basta per il «fatto quando») o B (produzione HyperFrames dell'11 nov, con voce). E se la campagna debba registrare da sola il video di ogni prova: oggi il pulsante «Registra» della telecamera **chiude il CSV della prova in corso** (il ponte tiene un solo esperimento); proposta prudente: no, riprese dopo la campagna.
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 
@@ -130,6 +134,8 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 | Campagna finale e metriche | `pc/campagna.py` (`--a-vuoto` per vedere la sequenza) · `pc/metriche.py` · `pc/rapporto_finale.py` (criteri del foglio A4) |
 | Guadagni e previsioni col supporto stampato | `analisi/guadagni-platania.md` · `analisi/margini_platania.m` · `analisi/gemello_platania.m` |
 | Supporto dell'iPhone (CAD, STL, montaggio) | `hardware/supporto-telefono/README.md` |
+| Avvio di tutto al banco, test | `README.md` (radice) |
+| Presentazione, video finale, checklist di consegna | `docs/presentazione/README.md` · `docs/video-finale.md` · `docs/checklist-consegna.md` |
 | Sito e bollettino | `landing/` (`progresso-dati.js` per il bollettino serale) · test con `node --test tests/` |
 | Hardware, taratura, collegamenti | `hardware/*.md` |
 

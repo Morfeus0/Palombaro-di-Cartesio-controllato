@@ -91,3 +91,30 @@ Le grandezze misurate sono la pressione e la temperatura dell'aria sopra l'acqua
 **Verifiche sul modello** (a ogni esportazione; un controllo fallito blocca la scrittura dei file): mesh chiuse; interferenze fra tutti i pezzi, la viteria e i componenti reali a ogni grado fra 36° e 146°; lunghezze delle viti nei giunti; tenuta agli errori di misura (ad esempio alette fra 28 e 32 mm dal fondo, cilindro fra 20,3 e 21,7 mm). La biella della T01 riproduce la corsa della base con una differenza massima di 0,13 ml e margini di 6,75 mm ai due fine corsa; l'obliquità della biella resta fra −8,6° e +2,5°.
 
 **Cosa la stampa non risolve.** Il gioco degli ingranaggi del servo resta. L'effetto reale si misura dopo il montaggio (sottofase 4.7) con la stessa prova a passi di 2° del 10 novembre, poi con i gradini di pressione della 4.4.
+
+## 2.10 Il supporto montato e il banco a 750 m (4.7, 5 dicembre)
+
+**Montaggio.** Pinza della revisione T04, ridisegnata dopo aver rimisurato la siringa il 2 dicembre: si incastra sul disco dello stantuffo **senza gioco**. La croce del servo è stata rimessa in fase **rimontandola con il servo fermo al comando 91**, che è il centro meccanico. Rimessa a mano a servo spento, il centro si era perso.
+
+**Misure dopo il montaggio** (`pc/scala_pressione.py`, `dati/2026-12-05/2026-12-05_scala_01.txt`):
+
+| Grandezza | Montaggio vecchio (10 novembre) | Supporto stampato (5 dicembre) |
+|---|---|---|
+| Gioco a ogni inversione | circa 22° (550 Pa a vuoto) | **circa 2,3° (80 Pa)** |
+| Limiti del servo senza urti | 36–146° | **26–156°**, provati a passi di 2° |
+| Corsa dello stantuffo | — | 58 mm ≈ 16,6 ml (76 mm a 26°, 18 mm a 156°) |
+| Pendenza pressione / comando | — | 30,2 Pa/° in media (34–40 al centro, 7–20 agli estremi) |
+| Escursione di pressione 26 → 156 | — | 3,62 kPa |
+| Tenuta del circuito chiuso | 79 % in 10 min (24 ottobre) | **98,9 % in 10 min** |
+
+Il servo ruota circa l'**85 %** dell'angolo comandato: misurato dalla posizione dello stantuffo a 36, 91 e 146 (72, 46 e 21 mm). Per questo i limiti si sono potuti allargare. SAFE resta a 146.
+
+**Il banco a Platania (Calabria, circa 750 m).** Dal 5 dicembre la stanza è a **93,66 kPa**, contro 100,6–101,6 kPa a Roma. Due conseguenze:
+- i limiti di sicurezza del firmware sulla pressione erano assoluti. Dalla 0.3.1 sono **relativi alla pressione della stanza**, misurata all'avvio: la sovrapressione scatta a stanza + 5 kPa;
+- la taratura di P1 si fa rispetto alla stanza: P1 deve staccarsi dal fondo circa 0,6–0,75 kPa sotto la pressione della stanza (`hardware/taratura-palombaro.md`). A Platania la soglia misurata a mano è 93,06 kPa e `pc/chiusura.py` dà il comando a cui chiudere il circuito: **86**.
+
+Il progetto deve funzionare a qualsiasi quota, e con queste due regole non dipende più dalla pressione del luogo.
+
+**Lezioni della giornata.**
+- Un cavo USB-C che dava corrente ma non dati ha fatto sparire la scheda tre volte.
+- Il sensore BMP280 si stacca, con errori I²C e passaggio in SAFE, quando si muove il filo rosso (3V3) del suo cavo. È da fermare con nastro o da risaldare.

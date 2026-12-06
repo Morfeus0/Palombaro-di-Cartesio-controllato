@@ -107,6 +107,22 @@ test automatici che girano sul Mac.
 **Verifica (1 novembre):** 30,5 minuti di funzionamento senza toccare il banco: **183 072 righe T, 100 al secondo,
 nessuna persa**, nessun ciclo in ritardo, scarto massimo del periodo 0 µs, nessun errore di controllo o di formato.
 
+**Firmware 0.3 e 0.3.1 (5 dicembre, `docs/protocollo.md` § 11).**
+- La 0.3 aggiunge:
+  - lo stato TRACKING con un profilo di riferimento (comando `P`);
+  - il PID su un solo anello (comandi `K,U` e `K,G`, per il confronto con la cascata);
+  - il **tempo di calcolo del ciclo** nella riga `A`, una volta al secondo.
+
+  Misurato sulla scheda: **medio 1,25 ms, massimo 1,85 ms** su 10 ms, cioè un fattore di utilizzazione U ≤ 0,185. L'anello della quota gira ogni 3 cicli (30 ms), quindi i due task sono armonici.
+- La 0.3.1:
+  - misura la pressione della stanza all'avvio (riga `# stanza = 93661 Pa`);
+  - porta il limite `PRESSIONE` a stanza + 5 kPa;
+  - aggiunge il comando `K,S`.
+
+  Test: 47 del firmware e 194 Python, allora tutti verdi.
+
+**Fotogrammi al secondo.** Il 5 dicembre l'iPhone ha mandato 30 fps invece di 60 e lo si è scoperto solo dal registro. Dal 6 dicembre `pc/telecamera.py` controlla gli fps 5 s dopo ogni apertura della telecamera. Sotto 55 scrive un avviso con cosa fare; non riapre la telecamera, perché una chiusura forzata il 5 dicembre aveva bloccato la Fotocamera Continuity. Per ora è provato solo con una telecamera finta.
+
 ## 3.6 Ponte, registrazione e dashboard
 
 `pc/bridge.py` (2.6) è l'unico programma che apre la porta seriale:

@@ -201,3 +201,40 @@ Il criterio della 5.3 (rumore ridotto almeno di 5 volte) lo rispettava già la d
 **Profili di riferimento (5.4, in simulazione).** Cascata con i guadagni di progetto nel gemello con le condizioni del 10 novembre (`analisi/tracking_5_4.m`): onda 7 ± 3 cm con periodo 40 s, errore RMS **1,9 mm** (massimo 4,0 mm); con periodo 20 s, **3,7 mm** (massimo 7,2 mm). Con gioco 5° invece di 22° i numeri cambiano di un decimo di millimetro, per il motivo visto in 5.7. Il criterio del foglio A4 (RMS < 5 mm) è rispettato nel gemello per entrambe le onde.
 
 **Supervisore (5.7).** Capitolo 6.
+
+## 5.9 Prove al banco col supporto stampato (5 dicembre, Platania)
+
+**4.4, anello della pressione.**
+- Prova: gradini di ±391 Pa con P1 sul fondo, 6 gradini per guadagno (`pc/analisi_f4.py --prova 4.4`, `dati/2026-12-05/2026-12-05_pi-*_01.csv`).
+- Criterio: assestamento sotto 0,5 s.
+
+| PI (kp °/Pa / ki °/(Pa·s)) | assestamento | sovraelongazione | gradini sotto 0,5 s |
+|---|---|---|---|
+| 0,02 / 0,4 (progetto) | 0,47–0,74 s | 38–70 % | 1 su 6 |
+| 0,02 / 0,1 (tarato il 10 novembre) | 0,26–0,66 s | 3–10 % | 1 su 6 |
+| 0,03 / 0,1 | 0,22–0,78 s | 2–9 % | 1 su 6 |
+| 0,04 / 0,1 | 0,14–1,30 s | 2–5 % | 2 su 6 |
+| **0,03 / 0,2** | **0,14–0,35 s** (i gradini di ±391 Pa: 0,17–0,20 s) | **5–16 %** | **6 su 6** |
+
+Con il gioco sceso da 22° a 2,3° basta un integrale più forte: **4.4 superata con 0,03 / 0,2**. Il PI di progetto continua a sovraelongare molto più che nel gemello. È coerente con quanto visto in 5.7: la causa non è il gioco ma l'attrito statico dello stantuffo, che il gemello non ha.
+
+**4.5 e M4, anello della quota.**
+- Condizioni: telecamera a 30 fps, CALIBRAZIONE dal servo a 86 (p0 = 93 265 Pa), PI 0,03 / 0,2.
+- Prova per ogni regolatore: 30 s a 5 cm, gradino a 10 cm, 90 s fermi (`dati/2026-12-05/2026-12-05_m4-*_01.csv`).
+
+| Regolatore della quota | gradino 5 → 10 cm | entro ±1 cm di fila | errore massimo · RMS | oscillazione a 10 cm |
+|---|---|---|---|---|
+| PID `K,Z,475,11.9,400,10` | 5,5 s, 17 % | **86,9 s** | 9,0 mm · 2,8 mm | ±0,43 cm, periodo 8,2 s |
+| PD `K,Z,475,0,400,10` | 5,2 s, 21 % | **85,6 s** | 10,0 mm · 2,2 mm | ±0,39 cm, periodo 8,0 s |
+
+**M4 dichiarata** (60 s entro ±1 cm): su un solo gradino il PID rispetta anche i criteri del foglio A4 (assestamento < 10 s, sovraelongazione < 20 %, RMS < 5 mm). Il confronto su tre quote e con tre ripetizioni è il compito della campagna finale (6.1).
+
+**L'oscillazione lenta.** Rispetto al 10 novembre (RMS 0,9–1,4 mm) resta un'oscillazione di circa ±4 mm con periodo di 8 s.
+- Margini dal modello lineare con P1 a Platania (`analisi/margini_platania.m`, `analisi/guadagni-platania.md`): polo instabile a 0,35 rad/s, cascata con 41° a 60 fps e **39° a 30 fps**. Un ritardo della telecamera di 175 ms costa 2–3° rispetto ai 60 fps.
+- Il gemello aggiornato (`analisi/gemello_platania.m`, servo identificato con ritardo 0,06 s e 80°/s) non riproduce questa oscillazione. Le cause probabili, attrito della siringa e salti della misura di circa 4 mm, sono da guardare se l'RMS della campagna si avvicina ai 5 mm.
+
+**Previsione per la 5.2** (gemello, bottiglia schiacciata):
+- con la cascata P1 si sposta al massimo di **3,2 mm**;
+- con il PID su un anello di **15,2 mm**, a pari guadagno d'anello (`K,U` = `K,Z` / `K,G`).
+
+L'anello interno vede il disturbo dal BMP280 in 10 ms; l'anello unico lo scopre solo dalla telecamera, circa 175 ms dopo. È la tesi da provare al banco nella campagna.
