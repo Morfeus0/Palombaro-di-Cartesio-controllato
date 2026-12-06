@@ -40,3 +40,6 @@ dati/**/*.out
 # Registri grezzi troppo grandi: nel repository va la copia compressa (.log.gz)
 dati/2026-12-05/2026-12-05_bridge.log
 dati/2026-12-05/2026-12-05_seriale.log
+
+# Scene delle anteprime del supporto del telefono: le rigenera esporta-telefono.cjs
+hardware/supporto-telefono/da-stampare/scena-*.json

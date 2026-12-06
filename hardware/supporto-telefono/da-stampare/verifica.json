@@ -1,0 +1,199 @@
+{
+  "revisione": "S01",
+  "data": "2026-12-06",
+  "quote": {
+    "revisione": "S01",
+    "lente_dal_piano": 150,
+    "telefono": {
+      "nome": "iPhone 15 Pro",
+      "lungo": 146.6,
+      "alto": 70.6,
+      "spesso": 8.25,
+      "con_cover": [
+        151,
+        75,
+        11.5
+      ],
+      "lente_dal_bordo_alto": 15,
+      "lente_dal_lato_corto": 15
+    },
+    "base": {
+      "lunga": 120,
+      "profonda": 120,
+      "spessa": 5,
+      "raggio_angoli": 8,
+      "piedino_d": 12.5,
+      "piedino_h": 1.2,
+      "piedino_dal_bordo": 13
+    },
+    "snodo": {
+      "r_disco": 19,
+      "denti": 72,
+      "r_dentro": 5.5,
+      "r_fuori": 17,
+      "scostamento": 0.3,
+      "spessa_culla": 6,
+      "spessa_base": 8,
+      "foro": 3.4,
+      "inclinazione_max": 30,
+      "tacche_ogni": 5
+    },
+    "culla": {
+      "lunga": 90,
+      "sede": 12.5,
+      "fondo": 4,
+      "schienale": 4,
+      "schienale_alto": 22,
+      "dente": 3,
+      "dente_alto": 8,
+      "sopra_asse": 22
+    },
+    "dado": {
+      "chiave": 5.5,
+      "cava_chiave": 5.8,
+      "alto": 2.4,
+      "cava_alta": 2.7
+    },
+    "vite": {
+      "lunga": 20,
+      "d": 3,
+      "testa_d": 5.5,
+      "testa_h": 3
+    },
+    "manopola": {
+      "d": 24,
+      "alta": 7.5,
+      "tacche": 10,
+      "r_tacca": 2.5,
+      "sede_testa_d": 6,
+      "sede_testa_h": 3.3
+    },
+    "spessori": [
+      1,
+      2,
+      4
+    ],
+    "spessore_lungo": 80,
+    "spessore_alto": 10,
+    "stampa": {
+      "diametro": 200,
+      "margine_radiale": 5,
+      "altezza": 250
+    }
+  },
+  "derivate": {
+    "Za": 64,
+    "a": 0.02181661564992912,
+    "f": 0.670882466048795,
+    "Xm": 38.329117533951205,
+    "culla": {
+      "x0": 39,
+      "x1": 45
+    },
+    "orecchia": {
+      "x0": 29.65823506790241,
+      "x1": 37.65823506790241
+    },
+    "Zf": 86,
+    "Zsede": 90,
+    "yDietro": -10.25,
+    "yDavanti": 9.25
+  },
+  "pezzi": [
+    {
+      "nome": "01-base",
+      "ingombro_stampa_mm": [
+        120,
+        120,
+        83
+      ],
+      "raggio_mm": 81.5,
+      "volume_cm3": 93.7,
+      "triangoli": 8106,
+      "senza_supporti": true
+    },
+    {
+      "nome": "02-culla",
+      "ingombro_stampa_mm": [
+        67,
+        40,
+        90
+      ],
+      "raggio_mm": 35.3,
+      "volume_cm3": 25.1,
+      "triangoli": 4438,
+      "senza_supporti": true
+    },
+    {
+      "nome": "03-manopola",
+      "ingombro_stampa_mm": [
+        23.5,
+        24,
+        7.5
+      ],
+      "raggio_mm": 12,
+      "volume_cm3": 2.7,
+      "triangoli": 2892,
+      "senza_supporti": true
+    },
+    {
+      "nome": "04-spessore-1mm",
+      "ingombro_stampa_mm": [
+        80,
+        10,
+        1
+      ],
+      "raggio_mm": 40.3,
+      "volume_cm3": 0.8,
+      "triangoli": 24,
+      "senza_supporti": true
+    },
+    {
+      "nome": "04-spessore-2mm",
+      "ingombro_stampa_mm": [
+        80,
+        10,
+        2
+      ],
+      "raggio_mm": 40.3,
+      "volume_cm3": 1.6,
+      "triangoli": 24,
+      "senza_supporti": true
+    },
+    {
+      "nome": "04-spessore-4mm",
+      "ingombro_stampa_mm": [
+        80,
+        10,
+        4
+      ],
+      "raggio_mm": 40.3,
+      "volume_cm3": 3.2,
+      "triangoli": 24,
+      "senza_supporti": true
+    }
+  ],
+  "controlli": {
+    "snodo": {
+      "scatti_provati": 13,
+      "massimo_comune_mm3": 0,
+      "denti_a_meta_scatto_mm3": 108.4,
+      "manopola_mm3": 0
+    },
+    "vite": {
+      "sotto_testa_x": 49.2,
+      "punta_x": 29.2,
+      "filetto_oltre_il_dado_mm": 3.3,
+      "sporge_dalla_base_mm": 0.5
+    },
+    "lente": {
+      "altezza_dal_piano_mm": 150,
+      "x_mm": -60.5,
+      "spostamento_ogni_5_gradi_a_70_cm_mm": 61
+    },
+    "stabilita": {
+      "baricentro_telefono_a_30_gradi_mm": 32.2,
+      "meta_base_mm": 60
+    }
+  }
+}
