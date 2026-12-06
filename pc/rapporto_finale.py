@@ -264,7 +264,9 @@ def figura_scenario(scenario: str, prove: list[Prova], campioni: dict[Path, list
     tinta = colori(controllori)
     fig, a = plt.subplots(figsize=(9, 4.2))
     rif_fatto = False
-    for p in sorted(prove, key=lambda x: (-x.ripetizione, x.controllore)):   # la prima ripetizione sopra
+    posto = {c: i for i, c in enumerate(controllori)}
+    # le ripetizioni dopo la prima disegnate prima (sotto); legenda nell'ordine fisso dei controllori
+    for p in sorted(prove, key=lambda x: (x.ripetizione == 1, posto[x.controllore])):
         t, q, r = _serie(campioni[p.percorso])
         prima = p.ripetizione == min(x.ripetizione for x in prove if x.controllore == p.controllore)
         if prima and not rif_fatto:

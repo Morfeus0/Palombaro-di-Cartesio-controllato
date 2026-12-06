@@ -25,6 +25,8 @@ u_chiusura = 36;            % °, angolo a cui si è chiuso il circuito (alla pr
 vel_servo = 200;            % °/s, come la rampa del firmware 0.2 negli stati automatici (20 decimi ogni 10 ms)
 gioco_servo = 10;           % °, zona morta a ogni inversione (23 ott.)
 passo_servo = 1;            % °, risoluzione del comando di oggi
+ritardo_servo = 0;          % s, ritardo meccanico (0 fino al 10 novembre; 0,08 col supporto stampato)
+vel_vera = Inf;             % °/s, velocità vera del servo dopo il ritardo (circa 140 col supporto stampato)
 
 % Sensori
 T_pressione = 0.01;  rumore_p = 2.5;  quant_p = 1;          % s, Pa, Pa
@@ -47,3 +49,12 @@ Kp_h = 470*100;  Ki_h = 0;  Kd_h = 290*100;  N_h = 10;  Ts_h = 0.03;   % Pa/m, P
 dp_max = 2000;              % Pa, correzione massima dell'anello esterno
 isteresi = 0.005;  dp_onoff = 300;                                      % m, Pa
 Kp_p = 0.02;  Ki_p = 0.4;  Ts_p = 0.01;  u0_ctrl = u_chiusura;          % °/Pa, °/(Pa·s), s, °
+u_min_ = 36;  u_max_ = 146;                 % °, limiti del servo (dal 5 dicembre al banco: 26–156)
+
+% PID su un anello (firmware 0.3, K,U e K,G): la quota comanda direttamente il servo, il PI della pressione è spento.
+% Angolo = angolo di equilibrio + PID; angolo di equilibrio = u0_ctrl + (p0_ff + rho_g·h_rif − p_avvio)/K_G, cioè la
+% retta comando → pressione fissata all'avvio sul punto in cui si trova il banco (servo a u0_ctrl, pressione p_avvio).
+modo_anello = 0;                            % 0: cascata (PI della pressione); 1: PID su un anello
+Kp_u = 13.2*100;  Ki_u = 0.33*100;  Kd_u = 11.1*100;  N_u = 10;        % °/m, °/(m·s), °·s/m, 1/s (iniziali della 0.3)
+K_G = 36;                                   % Pa/°, pendenza della retta comando → pressione
+p_avvio = p_atm;                            % Pa, pressione all'avvio del controllo (con il servo a u0_ctrl)

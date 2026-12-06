@@ -1,0 +1,19 @@
+4-4_pi-k03-i02: fatto
+4-5_m4-pid: fatto
+4-5_m4-pd: fatto
+campagna_cascata_quote_r1: fatto
+campagna_cascata_gradino_r1: fatto
+campagna_cascata_onda_r1: fatto
+campagna_cascata_schiaccia_r1: fatto
+campagna_pid_quote_r1: fatto
+campagna_pid_gradino_r1: fatto
+campagna_pid_onda_r1: fatto
+campagna_pid_schiaccia_r1: fatto
+campagna_onoff_quote_r1: fatto
+campagna_onoff_gradino_r1: fatto
+campagna_onoff_onda_r1: fatto
+campagna_onoff_schiaccia_r1: fatto
+campagna_onoff300_quote_r1: fatto
+campagna_onoff500_quote_r1: fatto
+campagna_onoff700_quote_r1: fatto
+Salvati in analisi/gemello-f4/platania/

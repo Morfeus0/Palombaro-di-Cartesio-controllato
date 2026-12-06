@@ -6,6 +6,7 @@
 %   p_in ───────────────────────────────────────────────────────────────────────────────────────── Switch ┴─> p
 %   p ─> [palombaro: Archimede + Boyle + attrito, fermi al fondo e in superficie] ─> h
 %   p ─> [sensore di pressione: rumore, 1 Pa, 100 Hz] ─> p_mis      h ─> [telecamera: 156 ms, rumore, 60 Hz] ─> h_mis
+%   controllo: cascata (PID quota → pressione voluta → PI → servo) oppure PID su un anello (quota → servo, K,U)
 %
 % Uso:  matlab -batch "run('analisi/crea_gemello.m')"
 
@@ -42,7 +43,15 @@ blocco('simulink/Discontinuities/Backlash', 'gioco', [290 40 340 70], ...
 blocco('simulink/User-Defined Functions/Fcn', 'ml spinti', [370 40 450 70], 'Expr', 'Ks*(u(1) - u_chiusura)');
 filo('u_in/1', 'sorgente del comando/3'); filo('modo_controllo/1', 'sorgente del comando/2');
 filo('sorgente del comando/1', 'passi da 1°/1'); filo('passi da 1°/1', 'velocità del servo/1');
-filo('velocità del servo/1', 'gioco/1'); filo('gioco/1', 'ml spinti/1');
+% servo vero (gradini della 4.4 del 5 dicembre, supporto stampato): il comando arriva con la rampa del firmware
+% (vel_servo), il servo parte dopo un ritardo meccanico (ritardo_servo) e si muove al più a vel_vera.
+% Di base ritardo 0 e vel_vera infinita: il gemello delle prove fino al 10 novembre resta quello di prima.
+blocco('simulink/Continuous/Transport Delay', 'ritardo del servo', [290 100 340 130], ...
+    'DelayTime', 'ritardo_servo', 'InitialOutput', 'u_chiusura');
+blocco('simulink/Discontinuities/Rate Limiter', 'velocità vera', [290 160 340 190], ...
+    'RisingSlewLimit', 'vel_vera', 'FallingSlewLimit', '-vel_vera', 'InitialCondition', 'u_chiusura');
+filo('velocità del servo/1', 'ritardo del servo/1'); filo('ritardo del servo/1', 'velocità vera/1');
+filo('velocità vera/1', 'gioco/1'); filo('gioco/1', 'ml spinti/1');
 
 %% Siringa e aria: quantità d'aria (Pa·ml) che cala con la perdita; p = aria / (V_eff − ml spinti)
 blocco('simulink/Continuous/Integrator', 'aria [Pa·ml]', [490 100 530 130], 'InitialCondition', 'p_atm*Veff');
@@ -109,7 +118,7 @@ blocco('simulink/Math Operations/Sum', 'pressione voluta', [1670 500 1690 520], 
 blocco('simulink/Math Operations/Sum', 'errore pressione', [1720 500 1740 520], 'Inputs', '+-');
 blocco('simulink/Discrete/Discrete PID Controller', 'PI pressione', [1770 480 1850 540], ...
     'Controller', 'PI', 'P', 'Kp_p', 'I', 'Ki_p', 'SampleTime', 'Ts_p', 'InitialConditionForIntegrator', 'u0_ctrl', ...
-    'LimitOutput', 'on', 'UpperSaturationLimit', '146', 'LowerSaturationLimit', '36', 'AntiWindupMode', 'clamping');
+    'LimitOutput', 'on', 'UpperSaturationLimit', 'u_max_', 'LowerSaturationLimit', 'u_min_', 'AntiWindupMode', 'clamping');
 filo('campiona h/1', 'errore quota/1'); filo('h_rif/1', 'errore quota/2');
 filo('errore quota/1', 'PID quota/1'); filo('errore quota/1', 'On-Off/1');
 filo('PID quota/1', 'tipo di controllo/1'); filo('modo_esterno/1', 'tipo di controllo/2'); filo('On-Off/1', 'tipo di controllo/3');
@@ -119,7 +128,29 @@ filo('pressione voluta/1', 'errore pressione/1'); filo('campiona p/1', 'errore p
 filo('errore pressione/1', 'PI pressione/1');
 % il comando calcolato si applica al ciclo dopo, come sull'ESP32 (e niente anello algebrico)
 blocco('simulink/Discrete/Unit Delay', 'ciclo dopo', [1870 495 1900 525], 'SampleTime', 'Ts_p', 'InitialCondition', 'u0_ctrl');
-filo('PI pressione/1', 'ciclo dopo/1'); filo('ciclo dopo/1', 'sorgente del comando/1');
+filo('PI pressione/1', 'ciclo dopo/1');
+
+%% PID su un anello (firmware 0.3, K,U): la quota comanda il servo, angolo = angolo di equilibrio + PID in gradi.
+% Il PID si limita a tutta la corsa (anti-windup); la somma si satura ai limiti veri del servo.
+blocco('simulink/Discrete/Discrete PID Controller', 'PID servo', [1500 700 1580 760], ...
+    'Controller', 'PID', 'P', 'Kp_u', 'I', 'Ki_u', 'D', 'Kd_u', 'N', 'N_u', 'SampleTime', 'Ts_h', ...
+    'LimitOutput', 'on', 'UpperSaturationLimit', 'u_max_ - u_min_', 'LowerSaturationLimit', '-(u_max_ - u_min_)', ...
+    'AntiWindupMode', 'clamping');
+blocco('simulink/User-Defined Functions/Fcn', 'angolo di equilibrio', [1500 780 1600 810], ...
+    'Expr', 'u0_ctrl + (p0_ff + rho_g*u(1) - p_avvio)/K_G');
+blocco('simulink/Math Operations/Sum', 'angolo voluto', [1640 740 1660 760], 'Inputs', '++');
+blocco('simulink/Discontinuities/Saturation', 'limiti del servo', [1690 735 1740 765], ...
+    'UpperLimit', 'u_max_', 'LowerLimit', 'u_min_');
+blocco('simulink/Discrete/Unit Delay', 'ciclo dopo (un anello)', [1770 735 1800 765], 'SampleTime', 'Ts_p', ...
+    'InitialCondition', 'u0_ctrl');
+blocco('simulink/Sources/Constant', 'modo_anello', [1770 600 1830 620], 'Value', 'modo_anello');
+blocco('simulink/Signal Routing/Switch', 'scelta anello', [1930 480 1960 570], 'Criteria', 'u2 > Threshold', ...
+    'Threshold', '0.5');
+filo('errore quota/1', 'PID servo/1'); filo('h_rif/1', 'angolo di equilibrio/1');
+filo('PID servo/1', 'angolo voluto/1'); filo('angolo di equilibrio/1', 'angolo voluto/2');
+filo('angolo voluto/1', 'limiti del servo/1'); filo('limiti del servo/1', 'ciclo dopo (un anello)/1');
+filo('ciclo dopo (un anello)/1', 'scelta anello/1'); filo('modo_anello/1', 'scelta anello/2');
+filo('ciclo dopo/1', 'scelta anello/3'); filo('scelta anello/1', 'sorgente del comando/1');
 
 %% Uscite verso il workspace
 uscite = {'h_vera', 'quota/1'; 'p_vera', 'sorgente della pressione/1'; 'h_mis', 'campiona h/1'; 'p_mis', 'campiona p/1';
@@ -131,11 +162,13 @@ for i = 1:size(uscite, 1)
 end
 
 %% Raggruppa in sottosistemi leggibili
-gruppi = {'Servo', {'passi da 1°', 'velocità del servo', 'gioco', 'ml spinti'};
+gruppi = {'Servo', {'passi da 1°', 'velocità del servo', 'ritardo del servo', 'velocità vera', 'gioco', 'ml spinti'};
           'Siringa e aria', {'ml totali', 'aria [Pa·ml]', 'mux aria', 'Boyle', 'perdita'};
           'Controllore quota', {'errore quota', 'PID quota', 'On-Off', 'modo_esterno', 'tipo di controllo', ...
                                 'equilibrio stimato', 'pressione voluta'};
           'Controllore pressione', {'errore pressione', 'PI pressione', 'ciclo dopo'};
+          'PID su un anello', {'PID servo', 'angolo di equilibrio', 'angolo voluto', 'limiti del servo', ...
+                               'ciclo dopo (un anello)', 'modo_anello', 'scelta anello'};
           'Palombaro', {'mux palombaro', 'accelerazione', 'quota'};
           'Sensore di pressione', {'rumore p', 'somma p', 'quant p', 'campiona p'};
           'Telecamera', {'ritardo telecamera', 'rumore h', 'somma h', 'quant h', 'campiona h'}};
