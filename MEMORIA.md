@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: domenica 6 dicembre 2026, primo pomeriggio** (Claude in autonomia, Gabriele lontano dal banco).
+> **Ultimo aggiornamento: lunedì 7 dicembre 2026, mezzogiorno** (Gabriele al banco: telecamera di nuovo a 60 fps, On-Off deciso).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -51,7 +51,7 @@
 - **E3 fatto:** `pc/rapporto_finale.py` giudica le prove sui criteri del foglio A4 (`criteri.md` + figure per controllore).
 - **Gemello e margini a Platania:** `analisi/guadagni-platania.md` (sintesi), `margini_platania.m`, `gemello_platania.m`. Servo identificato (ritardo 0,06 s, 80°/s); margini della cascata M4 39° a 30 fps; nel gemello la bottiglia schiacciata sposta P1 di 3,2 mm con la cascata e 15,2 mm col PID su un anello (tesi della 5.2). Il gemello è ottimista sull'anello della quota (al banco oscillazione di 4 mm, 8 s).
 - **Campagna** (`pc/campagna.py`) coi guadagni nuovi: cascata `K,P,0.03,0.2`+`K,Z,475,11.9,400,10`; PID su un anello `K,G,30.2`+`K,U,15.73,0.394,13.25,10`; On-Off `K,O,5,1000`. Prova a vuoto: 45 prove, 81 min.
-- **Controllo degli fps all'avvio** in `pc/telecamera.py` (avviso sotto 55, solo avviso): provato con telecamera finta, **da provare con l'iPhone**.
+- **Controllo degli fps all'avvio** in `pc/telecamera.py` (avviso sotto 55, solo avviso): provato con telecamera finta, **da provare con l'iPhone** (passo 3 dell'avvio).
 - **CAD del supporto per l'iPhone** in `hardware/supporto-telefono/` (README con stampa e montaggio): snodo a rosette, scatti di 5° fra ±30°, lente a 15 cm in orizzontale; M3×20 + 2 dadi. Mai stampato.
 - **Presentazione per il prof** (`docs/presentazione/`, 10 slide, solo temi del corso: architettura, real-time e scheduling, PID digitali, eventi discreti; note del relatore). Vista solo con Quick Look: **da aprire in PowerPoint/Keynote** (i grafici delle slide 5 e 9 non sono stati visti disegnati).
 - **`README.md` di avvio** (E5) nella radice, **`docs/video-finale.md`** (scaletta di 2:48, riprese R1–R7, montaggio ffmpeg provato), **`docs/checklist-consegna.md`**.
@@ -61,10 +61,10 @@
 
 ## 4. Prossimi passi (in ordine)
 
-1. **Telecamera a 30 fps e Fotocamera Continuity bloccata** (5 dic sera, rimandato da Gabriele): dopo la chiusura forzata della telecamera ffmpeg non riceve più fotogrammi da nessuna telecamera (anche riavviando `ContinuityCaptureAgent`). Prima prova: **riavviare il Mac**, poi `pc/misura_fps.py` da Terminal.app; se gli fps restano 30, ricollegare l'iPhone (il 5 nov era bastato). Poi controllo automatico degli fps all'avvio in `pc/telecamera.py` (sotto 55: avviso o riapertura).
+1. **Telecamera risolta (7 dic):** dopo il riavvio del Mac `pc/misura_fps.py` dà **58,2 fps a 1920×1080 e 59,2 a 1280×720**. Resta da vedere che `pc/telecamera.py` non dia l'avviso degli fps all'avvio.
 2. Ad ogni avvio della scheda: `K,P,0.03,0.2`, CALIBRAZIONE dal servo a 86 (p0 era 93 265 Pa).
 3. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
-4. Filo rosso 3V3 del sensore: fermarlo con nastro o fascetta vicino alle due estremità (niente saldatura).
+4. Filo rosso 3V3 del sensore (spiegato il 7 dic): niente nastro che lega i quattro fili separati; un nastro sulla **guaina** a circa 10 cm dalla breadboard e uno **solo sul filo rosso**, sul tavolo a 2–3 cm dal suo foro (colonna 30 riga a), con una curva morbida in mezzo. Poi prova toccando tre punti con la dashboard accesa per capire da che parte si stacca.
 5. F6: campagna finale (`README.md` passi 7–9), poi **riprese del video a parte, dopo la campagna** (`docs/video-finale.md`), grafici, relazione, demo, consegna (`docs/checklist-consegna.md`; M6, 13 dic).
 6. Presentazione: aprirla e controllarla; dopo la campagna aggiornare le slide 7 e 10.
 7. Supporto dell'iPhone: due misure prima di stampare (spessore con la cover sul lato lungo, ≤ 12,5 mm; lente dal bordo lungo), poi stampa (README in `hardware/supporto-telefono/`).
@@ -79,9 +79,8 @@
 6. Le pause di `pc/telecamera.py` (carico).
 7. **Supporto fisso per l'iPhone** (idea di Gabriele, 5 dic, ci pensa da lunedì 7): stampato su misura (base larga con biadesivo, sede a U con dente) o treppiedino comprato; distanza 50–80 cm, lente a metà colonna. Servono stampante sì/no, altezza, distanza, spessore con la cover.
 
-8. **Da decidere (6 dic):** ampiezza dell'On-Off nella campagna: ±1000 Pa (l'unica che stacca P1 dal fondo a 10 cm; ciclo ±4,5 cm) o ±500 (ciclo ±2,4 cm, ma P1 non risale dal fondo sopra i 5 cm). Per ora resta ±1000.
-9. **Osservazione (6 dic):** nei dati della 4.5 del 5 dic la quota ha «buchi» rettangolari di circa 4 mm (73–90 s del PID) a cui il controllore reagisce: da guardare se l'RMS della campagna si avvicina a 5 mm.
-10. **Da decidere (6 dic): video** — strada A (solo ffmpeg, basta per il «fatto quando») o B (produzione HyperFrames dell'11 nov, con voce). E se la campagna debba registrare da sola il video di ogni prova: oggi il pulsante «Registra» della telecamera **chiude il CSV della prova in corso** (il ponte tiene un solo esperimento); proposta prudente: no, riprese dopo la campagna.
+8. **Osservazione (6 dic):** nei dati della 4.5 del 5 dic la quota ha «buchi» rettangolari di circa 4 mm (73–90 s del PID) a cui il controllore reagisce: da guardare se l'RMS della campagna si avvicina a 5 mm.
+9. **Da decidere (6 dic): video** — strada A (solo ffmpeg, basta per il «fatto quando») o B (produzione HyperFrames dell'11 nov, con voce). E se la campagna debba registrare da sola il video di ogni prova: oggi il pulsante «Registra» della telecamera **chiude il CSV della prova in corso** (il ponte tiene un solo esperimento); proposta prudente: no, riprese dopo la campagna.
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 
@@ -99,6 +98,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **7 dic** — On-Off della campagna a **±1000 Pa** (Gabriele): l'unica ampiezza che stacca P1 dal fondo con la quota a 10 cm (servono 978 Pa); ciclo di circa ±4,5 cm.
 - **5 dic** — **M4 dichiarata** (Gabriele): 4.5 superata con PID e PD col supporto stampato; i 60 fps si sistemano un'altra volta.
 - **5 dic** — 4.4 superata con il PI 0,03 / 0,2 (tutti e sei i gradini sotto 0,5 s).
 - **5 dic** — limiti del servo allargati a 26–156 (Gabriele), provati senza urti; SAFE resta a 146.
@@ -114,7 +114,6 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 - **12 nov** — M4 rimandata alla sistemazione del servo; criterio invariato (60 s entro ±1 cm).
 - **5 nov** — M2 e M3 raggiunte; F3 chiusa.
 - **1 nov** — protocollo Mac–ESP32 approvato (`docs/protocollo.md` § 9).
-- **18 ott** — siringa da 20 ml al posto della 10 ml.
 
 ## 8. Mappa: dove trovare cosa (aprire solo la sezione che serve)
 

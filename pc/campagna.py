@@ -37,7 +37,7 @@ from protocollo import analizza
 # PID su un anello con lo stesso guadagno d'anello (K,U = K,Z / K,G, K,G = 30,2 Pa/° dalla A4–A5), così la 5.2
 # confronta solo lo schema. Se il PID su un anello oscilla: K,U,13.25,0.394,13.25,10 (44°).
 CONTROLLORI: dict[str, list[str]] = {
-    "onoff": ["K,P,0.03,0.2", "K,O,5,1000"],               # isteresi 5 mm, ±1000 Pa (ampiezza da decidere)
+    "onoff": ["K,P,0.03,0.2", "K,O,5,1000"],               # isteresi 5 mm, ±1000 Pa (decisa da Gabriele il 7 dic)
     "pid": ["K,G,30.2", "K,U,15.73,0.394,13.25,10"],       # PID su un anello (firmware 0.3)
     "cascata": ["K,P,0.03,0.2", "K,Z,475,11.9,400,10"],    # PI della 4.4 + PID della quota della M4
 }

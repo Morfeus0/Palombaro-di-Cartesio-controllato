@@ -75,9 +75,9 @@ lo scopre solo dalla telecamera, 175 ms dopo e quando P1 è già partito.
 |---|---|---|
 | 5.1 e 5.2, cascata | `K,P,0.03,0.2` · `K,Z,475,11.9,400,10` | quelli della M4, provati al banco; il gemello e il lineare li danno stabili a 30 fps (39°) |
 | 5.1 e 5.2, PID su un anello | `K,G,30.2` · `K,U,15.73,0.394,13.25,10` | stesso guadagno d'anello della cascata: il confronto della 5.2 cambia solo lo schema. Se oscilla: `K,U,13.25,0.394,13.25,10` (44°) |
-| On-Off | `K,P,0.03,0.2` · `K,O,5,1000` | vedi sotto: **da decidere** |
+| On-Off | `K,P,0.03,0.2` · `K,O,5,1000` | vedi sotto: **±1000 Pa, deciso da Gabriele il 7 dicembre** |
 
-**On-Off, da decidere (Gabriele).** Nel gemello a 30 fps, con isteresi 5 mm:
+**On-Off, ampiezza (decisa da Gabriele il 7 dicembre: ±1000 Pa).** Nel gemello a 30 fps, con isteresi 5 mm:
 ±300 Pa → a 10 cm P1 cade sul fondo e non si stacca più; ±500 Pa → ciclo di circa ±2,4 cm; ±700 → ±3,3 cm;
 ±1000 → ±4,5 cm. Per staccare P1 dal fondo con la quota voluta a 10 cm servono più di 978 Pa (ρg × 10 cm): ±1000 è
 l'unico sicuro se P1 cade, ±500 dà un ciclo dimezzato ma senza ritorno dal fondo sopra i 5 cm.

@@ -1177,3 +1177,9 @@ Col gioco sceso da 22° a 2,3° basta un integrale più forte: **4.4 superata co
 **60 fps, rimandato (19:53–20:05):** chiusa la telecamera per misurare gli fps con ffmpeg da solo. ffmpeg chiuso con la forza alla chiusura («non si ferma»), poi nessuna acquisizione parte più: `pc/misura_fps.py` da Terminal.app non riceve fotogrammi né a 1080p né a 720p, nemmeno dopo «Disconnetti» sull'iPhone e il riavvio di `ContinuityCaptureAgent`; anche la telecamera FaceTime del Mac resta muta. Il blocco è dal lato del Mac (servizi delle telecamere). Gabriele: «ci stiamo mettendo troppo», si riprende un'altra volta; primo tentativo il riavvio del Mac.
 
 **Fine giornata:** servo fermo a 86 in MANUALE, circuito chiuso, P1 sul fondo, 93,95 kPa; ponte e dashboard fermati, telecamera chiusa.
+
+## 2026-12-07 · telecamera di nuovo a 60 fps, On-Off a ±1000 Pa
+
+- **Telecamera:** dopo il riavvio del Mac, `pc/misura_fps.py` da Terminal.app dà 58,2 fps veri a 1920×1080 (intervallo mediano 16,7 ms, massimo 50 ms, 1 oltre 50 ms) e 59,2 a 1280×720 (massimo 33 ms). Il blocco della Fotocamera Continuity del 5 dicembre era sparito con il riavvio.
+- **Decisione di Gabriele:** l'On-Off della campagna resta a ±1000 Pa (`K,O,5,1000`).
+- **Filo rosso 3V3 del sensore:** spiegato come fermarlo con il nastro senza legare insieme i quattro fili (nastro sulla guaina, lontano dalla breadboard, e un nastro solo sul filo rosso vicino al suo foro, colonna 30 riga a).
