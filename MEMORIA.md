@@ -113,7 +113,6 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 - **19 nov** — CAD del supporto inviato al prof; aggiunta la sottofase 4.7; anticipata la F5 non legata al banco; prolunga e attacco allo stantuffo rifatti da nuovo.
 - **12 nov** — M4 rimandata alla sistemazione del servo; criterio invariato (60 s entro ±1 cm).
 - **5 nov** — M2 e M3 raggiunte; F3 chiusa.
-- **1 nov** — protocollo Mac–ESP32 approvato (`docs/protocollo.md` § 9).
 
 ## 8. Mappa: dove trovare cosa (aprire solo la sezione che serve)
 
