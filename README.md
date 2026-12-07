@@ -89,7 +89,7 @@ Tutti i comandi si lanciano dalla cartella del progetto. `<giorno>` è la data d
    .venv/bin/python pc/comanda.py "K,P,0.03,0.2" "M,CALIBRAZIONE"
    ```
 
-8. **Campagna finale.** Prima si guarda la sequenza a vuoto (45 prove, circa 81 minuti), poi si lancia davvero:
+8. **Campagna finale.** Serve il firmware **0.3.3**. A ogni prova la campagna manda `K,F,2`, il prefiltro del riferimento con τ = 2 s (deciso il 7 dicembre: gradino all'8 % con la cascata e al 4 % col PID, invece di 35 % e 31 %; `--prefiltro 0` lo spegne). Il disturbo della 5.2 lo dà la scheda (scenario `spinta`, `D,150,2000`); prima di ogni prova On-Off la campagna porta P1 sul fondo e ricalibra da sola. Gabriele interviene solo per il colpetto, chiamato a voce. Prima si guarda la sequenza a vuoto (45 prove, circa 81 minuti), poi si lancia davvero:
 
    ```bash
    .venv/bin/python pc/campagna.py dati/<giorno> --a-vuoto

@@ -24,7 +24,22 @@ class Piano(unittest.TestCase):
         self.assertEqual(len(p), 8)
         self.assertEqual([x.ripetizione for x in p], [1, 1, 1, 1, 2, 2, 2, 2])
         self.assertEqual([x.controllore for x in p[:2]], ["cascata", "pid"])
-        self.assertEqual(p[0].nome, "campagna_cascata_quote_r1")
+        self.assertEqual(p[0].nome, "campagna_cascata_quote_r1_tau2000ms")
+
+    def test_prefiltro_mandato_sempre_e_nel_nome_solo_se_acceso(self):
+        self.assertEqual(C.piano(["cascata"], ["gradino"], 1)[0].prefiltro, 2.0)   # decisa da Gabriele il 7 dic
+        spento = C.piano(["cascata"], ["gradino"], 1, 0.0)[0]
+        self.assertEqual(C.comandi(spento)[-1], "K,F,0")            # un τ rimasto da prima non vale
+        self.assertEqual(spento.nome, "campagna_cascata_gradino_r1")
+        acceso = C.piano(["cascata"], ["gradino"], 1, 1.5)[0]
+        self.assertEqual(C.comandi(acceso), [*C.CONTROLLORI["cascata"], "K,F,1.5"])
+        self.assertEqual(acceso.nome, "campagna_cascata_gradino_r1_tau1500ms")
+        prepara(C.comandi(acceso)[-1])                              # valido per comanda.py
+
+    def test_prefiltro_fuori_limiti(self):
+        for tau in (-1.0, 11.0):
+            with self.assertRaises(ValueError):
+                C.piano(["cascata"], ["gradino"], 1, tau)
 
     def test_nomi_sconosciuti(self):
         with self.assertRaises(ValueError):
@@ -84,6 +99,12 @@ class Scenari(unittest.TestCase):
     def test_disturbi_chiesti_a_gabriele(self):
         for nome in ("colpetto", "schiaccia"):
             self.assertTrue(any(a.startswith("!") for _, a in C.SCENARI[nome].passi), nome)
+
+    def test_spinta_sempre_uguale_dal_firmware(self):
+        # 5.2, strada A (7 dic): il disturbo lo dà la scheda (D, firmware 0.3.3), non la mano
+        passi = C.SCENARI["spinta"].passi
+        self.assertEqual(passi, ((20, "D,150,2000"),))
+        self.assertEqual(prepara(passi[0][1]).split("*")[0], "$D,150,2000")
 
 
 def adesso(spostamento_s: float = 0.0) -> str:
@@ -150,6 +171,15 @@ class BancoFermo(unittest.TestCase):
         self.registro.write_text("# palombaro 0.3.1\n", encoding="utf-8")
         with self.assertRaises(C.Fermata):
             self.banco.stato()
+
+    def test_p0_dell_ultima_calibrazione_dopo_la_richiesta(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d)
+        banco = C.Banco(d, d / "registro.log")
+        vecchia, nuova = adesso(-120), adesso(-3)
+        banco.registro.write_text(f"{vecchia} # calibrazione fatta: p0 = 93707 Pa\n"
+                                  f"{nuova} # calibrazione fatta: p0 = 93912 Pa\n", encoding="utf-8")
+        self.assertEqual(banco.ultimo_p0(time.time() - 10), 93912)
+        self.assertIsNone(banco.ultimo_p0(time.time()))        # chiesta adesso: quella di 3 s fa è vecchia
 
     def test_quota_vecchia_non_vale(self):
         stato = self.cartella / "telecamera" / "stato.json"

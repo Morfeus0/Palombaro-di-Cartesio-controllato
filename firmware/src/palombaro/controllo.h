@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 // Regolatori del firmware 0.2 (sottofasi 4.1–4.5): funzioni pure, senza Arduino, provate sul Mac (pio test).
 // Progetto e guadagni: analisi/progetto_controllori.m.
 //
@@ -67,5 +68,31 @@ struct UnAnello {
 void azzera(UnAnello& ua, float misuraIniziale, float angoloAvvio, float pressioneAvvioPa);
 float angoloEquilibrio(const UnAnello& ua, float pressioneVolutaPa);
 float passo(UnAnello& ua, float rifM, float misuraM, float pressioneEquilibrioPa);  // angolo del servo [°]
+
+// Prefiltro del riferimento della quota (0.3.2, gradino della F5): primo ordine 1/(1 + τs), discretizzato con
+// Eulero all'indietro, r_f(k) = r_f(k−1) + Ts/(τ + Ts)·(r(k) − r_f(k−1)). Il PID e il feedforward della pressione
+// vedono un riferimento che arriva in qualche secondo invece che a scalino: niente più colpo del proporzionale
+// (al 7 dicembre 475 Pa/cm × 5 cm, tagliato a 2000 Pa, sovraelongazione 31–35 %). τ = 0: filtro spento, come la 0.3.1.
+struct Prefiltro {
+  float tau;     // s
+  float ts;      // s
+  float valore = 0.0f;
+};
+
+void azzera(Prefiltro& pf, float valoreIniziale);  // il riferimento filtrato riparte da qui: nessun salto
+float passo(Prefiltro& pf, float rifM);            // riferimento filtrato [m]
+
+// Disturbo di prova sul servo (0.3.3, sottofase 5.2): per durataMs si sommano `gradi` al comando del servo, dopo il
+// controllore, sempre uguali (al posto della stretta a mano, diversa ogni volta). Entra nell'anello della pressione:
+// la cascata lo vede subito come errore di pressione e il PI lo toglie; il PID su un anello solo quando P1 si muove.
+struct Disturbo {
+  float gradi = 0.0f;
+  uint32_t inizioMs = 0;
+  uint32_t durataMs = 0;
+};
+
+void avvia(Disturbo& d, float gradi, uint32_t adessoMs, uint32_t durataMs);
+void ferma(Disturbo& d);
+float valore(const Disturbo& d, uint32_t adessoMs);  // gradi da sommare adesso: 0 fuori dalla finestra
 
 }  // namespace controllo

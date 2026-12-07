@@ -1,6 +1,7 @@
 // Firmware 0.3 del palombaro (sottofasi 4.2–5.6): stati MANUALE, CALIBRAZIONE, HOLD, TRACKING e SAFE, con i controllori.
 // 0.3 (5 dicembre): TRACKING con i profili del comando P (5.4), PID su un anello come confronto della cascata (5.2,
-// K,U e K,G), tempo di calcolo del ciclo nella riga A (5.6).
+// K,U e K,G), tempo di calcolo del ciclo nella riga A (5.6). 0.3.2 (7 dicembre): prefiltro del riferimento in HOLD
+// (K,F), contro la sovraelongazione dei gradini. 0.3.3 (7 dicembre): disturbo di prova sul servo (D) per la 5.2.
 // Contratto: docs/protocollo.md (versione 1, più i comandi R e K e la riga C descritti lì). 0.1: sottofase 2.5.
 //
 // Tutto gira in un solo ciclo periodico da 10 ms (100 Hz), in un task di FreeRTOS: lettura dei messaggi dal Mac,
@@ -29,7 +30,7 @@ namespace {
 
 using supervisore::Stato;
 
-constexpr const char* VERSIONE = "0.3.1";  // 0.3.1 (5 dic): limiti di pressione rispetto alla stanza
+constexpr const char* VERSIONE = "0.3.3";  // 0.3.1 (5 dic): limiti di pressione rispetto alla stanza
 constexpr int VERSIONE_PROTOCOLLO = 1;
 constexpr uint32_t BAUD = 460800;                 // decisione 1
 constexpr uint32_t PERIODO_MS = 10;               // 100 Hz
@@ -65,6 +66,14 @@ struct Quota {
 controllo::Pi pi{0.02f, 0.4f, 0.01f, siringa::DECIMI_MIN / 10.0f, siringa::DECIMI_MAX / 10.0f};
 controllo::Pid pid{47500.0f, 1190.0f, 40000.0f, 10.0f, 0.03f, -2000.0f, 2000.0f};
 controllo::OnOff onOff{0.005f, 700.0f};
+// 0.3.2: prefiltro del riferimento della quota, spento all'accensione (τ = 0, come la 0.3.1); si accende con K,F.
+controllo::Prefiltro prefiltro{0.0f, 0.03f};
+constexpr float PREFILTRO_TAU_MAX_S = 10.0f;
+// 0.3.3: disturbo di prova sul servo (comando D), solo in HOLD; si ferma a ogni cambio di stato.
+controllo::Disturbo disturbo;
+constexpr long DISTURBO_MAX_DECIMI = 300;      // ±30°, circa ±900 Pa con la pendenza della 4.7
+constexpr long DISTURBO_MIN_MS = 100;
+constexpr long DISTURBO_MAX_MS = 10000;
 // 0.3: PID su un anello (quota → servo). Guadagni iniziali: quelli della cascata divisi per la pendenza della
 // tabella comando → pressione (circa 36 Pa/°, 0,16 ml/°); la pendenza vera arriva dalla 4.7 con K,G.
 constexpr float PA_PER_GRADO_INIZIALE = 36.0f;
@@ -154,6 +163,7 @@ void cambiaStato(Stato nuovo, const char* motivo) {
   if (nuovo == stato) return;
   invia("X,%s,%s,%s", nomeStato(stato), nomeStato(nuovo), motivo);
   stato = nuovo;
+  controllo::ferma(disturbo);                     // 0.3.3: un disturbo vale solo nello stato in cui è partito
   siringa::velocita(automatico(nuovo) ? siringa::VELOCITA_CONTROLLO : siringa::VELOCITA_MANUALE);
   if (!automatico(nuovo)) pVoluta = 0.0f;
 }
@@ -212,6 +222,7 @@ void avviaControllo() {
   controllo::azzera(pi, static_cast<float>(siringa::posizione()) / 10.0f);
   controllo::azzera(pid, quota.m);
   controllo::azzera(onOff);
+  controllo::azzera(prefiltro, quota.m);           // 0.3.2: il riferimento filtrato parte da dove è P1
   controllo::azzera(unAnello, quota.m, static_cast<float>(siringa::posizione()) / 10.0f, ultima.pressionePa);
   msErroreGrande = 0;
 }
@@ -289,6 +300,24 @@ void comandoProfilo(const protocollo::Messaggio& m) {
   invia("OK,P");
 }
 
+// D,gradi_decimi,durata_ms (0.3.3, sottofase 5.2): per la durata si sommano i gradi al comando del servo, dopo il
+// controllore. Solo in HOLD; ±30°, fra 0,1 e 10 s. Positivo = più pressione (P1 scende).
+void comandoDisturbo(const protocollo::Messaggio& m) {
+  long decimi = 0, durata = 0;
+  if (m.n != 2 || !protocollo::intero(m.campi[0], decimi) || !protocollo::intero(m.campi[1], durata)) {
+    cont.errFormato++;
+    return;
+  }
+  if (labs(decimi) > DISTURBO_MAX_DECIMI || durata < DISTURBO_MIN_MS || durata > DISTURBO_MAX_MS) {
+    invia("NO,D,FUORI_LIMITI");
+    return;
+  }
+  if (stato != Stato::HOLD) { invia("NO,D,%s", nomeStato(stato)); return; }
+  controllo::avvia(disturbo, static_cast<float>(decimi) / 10.0f, millis(), static_cast<uint32_t>(durata));
+  Serial.printf("# disturbo sul servo: %+.1f gradi per %ld ms\n", disturbo.gradi, durata);
+  invia("OK,D");
+}
+
 // Cambiando anello esterno mentre il controllo è acceso si riparte da dove è il servo, come all'avvio:
 // passando dal PID su un anello alla cascata l'integrale del PI sarebbe vecchio.
 void scegliEsterno(Esterno nuovo) {
@@ -298,7 +327,8 @@ void scegliEsterno(Esterno nuovo) {
 }
 
 // K,P,kp,ki (°/Pa, °/(Pa·s)) · K,Z,kp,ki,kd,n (Pa/cm, Pa/(cm·s), Pa·s/cm, 1/s) · K,O,isteresi_mm,ampiezza_Pa
-// · K,E,p0_Pa · 0.3: K,U,kp,ki,kd,n (°/cm, °/(cm·s), °·s/cm, 1/s) · K,G,pa_per_grado · 0.3.1: K,S,stanza_Pa.
+// · K,E,p0_Pa · 0.3: K,U,kp,ki,kd,n (°/cm, °/(cm·s), °·s/cm, 1/s) · K,G,pa_per_grado · 0.3.1: K,S,stanza_Pa
+// · 0.3.2: K,F,tau_s (prefiltro del riferimento in HOLD, 0–10 s; 0 = spento).
 // Pressioni assolute accettate fra 70 e 110 kPa: dal livello del mare a circa 3000 m (110 kPa è il fondo scala).
 // Z, O e U scelgono anche quale anello esterno usare in HOLD e TRACKING.
 void comandoGuadagni(const protocollo::Messaggio& m) {
@@ -327,6 +357,9 @@ void comandoGuadagni(const protocollo::Messaggio& m) {
   } else if (anello == 'S' && valori == 1 && v[0] >= PRESSIONE_MIN_PA && v[0] <= PRESSIONE_MAX_PA) {
     supervisore::impostaStanza(stanza, v[0]);
     Serial.printf("# stanza = %ld Pa (da K,S)\n", lroundf(stanza.pressionePa));
+  } else if (anello == 'F' && valori == 1 && v[0] <= PREFILTRO_TAU_MAX_S) {
+    prefiltro.tau = v[0];
+    Serial.printf("# prefiltro del riferimento: tau = %.2f s\n", prefiltro.tau);
   } else {
     invia("NO,K,FUORI_LIMITI");
     return;
@@ -356,6 +389,8 @@ void gestisci(const protocollo::Messaggio& m) {
     invia("V,%s,%d", VERSIONE, VERSIONE_PROTOCOLLO);
   } else if (strcmp(m.tipo, "P") == 0) {
     comandoProfilo(m);
+  } else if (strcmp(m.tipo, "D") == 0) {
+    comandoDisturbo(m);
   } else {
     invia("NO,%s,SCONOSCIUTO", m.tipo);
   }
@@ -408,23 +443,33 @@ void rigaC(uint32_t tMs, float proporzionale, float integrale, float derivata) {
 }
 
 // Un passo dell'anello esterno (30 ms) in HOLD e TRACKING.
+// 0.3.2: in HOLD il PID, l'On-Off e il feedforward vedono il riferimento passato dal prefiltro (K,F); in TRACKING il
+// profilo va com'è (l'onda non deve arrivare in ritardo) e il prefiltro lo segue, così tornando in HOLD riparte
+// dall'ultimo punto del profilo. La riga C scrive il riferimento chiesto (non filtrato): le metriche misurano i gradini
+// su quello.
 void anelloEsterno(uint32_t tMs) {
-  const float errore = quota.m - quotaRif;
-  const float pEquilibrio = p0 + RHO_G * quotaRif;
+  float rif = quotaRif;
+  if (stato == Stato::HOLD) {
+    rif = controllo::passo(prefiltro, quotaRif);
+  } else {
+    controllo::azzera(prefiltro, quotaRif);
+  }
+  const float errore = quota.m - rif;
+  const float pEquilibrio = p0 + RHO_G * rif;
   switch (esterno) {
     case Esterno::ON_OFF:
-      correzione = controllo::passo(onOff, quotaRif, quota.m);
+      correzione = controllo::passo(onOff, rif, quota.m);
       pVoluta = pEquilibrio + correzione;
       rigaC(tMs, correzione, 0.0f, 0.0f);
       break;
     case Esterno::PID:
-      correzione = controllo::passo(pid, quotaRif, quota.m);
+      correzione = controllo::passo(pid, rif, quota.m);
       pVoluta = pEquilibrio + correzione;
       rigaC(tMs, pid.kp * errore, pid.integrale, pid.derivata);
       break;
     case Esterno::UN_ANELLO: {
-      const float angolo = controllo::passo(unAnello, quotaRif, quota.m, pEquilibrio);
-      siringa::vaiA(static_cast<int>(lroundf(angolo * 10.0f)));
+      const float angolo = controllo::passo(unAnello, rif, quota.m, pEquilibrio);
+      siringa::vaiA(static_cast<int>(lroundf((angolo + controllo::valore(disturbo, tMs)) * 10.0f)));
       pVoluta = 0.0f;                             // nessuna pressione voluta: il servo lo comanda la quota
       rigaC(tMs, unAnello.pid.kp * errore, unAnello.pid.integrale, unAnello.pid.derivata);
       break;
@@ -462,7 +507,7 @@ void controlla(uint32_t numero, uint32_t tMs) {
   if ((stato == Stato::HOLD || stato == Stato::TRACKING) && numero % CICLI_ANELLO_ESTERNO == 0) anelloEsterno(tMs);
   if (piAttivo()) {
     const float u = controllo::passo(pi, pVoluta - ultima.pressionePa);
-    siringa::vaiA(static_cast<int>(lroundf(u * 10.0f)));
+    siringa::vaiA(static_cast<int>(lroundf((u + controllo::valore(disturbo, tMs)) * 10.0f)));
   }
 }
 

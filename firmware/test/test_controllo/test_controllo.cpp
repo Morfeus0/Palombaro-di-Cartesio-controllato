@@ -127,6 +127,61 @@ void test_un_anello_feedforward_tagliato_ai_limiti() {
   TEST_ASSERT_FLOAT_WITHIN(1e-3f, 146.0f, passo(ua, 0.07f, 0.07f, 110000.0f));
 }
 
+// --- Prefiltro del riferimento (0.3.2): primo ordine, Ts = 30 ms --------------------------------------------
+void test_prefiltro_spento_passa_il_riferimento_com_e() {
+  Prefiltro pf{0.0f, 0.03f};
+  azzera(pf, 0.045f);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.095f, passo(pf, 0.095f));   // τ = 0: come la 0.3.1, gradino intero subito
+}
+
+void test_prefiltro_niente_salto_al_gradino() {
+  Prefiltro pf{1.0f, 0.03f};
+  azzera(pf, 0.045f);
+  const float primo = passo(pf, 0.095f);
+  // primo passo: Ts/(τ+Ts) = 0,03/1,03 del gradino di 5 cm, circa 1,5 mm (non 50)
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.045f + 0.05f * 0.03f / 1.03f, primo);
+}
+
+void test_prefiltro_dopo_tau_al_63_per_cento_e_poi_arriva() {
+  Prefiltro pf{1.0f, 0.03f};
+  azzera(pf, 0.0f);
+  float r = 0.0f;
+  for (int k = 0; k < 33; k++) r = passo(pf, 0.05f);             // circa 1 s
+  TEST_ASSERT_FLOAT_WITHIN(0.0015f, 0.05f * 0.632f, r);
+  for (int k = 0; k < 300; k++) r = passo(pf, 0.05f);            // altri 9 s
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, 0.05f, r);
+  TEST_ASSERT_TRUE(r <= 0.05f);                                  // il primo ordine non supera mai il riferimento
+}
+
+void test_prefiltro_azzera_riparte_dal_valore_dato() {
+  Prefiltro pf{2.0f, 0.03f};
+  azzera(pf, 0.07f);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.07f, passo(pf, 0.07f));      // già al riferimento: resta fermo
+}
+
+// --- Disturbo di prova sul servo (0.3.3) ---------------------------------------------------------------------
+void test_disturbo_vale_solo_nella_finestra() {
+  Disturbo d;
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, valore(d, 5000));        // mai avviato: niente
+  avvia(d, 15.0f, 1000, 2000);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 15.0f, valore(d, 1000));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 15.0f, valore(d, 2999));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, valore(d, 3000));        // finita dopo 2 s esatti
+}
+
+void test_disturbo_fermato_prima_della_fine() {
+  Disturbo d;
+  avvia(d, -10.0f, 1000, 5000);
+  ferma(d);
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, valore(d, 1500));
+}
+
+void test_disturbo_regge_il_giro_di_millis() {
+  Disturbo d;
+  avvia(d, 5.0f, 0xFFFFFF00u, 1000);                             // parte 256 ms prima del giro
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5.0f, valore(d, 100));         // dopo il giro: 356 ms dall'inizio
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_pi_parte_dal_valore_iniziale);
@@ -142,5 +197,12 @@ int main() {
   RUN_TEST(test_un_anello_p1_troppo_alto_spinge_di_piu);
   RUN_TEST(test_un_anello_resta_nei_limiti_e_non_carica_l_integrale);
   RUN_TEST(test_un_anello_feedforward_tagliato_ai_limiti);
+  RUN_TEST(test_prefiltro_spento_passa_il_riferimento_com_e);
+  RUN_TEST(test_prefiltro_niente_salto_al_gradino);
+  RUN_TEST(test_prefiltro_dopo_tau_al_63_per_cento_e_poi_arriva);
+  RUN_TEST(test_prefiltro_azzera_riparte_dal_valore_dato);
+  RUN_TEST(test_disturbo_vale_solo_nella_finestra);
+  RUN_TEST(test_disturbo_fermato_prima_della_fine);
+  RUN_TEST(test_disturbo_regge_il_giro_di_millis);
   return UNITY_END();
 }

@@ -14,7 +14,9 @@ Comandi del firmware 0.2 (e, segnati 0.3, quelli aggiunti il 5 dicembre):
   K,U,<kp °/cm>,<ki °/(cm·s)>,<kd °·s/cm>,<N>     0.3: PID su un anello, quota → servo (e lo sceglie)
   K,G,<Pa per grado>                              0.3: pendenza comando → pressione per il PID su un anello
   K,S,<Pa>                                        0.3.1: pressione della stanza (di solito la misura da sola)
+  K,F,<tau s>                                     0.3.2: prefiltro del riferimento in HOLD (0 = spento, max 10)
   P,GRADINI|ONDA,<centro dmm>,<ampiezza dmm>,<periodo ms>   0.3: profilo, da HOLD entra in TRACKING
+  D,<decimi di grado>,<ms>                        0.3.3: disturbo di prova sul servo, solo in HOLD (±300, 100–10000 ms)
   S,<decimi di grado> | E | V                     servo in MANUALE, emergenza, versione
 """
 import os
@@ -24,9 +26,9 @@ from pathlib import Path
 
 from protocollo import componi
 
-TIPI = {"M", "R", "K", "S", "E", "V", "P"}
+TIPI = {"M", "R", "K", "S", "E", "V", "P", "D"}
 STATI = {"MANUALE", "CALIBRAZIONE", "HOLD", "SAFE"}
-ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1, "U": 4, "G": 1, "S": 1}  # numeri di ogni K (U, G: 0.3; S: 0.3.1)
+ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1, "U": 4, "G": 1, "S": 1, "F": 1}  # numeri di ogni K (U, G: 0.3; S: 0.3.1; F: 0.3.2)
 PROFILI = {"GRADINI", "ONDA"}                                     # P (firmware 0.3, sottofase 5.4)
 
 
@@ -51,9 +53,11 @@ def prepara(corpo: str) -> str:
     if tipo == "K":
         if not valori or valori[0] not in ANELLI or len(valori) - 1 != ANELLI[valori[0]]:
             raise ValueError("K vuole P,kp,ki | Z,kp,ki,kd,n | O,isteresi,ampiezza | E,p0 | U,kp,ki,kd,n | G,pa_per_grado"
-                             " | S,stanza_pa")
+                             " | S,stanza_pa | F,tau_s")
         if not all(_numero(v) for v in valori[1:]):
             raise ValueError("i guadagni di K sono numeri con il punto, non con la virgola")
+    if tipo == "D" and (len(valori) != 2 or not valori[0].lstrip("-").isdigit() or not valori[1].isdigit()):
+        raise ValueError("D vuole decimi_di_grado,durata_ms (interi; i gradi possono essere negativi)")
     if tipo == "P" and (len(valori) != 4 or valori[0] not in PROFILI or not all(v.isdigit() for v in valori[1:])):
         raise ValueError("P vuole GRADINI|ONDA,centro_dmm,ampiezza_dmm,periodo_ms (interi)")
     if tipo in ("E", "V") and valori:

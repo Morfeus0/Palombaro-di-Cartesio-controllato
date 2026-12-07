@@ -69,4 +69,27 @@ float passo(UnAnello& ua, float rifM, float misuraM, float pressioneEquilibrioPa
   return avanti + passo(ua.pid, rifM, misuraM);
 }
 
+void azzera(Prefiltro& pf, float valoreIniziale) { pf.valore = valoreIniziale; }
+
+float passo(Prefiltro& pf, float rifM) {
+  if (pf.tau <= 0.0f) {
+    pf.valore = rifM;
+    return pf.valore;
+  }
+  pf.valore += pf.ts / (pf.tau + pf.ts) * (rifM - pf.valore);
+  return pf.valore;
+}
+
+void avvia(Disturbo& d, float gradi, uint32_t adessoMs, uint32_t durataMs) {
+  d.gradi = gradi;
+  d.inizioMs = adessoMs;
+  d.durataMs = durataMs;
+}
+
+void ferma(Disturbo& d) { d.durataMs = 0; }
+
+float valore(const Disturbo& d, uint32_t adessoMs) {
+  return adessoMs - d.inizioMs < d.durataMs ? d.gradi : 0.0f;   // sottrazione senza segno: regge il giro di millis()
+}
+
 }  // namespace controllo

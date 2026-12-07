@@ -232,7 +232,7 @@ Prove sul Mac: 43 test (`pio test -e protocollo`: 5 nuovi sui profili, 5 sul PID
 (`comanda.py` accetta `P`, `K,U`, `K,G`; il ponte registra la quota voluta anche in TRACKING).
 
 
-## 12. Firmware 0.3.1 (5 dicembre, Claude, compilato e provato sul Mac, non ancora caricato)
+## 12. Firmware 0.3.1 (5 dicembre, Claude, caricato sull'ESP32 la sera del 5 dicembre)
 
 **Perché:** il 5 dicembre il banco è a Platania, circa 750 m, con la stanza a **93,7 kPa** invece dei 100,5–101,6 di
 Roma. Il progetto deve funzionare **a qualsiasi quota**. Nella 0.3 due limiti erano numeri assoluti pensati per Roma:
@@ -258,3 +258,59 @@ Roma. Il progetto deve funzionare **a qualsiasi quota**. Nella 0.3 due limiti er
 
 Prove sul Mac: 47 test (`pio test -e protocollo`: 4 nuovi nel supervisore, con i numeri di Platania e di Roma) e
 161 test Python (`comanda.py` accetta `K,S`). Compilato per l'ESP32 (`pio run -e palombaro`).
+
+## 13. Firmware 0.3.2 (7 dicembre, Claude, compilato e provato sul Mac, non ancora caricato)
+
+**Perché.** Il 7 dicembre il gradino di 5 cm (prove della F5) supera il 20 % di sovraelongazione: 35 % con la
+cascata, 31 % col PID su un anello. Il derivativo è già sulla misura: il colpo viene dal **proporzionale** e dal
+feedforward. Al gradino il riferimento salta di 5 cm in un colpo solo, il PID chiede 475 Pa/cm × 5 cm (tagliato a
+2000 Pa) più i 490 Pa del feedforward, la siringa scatta e P1 parte troppo veloce.
+
+**Cosa.** Un **prefiltro del primo ordine** sul riferimento, 1/(1 + τs), solo in HOLD: il PID (o l'On-Off) e il
+feedforward vedono un riferimento che arriva in qualche secondo invece che a scalino. È il «PID a due gradi di
+libertà con prefiltro»: la risposta ai disturbi non cambia (il prefiltro non è nell'anello), cambia solo quella ai
+cambi di riferimento. Scartato il peso sul riferimento (b < 1 sul proporzionale): con questo schema il PID dà una
+correzione sopra il feedforward, e con b < 1 l'integrale, lentissimo (Ki/Kp ≈ 0,025 /s), dovrebbe recuperare da
+solo kp·(1 − b)·Δr: una coda lunga, peggio dei 10 s di assestamento.
+
+| Cosa | 0.3.1 | 0.3.2 |
+|---|---|---|
+| `K,F` | — | **nuovo:** `K,F,<τ s>`, fra 0 e 10 s; risposta `OK,K` e riga `# prefiltro del riferimento: tau = … s`. All'accensione τ = 0 (spento): **senza `K,F` il firmware fa esattamente come la 0.3.1** |
+| HOLD | il PID vede `R` subito | il PID vede `R` passato dal prefiltro (Eulero all'indietro, Ts = 30 ms); all'avvio del controllo il riferimento filtrato parte dalla quota misurata |
+| TRACKING | profilo com'è | uguale: il profilo non passa dal prefiltro (l'onda non deve arrivare in ritardo); il prefiltro lo segue, così tornando in HOLD riparte dall'ultimo punto del profilo |
+| Riga `C` | `h_rif` | invariata: `h_rif` è il riferimento **chiesto** (non filtrato), le metriche misurano il gradino su quello; `pid_p` è calcolato sull'errore dal riferimento filtrato |
+| Supervisore | errore dal riferimento | errore dal riferimento filtrato (con τ ≤ 10 s non cambia la regola dei 6 cm per 5 s) |
+
+**Al banco (7 dicembre, una prova per τ):** τ = 0 → 23 % / 13,6 s (cascata) e 35 % / non assestato (PID); τ = 1 s →
+27 % / 7,5 s e 12 % / 4,5 s; **τ = 2 s → 8 % / 5,0 s e 4 % / 4,6 s**. Gabriele ha scelto **τ = 2 s** per la campagna
+(valore normale di `pc/campagna.py`).
+
+Con τ = 1 s il riferimento fa il 63 % del gradino in 1 s e il 90 % (la fascia di ±5 mm su 5 cm) in 2,3 s; con
+τ = 2 s in 4,6 s: c'è posto nei 10 s di assestamento. Il τ si sceglie al banco (prove di gradino con τ = 0, 1, 2 s).
+La campagna lo manda a ogni prova: `pc/campagna.py … --prefiltro <τ>` (sempre `K,F`, anche 0, così un τ rimasto da
+prima non vale; con τ > 0 il nome della prova finisce con `_tau<ms>ms`).
+
+Test: 51 del firmware (4 nuovi sul prefiltro), 232 Python (`comanda.py` accetta `K,F`; la campagna manda `K,F`).
+Compilato per l'ESP32 (`pio run -e palombaro`).
+
+## 14. Firmware 0.3.3 (7 dicembre, Claude, caricato sull'ESP32 alle 16:09)
+
+**Perché.** La 5.2 (cascata contro PID su un anello) ha bisogno di un disturbo **sempre uguale**: la stretta a mano
+cambiava ogni volta (picchi di +1,4 e +4,4 kPa) e il colpetto non fa uscire P1 dalla fascia di ±1 cm. Gabriele ha
+scelto la strada A: il disturbo lo dà la scheda.
+
+| Cosa | 0.3.2 | 0.3.3 |
+|---|---|---|
+| `D` | — | **nuovo:** `D,<decimi di grado>,<durata ms>`, solo in HOLD; ±300 decimi (±30°), da 100 a 10 000 ms. Per la durata somma i gradi al comando del servo, **dopo** il controllore (PI della cascata o PID su un anello). Risposte `OK,D` e riga `# disturbo sul servo: …`; `NO,D,FUORI_LIMITI`, `NO,D,<stato>` fuori da HOLD |
+| Cambio di stato | — | ogni cambio di stato ferma il disturbo (in SAFE il servo va subito a 146) |
+
+Positivo = più pressione = P1 scende. Il disturbo entra nell'anello della pressione: con la cascata il PI vede subito
+l'errore di pressione e lo toglie in qualche decimo di secondo; col PID su un anello lo corregge solo l'anello della
+quota, quando P1 si è già mosso. È la tesi della 5.2 messa alla prova con lo stesso disturbo per tutti e due.
+
+Lato Mac: `pc/comanda.py` accetta `D`; `pc/campagna.py` ha lo scenario **`spinta`** (P1 a 7 cm, dopo 20 s
+`D,150,2000`: +15° per 2 s, circa +450 Pa), che nella campagna finale prende il posto di `schiaccia` (che resta
+disponibile con `--scenari`). Nella stessa versione della campagna: prima di ogni prova On-Off P1 va sul fondo, si
+ricalibra e l'On-Off si centra a p0 + 250 Pa (l'On-Off non ha integrale; P1 si alleggerisce durante la sessione).
+
+Test: 54 del firmware (3 nuovi sul disturbo), 234 Python.

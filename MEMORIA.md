@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: lunedì 7 dicembre 2026, mezzogiorno** (Gabriele al banco: telecamera di nuovo a 60 fps, On-Off deciso).
+> **Ultimo aggiornamento: lunedì 7 dicembre 2026, sera** (M5 dichiarata, firmware 0.3.3, On-Off sistemato).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -24,14 +24,14 @@
 5. **Dopo due prove fallite al banco: diagnosi con una misura**, non un terzo tentativo. Controllare il registro della seriale a ogni messaggio.
 6. **Non proporre mai di chiudere la giornata:** si va avanti finché lo dice lui.
 7. **Più passi insieme** (Gabriele, 5 dic: risparmiare token): in un messaggio tutti i passi che si possono fare di fila, compatti, fermandosi solo dove serve una sua misura o una decisione. **Istruzioni meccaniche concrete:** per ogni passo il pezzo (e come riconoscerlo), gli attrezzi, le azioni riga per riga, il perché, «finito quando…»; disegni ASCII; mai «davanti/dietro/sopra» per le facce di un pezzo, ma riferimenti visibili (es. «lato orecchia», «lato cilindro») e da che parte sta la testa della vite. Se qualcosa cambia: **CORREZIONE** in cima.
-8. **Dopo ogni commit, sempre `git push`** senza chiedere. Commit in stile `tipo: descrizione` in italiano.
+8. **Commit e push una volta sola, a fine giornata** (Gabriele, 7 dic), non dopo ogni modifica; il push sempre insieme al commit, senza chiedere. Commit in stile `tipo: descrizione` in italiano.
 9. **Aggiornare solo i `.md`**, mai rigenerare i PDF se non richiesto.
 10. **MATLAB:** `matlab -batch` con uscita su file, **mai** in una pipe (`| tail` si blocca).
 11. **Bollettino serale:** quando Gabriele manda il diario della sera si aggiorna **solo** `landing/progresso-dati.js` (pagina Avanzamento); la procedura è nel commento in cima a quel file.
 
 ## 3. Stato attuale
 
-**Milestone:** M0 ✔ · M1 ✔ (24 ott) · M2 ✔ (5 nov) · M3 ✔ (5 nov) · **M4 ✔ (5 dic sera, dichiarata da Gabriele)**: col supporto stampato, a Platania e a 30 fps, PID 86,9 s e PD 85,6 s entro ±1 cm (RMS 2,8 e 2,2 mm) · M5, M6 da fare.
+**Milestone:** M0 ✔ · M1 ✔ (24 ott) · M2 ✔ (5 nov) · M3 ✔ (5 nov) · **M4 ✔ (5 dic sera, dichiarata da Gabriele)**: col supporto stampato, a Platania e a 30 fps, PID 86,9 s e PD 85,6 s entro ±1 cm (RMS 2,8 e 2,2 mm) · **M5 ✔ (7 dic, dichiarata da Gabriele)**: RMS 2,0 / 2,1 mm, onda 4,8 / 5,0 mm, gradino ✅ col prefiltro · M6 da fare.
 
 **Fasi:** F0–F3 chiuse. F4: fatte 4.1–4.6 al banco col montaggio vecchio; **4.4 e 4.5 rifatte e superate col supporto stampato** (5 dic sera); **4.7 fatta** (montaggio, A3–A6) (montaggio del supporto stampato). F5 anticipata solo al computer (5.3, 5.7, parti di 5.4–5.5), niente al banco.
 
@@ -43,7 +43,7 @@
 - **A3 fatto** (5 dic sera, misura fermo flangia → inizio pinza): 72 mm a 36 · 46 a 91 · 21 a 146; il servo ruota circa l'**85 %** del comando, quindi **limiti allargati a 26–156** (firmware caricato, provati a passi di 2°, nessun urto): **76 mm a 26, 18 a 156 → corsa 58 mm ≈ 16,6 ml**. SAFE resta a 146;
 - **A4 e A5 fatte** (5 dic sera, `pc/scala_pressione.py`, `dati/2026-12-05/2026-12-05_scala_01.txt`): circuito chiuso a 26, **30,2 Pa/grado** (retta; 34–40 al centro, 7–20 agli estremi), escursione 26→156 **3,62 kPa**, **gioco ≈ 80 Pa ≈ 2,3°** (era 22° col montaggio vecchio), **tenuta 98,9 % dopo 10 minuti**. Ripetibilità andata/andata bis 27–92 Pa, dominata da una deriva termica dopo aver avvitato il tappo (non ancora i ±25 Pa del piano).
 
-**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 test del firmware, 194 Python).
+**Firmware 0.3** (5 dic, `docs/protocollo.md` § 11): TRACKING con `P`, PID su un anello `K,U`/`K,G`, tempo di calcolo nella riga `A`. Caricata sull'ESP32 il 5 dic: primo dato della 5.6, calcolo medio circa 1,25 ms e massimo 1,85 ms (circa il 12 % del ciclo da 10 ms). La **0.3.1** aggiunge stanza misurata, `PRESSIONE` = stanza + 5 kPa, `K,S` (47 test del firmware, 194 Python). La **0.3.2** (7 dic) aggiunge il prefiltro del riferimento in HOLD, `K,F,<τ s>` (0 = spento, come la 0.3.1), contro la sovraelongazione del gradino; `pc/campagna.py --prefiltro τ` (`docs/protocollo.md` § 13). La **0.3.3** (7 dic, **caricata alle 16:09**) aggiunge `D,<decimi>,<ms>`: disturbo sul servo sempre uguale, solo in HOLD, per la 5.2 (§ 14; 54 test del firmware, 234 Python).
 
 **Strumenti nuovi (5 dic):** `pc/chiusura.py` (comando di chiusura del circuito, o di quanto ritarare P1) · `pc/campagna.py` (E1 fatta: 45 prove, indice e metriche) · `pc/metriche.py` (E3: RMS a regime, gradini, disturbi, TRACKING) · `analisi/robustezza_quota.m` (Platania: −3° di margine di fase; il PI 0,4 dà +13°).
 
@@ -51,7 +51,7 @@
 - **E3 fatto:** `pc/rapporto_finale.py` giudica le prove sui criteri del foglio A4 (`criteri.md` + figure per controllore).
 - **Gemello e margini a Platania:** `analisi/guadagni-platania.md` (sintesi), `margini_platania.m`, `gemello_platania.m`. Servo identificato (ritardo 0,06 s, 80°/s); margini della cascata M4 39° a 30 fps; nel gemello la bottiglia schiacciata sposta P1 di 3,2 mm con la cascata e 15,2 mm col PID su un anello (tesi della 5.2). Il gemello è ottimista sull'anello della quota (al banco oscillazione di 4 mm, 8 s).
 - **Campagna** (`pc/campagna.py`) coi guadagni nuovi: cascata `K,P,0.03,0.2`+`K,Z,475,11.9,400,10`; PID su un anello `K,G,30.2`+`K,U,15.73,0.394,13.25,10`; On-Off `K,O,5,1000`. Prova a vuoto: 45 prove, 81 min.
-- **Controllo degli fps all'avvio** in `pc/telecamera.py` (avviso sotto 55, solo avviso): provato con telecamera finta, **da provare con l'iPhone** (passo 3 dell'avvio).
+- **Controllo degli fps all'avvio** in `pc/telecamera.py` (avviso sotto 55, solo avviso): provato con telecamera finta e, il 7 dic, **con l'iPhone: 60,7 fps all'avvio, nessun avviso**.
 - **CAD del supporto per l'iPhone** in `hardware/supporto-telefono/` (README con stampa e montaggio): snodo a rosette, scatti di 5° fra ±30°, lente a 15 cm in orizzontale; M3×20 + 2 dadi. Mai stampato.
 - **Presentazione per il prof** (`docs/presentazione/`, 10 slide, solo temi del corso: architettura, real-time e scheduling, PID digitali, eventi discreti; note del relatore). Vista solo con Quick Look: **da aprire in PowerPoint/Keynote** (i grafici delle slide 5 e 9 non sono stati visti disegnati).
 - **`README.md` di avvio** (E5) nella radice, **`docs/video-finale.md`** (scaletta di 2:48, riprese R1–R7, montaggio ffmpeg provato), **`docs/checklist-consegna.md`**.
@@ -61,9 +61,9 @@
 
 ## 4. Prossimi passi (in ordine)
 
-1. **Telecamera risolta (7 dic):** dopo il riavvio del Mac `pc/misura_fps.py` dà **58,2 fps a 1920×1080 e 59,2 a 1280×720**. Resta da vedere che `pc/telecamera.py` non dia l'avviso degli fps all'avvio.
-2. Ad ogni avvio della scheda: `K,P,0.03,0.2`, CALIBRAZIONE dal servo a 86 (p0 era 93 265 Pa).
-3. F5 al banco: 5.1, 5.2 (cascata), 5.3–5.5, 5.6, 5.8 (M5).
+1. **7 dic, fatto:** F5 al banco con la cascata e il PID su un anello (diario del 7 dic): RMS, onda (5.4), 5.5, gradino ✅ con il prefiltro τ = 2 s (0.3.2), colpetti col guanto (P1 entro ±3 mm), **5.2 con il disturbo dal firmware** (0.3.3, `spinta`: cascata 1,4 mm, PID su un anello 13 mm e oscillazione), **On-Off sistemato** (ricalibrazione prima di ogni prova e centro p0 + 250 Pa: 120 s senza SAFE). M5 dichiarata.
+2. Ad ogni avvio della scheda: `K,P,0.03,0.2` e `K,Z,475,11.9,400,10`, poi CALIBRAZIONE (con il circuito chiuso all'avvio: `K,S,<stanza>` e P1 sul fondo con `S,1460` prima). Chiudere il tubo A toccando **solo il tubo**. Colonna della telecamera larga quanto tutta la bottiglia più un dito per lato.
+3. **Prima della campagna:** il PID su un anello oscilla (6,3 mm, 3,4 s dopo la spinta): provare `K,U,13.25,0.394,13.25,10` (44°) su `quote` e `spinta`, poi decide Gabriele quali guadagni mettere in `pc/campagna.py`.
 4. Filo rosso 3V3 del sensore (spiegato il 7 dic): niente nastro che lega i quattro fili separati; un nastro sulla **guaina** a circa 10 cm dalla breadboard e uno **solo sul filo rosso**, sul tavolo a 2–3 cm dal suo foro (colonna 30 riga a), con una curva morbida in mezzo. Poi prova toccando tre punti con la dashboard accesa per capire da che parte si stacca.
 5. F6: campagna finale (`README.md` passi 7–9), poi **riprese del video a parte, dopo la campagna** (`docs/video-finale.md`), grafici, relazione, demo, consegna (`docs/checklist-consegna.md`; M6, 13 dic).
 6. Presentazione: aprirla e controllarla; dopo la campagna aggiornare le slide 7 e 10.
@@ -81,6 +81,7 @@
 
 8. **Osservazione (6 dic):** nei dati della 4.5 del 5 dic la quota ha «buchi» rettangolari di circa 4 mm (73–90 s del PID) a cui il controllore reagisce: da guardare se l'RMS della campagna si avvicina a 5 mm.
 9. **Da decidere (6 dic): video** — strada A (solo ffmpeg, basta per il «fatto quando») o B (produzione HyperFrames dell'11 nov, con voce). E se la campagna debba registrare da sola il video di ogni prova: oggi il pulsante «Registra» della telecamera **chiude il CSV della prova in corso** (il ponte tiene un solo esperimento); proposta prudente: no, riprese dopo la campagna.
+10. **PID su un anello vicino all'instabilità (7 dic):** oscilla già prima del disturbo (±3 mm, servo fra 92° e 124°) e dopo la spinta resta a 6,3 mm / 3,4 s. Strada: il K,U più prudente (44° di margine); da provare al banco e decidere.
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 
@@ -98,6 +99,10 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **7 dic** — **M5 dichiarata** (Gabriele).
+- **7 dic** — 5.2 con il disturbo dal firmware, strada A (Gabriele): firmware 0.3.3, scenario `spinta` al posto di `schiaccia`.
+- **7 dic** — On-Off: ricalibrazione prima di ogni prova e centro a p0 + 250 Pa (provato: 120 s senza SAFE); niente più prove della F5 senza On-Off.
+- **7 dic** — prefiltro del riferimento τ = **2 s** nella campagna finale (Gabriele, dopo i gradini con la 0.3.2: 8 % e 4 % invece di 35 % e 31 %).
 - **7 dic** — On-Off della campagna a **±1000 Pa** (Gabriele): l'unica ampiezza che stacca P1 dal fondo con la quota a 10 cm (servono 978 Pa); ciclo di circa ±4,5 cm.
 - **5 dic** — **M4 dichiarata** (Gabriele): 4.5 superata con PID e PD col supporto stampato; i 60 fps si sistemano un'altra volta.
 - **5 dic** — 4.4 superata con il PI 0,03 / 0,2 (tutti e sei i gradini sotto 0,5 s).
@@ -109,10 +114,6 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 - **2 dic** — misure della siringa sbagliate: pinza ridisegnata (T04); base siringa confermata.
 - **30 nov** — servo di riserva e siringa nuova definitivi; banco vecchio montato fino al passo 11.
 - **24 nov** — perni con sole M3×20 e dadi normali; tutto in stampa da `hardware/cad-base/da-stampare definitivo/`.
-- **22 nov** — trasmissione T02 → T03 (braccio universale, correzioni dalle controanalisi).
-- **19 nov** — CAD del supporto inviato al prof; aggiunta la sottofase 4.7; anticipata la F5 non legata al banco; prolunga e attacco allo stantuffo rifatti da nuovo.
-- **12 nov** — M4 rimandata alla sistemazione del servo; criterio invariato (60 s entro ±1 cm).
-- **5 nov** — M2 e M3 raggiunte; F3 chiusa.
 
 ## 8. Mappa: dove trovare cosa (aprire solo la sezione che serve)
 
@@ -149,4 +150,4 @@ I vecchi `docs/prompt-ripresa-*.md` sono superati da questo file: non servono pi
 3. Nel § 7 aggiungi **una riga** in cima per ogni decisione nuova; oltre le 15 righe togli le più vecchie (restano nel diario).
 4. Nuove regole di lavoro date da Gabriele → § 2, una riga.
 5. Tieni il file **sotto le 200 righe**: è questo che fa risparmiare token a ogni nuova chat.
-6. Commit (`docs: memoria aggiornata …`) e push, insieme al resto del lavoro.
+6. Commit (`docs: memoria aggiornata …`) e push **a fine giornata**, insieme al resto del lavoro.

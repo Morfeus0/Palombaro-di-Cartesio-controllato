@@ -12,7 +12,10 @@ L'ordine è per ripetizione: prima tutte le prove della ripetizione 1, poi della
 
 Usa i programmi che girano già: il ponte (pc/bridge.py) con la telecamera (pc/telecamera.py). La dashboard non si tocca.
 Uso:  .venv/bin/python pc/campagna.py dati/<giorno> [--controllori cascata,pid,onoff]
-          [--scenari quote,gradino,onda,colpetto,schiaccia] [--ripetizioni 3] [--a-vuoto]
+          [--scenari quote,gradino,onda,colpetto,spinta] [--ripetizioni 3] [--prefiltro 2] [--a-vuoto]
+--prefiltro τ (s, firmware 0.3.2): prefiltro del riferimento in HOLD, mandato a ogni prova con K,F (0 = spento);
+di solito 2 s (decisa da Gabriele il 7 dic: gradino all'8 % con la cascata e al 4 % col PID, 35 % e 31 % senza).
+Con τ > 0 il nome della prova finisce con _tau<ms>ms.
 I guadagni sono quelli del 6 dicembre (analisi/guadagni-platania.md): dopo le prove D vanno confermati qui.
 """
 from __future__ import annotations
@@ -55,6 +58,9 @@ SCENARI: dict[str, Scenario] = {
     "onda": Scenario(700, 130, ((5, "P,ONDA,700,300,40000"),)),                    # TRACKING, 3 periodi
     "colpetto": Scenario(700, 60, ((20, "!colpetto deciso sulla bottiglia G, adesso"),)),
     "schiaccia": Scenario(700, 60, ((20, "!stringi la bottiglia G con la mano per due secondi, poi lascia"),)),
+    # 0.3.3, sottofase 5.2 (strada A scelta da Gabriele il 7 dic): disturbo sempre uguale al posto della stretta a
+    # mano, +15° sul servo per 2 s (circa +450 Pa). Entra nell'anello della pressione: la cascata lo toglie col PI.
+    "spinta": Scenario(700, 60, ((20, "D,150,2000"),)),
 }
 
 FASCIA_PARTENZA_MM = 5.0
@@ -65,27 +71,50 @@ CONTROLLO_S = 0.5
 REGISTRO_FERMO_S = 2.0          # il ponte scrive 100 righe T al secondo: 2 s di silenzio = ponte o scheda fermi
 QUOTA_VECCHIA_S = 1.0           # stato.json della telecamera: 5 volte al secondo
 STATI = set("MCHST")
+# On-Off (7 dic): non ha integrale, quindi il suo centro deve essere l'equilibrio vero. P1 si alleggerisce durante la
+# sessione (p0 da 93 454 a 93 912 Pa in un pomeriggio, e l'equilibrio a mezz'acqua fino a 640 Pa sopra p0 + ρg·h):
+# prima di ogni prova On-Off la campagna porta P1 sul fondo, ricalibra e centra l'On-Off a p0 + SCARTO_ONOFF_PA.
+# Con il p0 di 20 minuti prima l'On-Off andava in SAFE ERRORE (P1 a 14 cm); così il 7 dic ha fatto 120 s, ciclo ±4 cm.
+SCARTO_ONOFF_PA = 250           # equilibrio vero sopra p0 + ρg·h subito dopo la calibrazione (7 dic: +180…+320 Pa)
+FONDO_DECIMI = 1460             # servo come in SAFE: più pressione, P1 va sul fondo prima di calibrare
+FONDO_MM = 5.0
+ATTESA_FONDO_S = 30.0
+FERMO_FONDO_S = 2.0
+_P0 = re.compile(r"^(\d{2}:\d{2}:\d{2}\.\d{3}) # calibrazione fatta: p0 = (\d+) Pa", re.MULTILINE)
+
+
+PREFILTRO_MAX_S = 10.0          # come il firmware 0.3.2 (K,F)
+PREFILTRO_S = 2.0               # τ della campagna (Gabriele, 7 dic, dai gradini con τ = 0, 1, 2 s)
 
 
 class Prova(NamedTuple):
     controllore: str
     scenario: str
     ripetizione: int
+    prefiltro: float = 0.0       # s, τ del prefiltro del riferimento (firmware 0.3.2); 0 = spento
 
     @property
     def nome(self) -> str:
-        return f"campagna_{self.controllore}_{self.scenario}_r{self.ripetizione}"
+        coda = f"_tau{self.prefiltro * 1000:.0f}ms" if self.prefiltro > 0 else ""
+        return f"campagna_{self.controllore}_{self.scenario}_r{self.ripetizione}{coda}"
+
+
+def comandi(prova: Prova) -> list[str]:
+    """Guadagni del controllore più il prefiltro, sempre mandato: così un τ rimasto da una prova prima non vale."""
+    return [*CONTROLLORI[prova.controllore], f"K,F,{prova.prefiltro:g}"]
 
 
 class Fermata(Exception):
     """Il banco è andato in SAFE o non risponde: decide una persona."""
 
 
-def piano(controllori: list[str], scenari: list[str], ripetizioni: int) -> list[Prova]:
+def piano(controllori: list[str], scenari: list[str], ripetizioni: int, prefiltro: float = PREFILTRO_S) -> list[Prova]:
     sconosciuti = [c for c in controllori if c not in CONTROLLORI] + [s for s in scenari if s not in SCENARI]
     if sconosciuti:
         raise ValueError(f"sconosciuti: {', '.join(sconosciuti)}")
-    return [Prova(c, s, r) for r in range(1, ripetizioni + 1) for s in scenari for c in controllori]
+    if not 0.0 <= prefiltro <= PREFILTRO_MAX_S:
+        raise ValueError(f"--prefiltro fra 0 e {PREFILTRO_MAX_S:g} s")
+    return [Prova(c, s, r, prefiltro) for r in range(1, ripetizioni + 1) for s in scenari for c in controllori]
 
 
 def ultima_t(testo: str) -> tuple[str, str] | None:
@@ -179,6 +208,16 @@ class Banco:
             time.sleep(CONTROLLO_S)
         return False
 
+    def ultimo_p0(self, dopo: float) -> int | None:
+        """p0 dell'ultima calibrazione scritta nel registro dopo l'istante `dopo` (time.time()); None se non c'è."""
+        with self.registro.open("rb") as f:
+            f.seek(max(0, f.seek(0, os.SEEK_END) - 512 * 1024))
+            trovate = _P0.findall(f.read().decode("utf-8", "replace"))
+        if not trovate:
+            return None
+        ora, p0 = trovate[-1]
+        return int(p0) if secondi_fa(ora, time.time()) <= time.time() - dopo + 1.0 else None
+
     def csv_della_prova(self, prova: Prova) -> Path | None:
         trovati = sorted(self.cartella.glob(f"{self.giorno}_{nome_pulito(prova.nome)}_*.csv"),
                          key=lambda p: p.stat().st_mtime)
@@ -206,10 +245,33 @@ def in_hold(banco: Banco) -> None:
         raise Fermata("la calibrazione non è finita in HOLD")
 
 
+def ricalibra(banco: Banco) -> int:
+    """P1 sul fondo, CALIBRAZIONE, il p0 di adesso (per l'On-Off)."""
+    banco.manda("M,MANUALE", f"S,{FONDO_DECIMI}")
+    limite, fondo_da = time.time() + ATTESA_FONDO_S, None
+    while fondo_da is None or time.time() - fondo_da < FERMO_FONDO_S:
+        if time.time() > limite:
+            raise Fermata("P1 non è arrivato sul fondo in 30 s: niente calibrazione")
+        if banco.stato() == "S":
+            raise Fermata("SAFE mentre P1 andava sul fondo")
+        q = banco.quota_mm()
+        fondo_da = (fondo_da or time.time()) if q is not None and q < FONDO_MM else None
+        time.sleep(CONTROLLO_S)
+    partito = time.time()
+    banco.manda("M,CALIBRAZIONE")
+    if not banco.aspetta_stato("H", ATTESA_CALIBRAZIONE_S):
+        raise Fermata("la calibrazione prima dell'On-Off non è finita in HOLD")
+    p0 = banco.ultimo_p0(partito)
+    if p0 is None:
+        raise Fermata("calibrazione finita ma il suo p0 non è nel registro")
+    print(f"p0 di adesso: {p0} Pa; On-Off centrato a p0 + {SCARTO_ONOFF_PA} Pa", flush=True)
+    return p0
+
+
 def partenza(banco: Banco, prova: Prova) -> bool:
     """Guadagni e quota di partenza; True se P1 è fermo lì entro ±5 mm per 5 s."""
     s = SCENARI[prova.scenario]
-    banco.manda(*CONTROLLORI[prova.controllore], f"R,{s.partenza_dmm}")
+    banco.manda(*comandi(prova), f"R,{s.partenza_dmm}")
     limite, dentro_da, vista = time.time() + ATTESA_PARTENZA_S, None, False
     while time.time() < limite:
         if banco.stato() == "S":
@@ -231,12 +293,15 @@ def partenza(banco: Banco, prova: Prova) -> bool:
 def esegui(banco: Banco, prova: Prova) -> dict:
     s = SCENARI[prova.scenario]
     in_hold(banco)
+    p0 = ricalibra(banco) if prova.controllore == "onoff" else None
+    if p0 is not None:
+        banco.manda(f"K,E,{p0 + SCARTO_ONOFF_PA}")
     assestata = partenza(banco, prova)
     if not assestata:
         print("P1 non si è fermato alla partenza in 60 s: la prova va avanti, segnata nell'indice", flush=True)
     banco.esperimento(f"ESPERIMENTO {prova.nome} durata={s.durata_s:g} controllore={prova.controllore} "
                       f"scenario={prova.scenario} ripetizione={prova.ripetizione} "
-                      f"guadagni={'|'.join(CONTROLLORI[prova.controllore])}")
+                      f"guadagni={'|'.join(comandi(prova))}")
     inizio, safe = time.time(), False
     passi = list(s.passi)
     while time.time() - inizio < s.durata_s + 1:
@@ -252,6 +317,8 @@ def esegui(banco: Banco, prova: Prova) -> dict:
             break
         time.sleep(CONTROLLO_S)
     time.sleep(1.5)                                   # il ponte chiude il CSV
+    if p0 is not None and not safe:
+        banco.manda(f"K,E,{p0}")                      # gli altri controllori: il p0 vero, senza lo scarto
     return {"assestata": assestata, "safe": safe, "csv": banco.csv_della_prova(prova)}
 
 
@@ -285,7 +352,7 @@ def a_vuoto(prove: list[Prova]) -> None:
         s = SCENARI[p.scenario]
         totale += s.durata_s + 20                     # circa 20 s per partire fermi
         passi = ", ".join(f"{t:g} s {a}" for t, a in s.passi)
-        print(f"{n:3d}. {p.nome}: {' '.join(CONTROLLORI[p.controllore])} R,{s.partenza_dmm} → "
+        print(f"{n:3d}. {p.nome}: {' '.join(comandi(p))} R,{s.partenza_dmm} → "
               f"{s.durata_s:g} s ({passi})")
     print(f"{len(prove)} prove, circa {totale / 60:.0f} minuti senza le pause")
 
@@ -294,13 +361,16 @@ def main(argomenti: list[str]) -> int:
     parser = argparse.ArgumentParser(description="Campagna finale: prove in sequenza fissa, un CSV per prova.")
     parser.add_argument("cartella", type=Path, help="dati/<giorno>, dove scrive il ponte")
     parser.add_argument("--controllori", default="onoff,pid,cascata")
-    parser.add_argument("--scenari", default="quote,gradino,onda,colpetto,schiaccia")
+    parser.add_argument("--scenari", default="quote,gradino,onda,colpetto,spinta")
     parser.add_argument("--ripetizioni", type=int, default=3)
+    parser.add_argument("--prefiltro", type=float, default=PREFILTRO_S,
+                        help=f"τ in secondi del prefiltro del riferimento (firmware 0.3.2, K,F; di solito "
+                             f"{PREFILTRO_S:g}); 0 = spento")
     parser.add_argument("--registro", type=Path, help="registro del ponte, se non è <giorno>_bridge.log")
     parser.add_argument("--a-vuoto", action="store_true", help="stampa la sequenza senza mandare niente")
     a = parser.parse_args(argomenti)
     try:
-        prove = piano(a.controllori.split(","), a.scenari.split(","), a.ripetizioni)
+        prove = piano(a.controllori.split(","), a.scenari.split(","), a.ripetizioni, a.prefiltro)
     except ValueError as errore:
         parser.error(str(errore))
     if a.a_vuoto:
