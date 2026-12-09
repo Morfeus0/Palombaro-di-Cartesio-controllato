@@ -182,6 +182,55 @@ void test_disturbo_regge_il_giro_di_millis() {
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5.0f, valore(d, 100));         // dopo il giro: 356 ms dall'inizio
 }
 
+// --- Filtro α-β sulla quota (0.3.4) -------------------------------------------------------------------------
+constexpr float FOTOGRAMMA_S = 1.0f / 60.0f;
+
+void test_alfa_beta_spento_passa_la_quota_com_e() {
+  AlfaBeta ab;                                                   // α = 1, β = 0 di base
+  const float quote[] = {0.10f, 0.103f, 0.097f, 0.12f, 0.05f};
+  for (float z : quote) TEST_ASSERT_FLOAT_WITHIN(1e-7f, z, passo(ab, z, FOTOGRAMMA_S));
+}
+
+void test_alfa_beta_primo_fotogramma_riparte_dalla_misura() {
+  AlfaBeta ab{0.5f, 1.0f / 6.0f};
+  TEST_ASSERT_FLOAT_WITHIN(1e-7f, 0.08f, passo(ab, 0.08f, FOTOGRAMMA_S));
+  TEST_ASSERT_FLOAT_WITHIN(1e-7f, 0.0f, ab.v);
+}
+
+void test_alfa_beta_toglie_gran_parte_del_rumore() {
+  AlfaBeta ab{0.5f, 1.0f / 6.0f};
+  float scartoMax = 0.0f;
+  for (int k = 0; k < 300; k++) {
+    const float z = 0.10f + (k % 2 == 0 ? 0.002f : -0.002f);     // ±2 mm a ogni fotogramma
+    const float x = passo(ab, z, FOTOGRAMMA_S);
+    if (k > 100) scartoMax = fmaxf(scartoMax, fabsf(x - 0.10f));
+  }
+  TEST_ASSERT_TRUE(scartoMax < 0.001f);                          // meno della metà del rumore
+}
+
+void test_alfa_beta_insegue_una_rampa_senza_errore_a_regime() {
+  AlfaBeta ab{0.5f, 1.0f / 6.0f};
+  float x = 0.0f;
+  float z = 0.0f;
+  for (int k = 0; k < 400; k++) {
+    z = 0.05f + 0.01f * k * FOTOGRAMMA_S;                        // 1 cm/s
+    x = passo(ab, z, FOTOGRAMMA_S);
+  }
+  TEST_ASSERT_FLOAT_WITHIN(1e-5f, z, x);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.01f, ab.v);
+}
+
+void test_alfa_beta_riparte_dopo_una_pausa_lunga_o_un_tempo_sbagliato() {
+  AlfaBeta ab{0.5f, 1.0f / 6.0f};
+  passo(ab, 0.10f, FOTOGRAMMA_S);
+  passo(ab, 0.11f, FOTOGRAMMA_S);
+  TEST_ASSERT_FLOAT_WITHIN(1e-7f, 0.20f, passo(ab, 0.20f, 0.8f)); // telecamera ferma 0,8 s
+  TEST_ASSERT_FLOAT_WITHIN(1e-7f, 0.0f, ab.v);
+  TEST_ASSERT_FLOAT_WITHIN(1e-7f, 0.15f, passo(ab, 0.15f, -0.01f));
+  azzera(ab);
+  TEST_ASSERT_FLOAT_WITHIN(1e-7f, 0.07f, passo(ab, 0.07f, FOTOGRAMMA_S));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_pi_parte_dal_valore_iniziale);
@@ -204,5 +253,10 @@ int main() {
   RUN_TEST(test_disturbo_vale_solo_nella_finestra);
   RUN_TEST(test_disturbo_fermato_prima_della_fine);
   RUN_TEST(test_disturbo_regge_il_giro_di_millis);
+  RUN_TEST(test_alfa_beta_spento_passa_la_quota_com_e);
+  RUN_TEST(test_alfa_beta_primo_fotogramma_riparte_dalla_misura);
+  RUN_TEST(test_alfa_beta_toglie_gran_parte_del_rumore);
+  RUN_TEST(test_alfa_beta_insegue_una_rampa_senza_errore_a_regime);
+  RUN_TEST(test_alfa_beta_riparte_dopo_una_pausa_lunga_o_un_tempo_sbagliato);
   return UNITY_END();
 }

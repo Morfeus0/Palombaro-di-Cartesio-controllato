@@ -10,7 +10,11 @@ Usa i programmi che girano già: scrive gli angoli nel file dei comandi del pont
 ESPERIMENTO/FINE in esperimento.txt (un CSV per prova), legge la pressione dal registro del ponte e la quota
 dallo stato della telecamera (pc/telecamera.py). Durante le prove la dashboard non si tocca.
 
-Uso:  .venv/bin/python pc/anello_aperto.py dati/<giorno> [--soglia-kpa 101.83]
+Aggiornato l'8 dicembre per il supporto stampato e per Roma (docs/misure-roma.md, passo 5): limiti 26–156,
+guadagno del regolatore dalla pendenza misurata con pc/scala_pressione.py (--pa-grado), servo riportato a fine
+prova al comando di chiusura del circuito (--chiusura, da pc/chiusura.py), arresto se la scheda va in SAFE.
+
+Uso:  .venv/bin/python pc/anello_aperto.py dati/<giorno> --soglia-kpa <soglia> --pa-grado <Pa/°> --chiusura <comando>
 """
 import argparse
 import json
@@ -21,8 +25,9 @@ import time
 from pathlib import Path
 from typing import NamedTuple
 
-ANGOLO_MIN, ANGOLO_MAX = 36, 146
-GUADAGNO_GRADI_KPA = 28        # 1° → circa 35 Pa (5 novembre, chiusura a 36°)
+ANGOLO_MIN, ANGOLO_MAX = 26, 156   # supporto stampato, provati senza urti (5 dicembre)
+PA_GRADO_PREDEFINITO = 33.0        # atteso a Roma (30,2 a Platania × 101/93,7); si passa quello misurato
+CHIUSURA_PREDEFINITA = 91          # centro meccanico; si passa quello di pc/chiusura.py
 PASSO_MAX_GRADI = 12           # per ogni correzione
 BANDA_KPA = 0.015              # entro questa distanza dal valore voluto il servo non si muove
 PERIODO_S = 0.25
@@ -38,6 +43,18 @@ GIU = [0.2, 0.4, 0.2, 0.4]                 # kPa sopra l'equilibrio in superfici
 class Lettura(NamedTuple):
     p_kpa: float
     angolo: float
+    stato: str = ""
+
+
+def gradi_per_kpa(pa_grado: float) -> float:
+    """Gradi di servo per kPa, dalla pendenza misurata (Pa per grado)."""
+    if pa_grado <= 0:
+        raise ValueError("la pendenza deve essere positiva (Pa per grado)")
+    return 1000 / pa_grado
+
+
+def in_safe(lettura: Lettura) -> bool:
+    return lettura.stato == "S"
 
 
 def ultima_riga_t(testo: str) -> Lettura | None:
@@ -47,18 +64,20 @@ def ultima_riga_t(testo: str) -> Lettura | None:
         if " $T," in riga:
             campi = riga.split(",")
             try:
-                return Lettura(int(campi[3]) / 1000, int(campi[4]) / 10)
+                stato = campi[5] if len(campi) > 5 else ""
+                return Lettura(int(campi[3]) / 1000, int(campi[4]) / 10, stato)
             except (IndexError, ValueError):
                 continue
     return None
 
 
-def nuovo_angolo(angolo: float, p_kpa: float, voluta_kpa: float) -> int:
+def nuovo_angolo(angolo: float, p_kpa: float, voluta_kpa: float,
+                 gradi_kpa: float = 1000 / PA_GRADO_PREDEFINITO) -> int:
     """Un passo del regolatore di pressione: più pressione = angolo più grande (lo stantuffo spinge)."""
     errore = voluta_kpa - p_kpa
     if abs(errore) < BANDA_KPA:
         return int(round(angolo))
-    passo = max(-PASSO_MAX_GRADI, min(PASSO_MAX_GRADI, round(GUADAGNO_GRADI_KPA * errore)))
+    passo = max(-PASSO_MAX_GRADI, min(PASSO_MAX_GRADI, round(gradi_kpa * errore)))
     passo = passo or (1 if errore > 0 else -1)
     return int(max(ANGOLO_MIN, min(ANGOLO_MAX, round(angolo) + passo)))
 
@@ -70,7 +89,8 @@ def scrivi_atomico(percorso: Path, testo: str) -> None:
 
 
 class Banco:
-    def __init__(self, cartella: Path):
+    def __init__(self, cartella: Path, gradi_kpa: float = 1000 / PA_GRADO_PREDEFINITO):
+        self.gradi_kpa = gradi_kpa
         giorno = cartella.name
         self.registro = cartella / f"{giorno}_bridge.log"
         self.comandi = cartella / "comandi.txt"
@@ -90,6 +110,8 @@ class Banco:
             lettura = ultima_riga_t(f.read().decode("utf-8", "replace"))
         if lettura is None:
             raise RuntimeError("nel registro del ponte non c'è una riga T: il ponte gira?")
+        if in_safe(lettura):
+            raise RuntimeError("la scheda è in SAFE: «Esci da SAFE» nella dashboard, poi rilanciare con --primo")
         return lettura
 
     def quota_cm(self) -> float | None:
@@ -113,7 +135,7 @@ class Banco:
         limite = time.time() + secondi
         while time.time() < limite:
             lettura = self.pressione()
-            angolo = nuovo_angolo(lettura.angolo, lettura.p_kpa, voluta_kpa)
+            angolo = nuovo_angolo(lettura.angolo, lettura.p_kpa, voluta_kpa, self.gradi_kpa)
             if angolo != round(lettura.angolo):
                 self.angolo(angolo)
             q = self.quota_cm()
@@ -187,13 +209,19 @@ def main() -> None:
     parser.add_argument("--soglia-nota", action="store_true", help="usa --soglia-kpa così com'è, senza cercarla")
     parser.add_argument("--su", type=float, nargs="+", default=SU, help="gradini delle fughe verso l'alto, kPa")
     parser.add_argument("--giu", type=float, nargs="+", default=GIU, help="gradini delle fughe verso il basso, kPa")
+    parser.add_argument("--pa-grado", type=float, default=PA_GRADO_PREDEFINITO,
+                        help="pendenza misurata con pc/scala_pressione.py, Pa per grado")
+    parser.add_argument("--chiusura", type=int, default=CHIUSURA_PREDEFINITA,
+                        help="comando a cui si è chiuso il circuito (pc/chiusura.py): a fine prova il servo torna lì")
     parser.add_argument("--primo", type=int, default=1, help="numero della prima prova (per continuare una serie)")
     parser.add_argument("--solo-soglia", action="store_true",
                         help="cerca la soglia e si ferma (verifica del piano C, 10 novembre: stesso metodo del 5)")
     a = parser.parse_args()
-    # fermato da fuori (kill): si passa comunque dal finally, che chiude il file e rimette il servo a 36
+    if not ANGOLO_MIN <= a.chiusura <= ANGOLO_MAX:
+        parser.error(f"--chiusura deve stare fra {ANGOLO_MIN} e {ANGOLO_MAX}")
+    # fermato da fuori (kill): si passa comunque dal finally, che chiude il file e rimette il servo alla chiusura
     signal.signal(signal.SIGTERM, lambda *_: sys.exit("fermato da fuori"))
-    banco = Banco(a.cartella)
+    banco = Banco(a.cartella, gradi_per_kpa(a.pa_grado))
     banco.nota("inizio: non toccare la dashboard fino alla fine")
     try:
         soglia = a.soglia_kpa if a.soglia_nota else trova_soglia(banco, a.soglia_kpa)
@@ -209,8 +237,8 @@ def main() -> None:
         banco.nota(f"fine: {n} prove")
     finally:
         banco.chiudi()
-        banco.angolo(ANGOLO_MIN)
-        banco.nota("servo a 36: pressione vicino alla stanza")
+        banco.angolo(a.chiusura)
+        banco.nota(f"servo a {a.chiusura} (chiusura del circuito): pressione vicino alla stanza")
 
 
 if __name__ == "__main__":

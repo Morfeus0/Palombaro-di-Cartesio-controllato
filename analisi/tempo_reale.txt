@@ -1,0 +1,21 @@
+Anello della quota con i ritardi misurati (p0 = 94178 Pa, telecamera a 60 fps)
+schema     ritardo                          alfa |      PM      GM        wc margine rit.
+cascata    modello (6 dic) 164 ms           1.00 |   41.8°   7.9dB   1.78 r/s       410 ms
+cascata    tipico misurato 174 ms           1.00 |   40.7°   7.6dB   1.78 r/s       400 ms
+cascata    tipico misurato 174 ms           0.70 |   40.7°   7.6dB   1.78 r/s       399 ms
+cascata    tipico misurato 174 ms           0.50 |   40.6°   7.5dB   1.78 r/s       398 ms
+cascata    tipico misurato 174 ms           0.30 |   40.3°   7.0dB   1.80 r/s       390 ms
+cascata    sfavorevole misurato 190 ms      1.00 |   39.1°   7.1dB   1.78 r/s       384 ms
+un anello  modello (6 dic) 164 ms           1.00 |   47.5°   6.9dB   1.82 r/s       456 ms
+un anello  tipico misurato 174 ms           1.00 |   46.4°   6.6dB   1.82 r/s       446 ms
+un anello  tipico misurato 174 ms           0.70 |   46.4°   6.6dB   1.82 r/s       445 ms
+un anello  tipico misurato 174 ms           0.50 |   46.3°   6.5dB   1.82 r/s       443 ms
+un anello  tipico misurato 174 ms           0.30 |   45.8°   6.1dB   1.84 r/s       434 ms
+un anello  sfavorevole misurato 190 ms      1.00 |   44.8°   6.3dB   1.82 r/s       430 ms
+
+PM, GM: margini di fase e di guadagno; wc: pulsazione di attraversamento; margine rit.: ritardo in più
+che porta il margine di fase a zero (PM in radianti diviso wc).
+Ritardo equivalente del filtro alla pulsazione di attraversamento della cascata (ritardo tipico):
+  alfa 0.70: 0 ms a 1.78 rad/s
+  alfa 0.50: 0 ms a 1.78 rad/s
+  alfa 0.30: 1 ms a 1.78 rad/s

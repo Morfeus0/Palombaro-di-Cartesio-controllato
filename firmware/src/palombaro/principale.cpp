@@ -2,6 +2,7 @@
 // 0.3 (5 dicembre): TRACKING con i profili del comando P (5.4), PID su un anello come confronto della cascata (5.2,
 // K,U e K,G), tempo di calcolo del ciclo nella riga A (5.6). 0.3.2 (7 dicembre): prefiltro del riferimento in HOLD
 // (K,F), contro la sovraelongazione dei gradini. 0.3.3 (7 dicembre): disturbo di prova sul servo (D) per la 5.2.
+// 0.3.4 (7 dicembre): filtro α-β sulla quota della telecamera (K,A, sottofase 5.3), spento all'accensione.
 // Contratto: docs/protocollo.md (versione 1, più i comandi R e K e la riga C descritti lì). 0.1: sottofase 2.5.
 //
 // Tutto gira in un solo ciclo periodico da 10 ms (100 Hz), in un task di FreeRTOS: lettura dei messaggi dal Mac,
@@ -30,7 +31,7 @@ namespace {
 
 using supervisore::Stato;
 
-constexpr const char* VERSIONE = "0.3.3";  // 0.3.1 (5 dic): limiti di pressione rispetto alla stanza
+constexpr const char* VERSIONE = "0.3.4";  // 0.3.1 (5 dic): limiti di pressione rispetto alla stanza
 constexpr int VERSIONE_PROTOCOLLO = 1;
 constexpr uint32_t BAUD = 460800;                 // decisione 1
 constexpr uint32_t PERIODO_MS = 10;               // 100 Hz
@@ -59,6 +60,7 @@ struct Quota {
   uint32_t istanteMs = 0;   // millis() dell'istante a cui si riferisce (arrivo − età)
   long etaMs = 0;
   int vista = 2;            // 0 trovato, 1 buco breve, 2 perso
+  float f = 0.0f;           // 0.3.4: quota passata dal filtro α-β, quella che vedono i controllori
 };
 
 // Guadagni iniziali dal progetto in simulazione (analisi/progetto_controllori.m, 5 novembre): PI della pressione
@@ -71,6 +73,7 @@ controllo::Prefiltro prefiltro{0.0f, 0.03f};
 constexpr float PREFILTRO_TAU_MAX_S = 10.0f;
 // 0.3.3: disturbo di prova sul servo (comando D), solo in HOLD; si ferma a ogni cambio di stato.
 controllo::Disturbo disturbo;
+controllo::AlfaBeta alfaBeta;                     // 0.3.4: spento (α = 1, β = 0) finché non arriva K,A
 constexpr long DISTURBO_MAX_DECIMI = 300;      // ±30°, circa ±900 Pa con la pendenza della 4.7
 constexpr long DISTURBO_MIN_MS = 100;
 constexpr long DISTURBO_MAX_MS = 10000;
@@ -197,8 +200,17 @@ void rigaQuota(const protocollo::Messaggio& m) {
   quota.ricevuta = true;
   quota.m = static_cast<float>(dmm) / 10000.0f;
   quota.etaMs = eta;
+  const uint32_t istantePrima = quota.istanteMs;
   quota.istanteMs = millis() - static_cast<uint32_t>(eta);
   quota.vista = static_cast<int>(vista);
+  // 0.3.4: il filtro α-β avanza solo sui fotogrammi in cui P1 è stato trovato; con un buco riparte da capo.
+  if (quota.vista == 0) {
+    const float dtS = static_cast<float>(static_cast<int32_t>(quota.istanteMs - istantePrima)) / 1000.0f;
+    quota.f = controllo::passo(alfaBeta, quota.m, dtS);
+  } else {
+    controllo::azzera(alfaBeta);
+    quota.f = quota.m;
+  }
 }
 
 void comandoServo(const protocollo::Messaggio& m) {
@@ -220,10 +232,10 @@ void comandoServo(const protocollo::Messaggio& m) {
 // Avvio degli anelli: l'integrale del PI parte dalla posizione attuale del servo, così il servo non salta.
 void avviaControllo() {
   controllo::azzera(pi, static_cast<float>(siringa::posizione()) / 10.0f);
-  controllo::azzera(pid, quota.m);
+  controllo::azzera(pid, quota.f);
   controllo::azzera(onOff);
-  controllo::azzera(prefiltro, quota.m);           // 0.3.2: il riferimento filtrato parte da dove è P1
-  controllo::azzera(unAnello, quota.m, static_cast<float>(siringa::posizione()) / 10.0f, ultima.pressionePa);
+  controllo::azzera(prefiltro, quota.f);           // 0.3.2: il riferimento filtrato parte da dove è P1
+  controllo::azzera(unAnello, quota.f, static_cast<float>(siringa::posizione()) / 10.0f, ultima.pressionePa);
   msErroreGrande = 0;
 }
 
@@ -328,7 +340,8 @@ void scegliEsterno(Esterno nuovo) {
 
 // K,P,kp,ki (°/Pa, °/(Pa·s)) · K,Z,kp,ki,kd,n (Pa/cm, Pa/(cm·s), Pa·s/cm, 1/s) · K,O,isteresi_mm,ampiezza_Pa
 // · K,E,p0_Pa · 0.3: K,U,kp,ki,kd,n (°/cm, °/(cm·s), °·s/cm, 1/s) · K,G,pa_per_grado · 0.3.1: K,S,stanza_Pa
-// · 0.3.2: K,F,tau_s (prefiltro del riferimento in HOLD, 0–10 s; 0 = spento).
+// · 0.3.2: K,F,tau_s (prefiltro del riferimento in HOLD, 0–10 s; 0 = spento)
+// · 0.3.4: K,A,alfa[,beta] (filtro α-β sulla quota, 0 < α ≤ 1, β ≤ 1; senza β, β = α²/(2 − α); K,A,1,0 = spento).
 // Pressioni assolute accettate fra 70 e 110 kPa: dal livello del mare a circa 3000 m (110 kPa è il fondo scala).
 // Z, O e U scelgono anche quale anello esterno usare in HOLD e TRACKING.
 void comandoGuadagni(const protocollo::Messaggio& m) {
@@ -357,6 +370,12 @@ void comandoGuadagni(const protocollo::Messaggio& m) {
   } else if (anello == 'S' && valori == 1 && v[0] >= PRESSIONE_MIN_PA && v[0] <= PRESSIONE_MAX_PA) {
     supervisore::impostaStanza(stanza, v[0]);
     Serial.printf("# stanza = %ld Pa (da K,S)\n", lroundf(stanza.pressionePa));
+  } else if (anello == 'A' && (valori == 1 || valori == 2) && v[0] > 0.0f && v[0] <= 1.0f &&
+             (valori == 1 || v[1] <= 1.0f)) {
+    alfaBeta.alfa = v[0];
+    alfaBeta.beta = valori == 2 ? v[1] : v[0] * v[0] / (2.0f - v[0]);  // Benedict–Bordner
+    controllo::azzera(alfaBeta);
+    Serial.printf("# filtro alfa-beta sulla quota: alfa = %.3f, beta = %.4f\n", alfaBeta.alfa, alfaBeta.beta);
   } else if (anello == 'F' && valori == 1 && v[0] <= PREFILTRO_TAU_MAX_S) {
     prefiltro.tau = v[0];
     Serial.printf("# prefiltro del riferimento: tau = %.2f s\n", prefiltro.tau);
@@ -454,28 +473,29 @@ void anelloEsterno(uint32_t tMs) {
   } else {
     controllo::azzera(prefiltro, quotaRif);
   }
-  const float errore = quota.m - rif;
+  const float errore = quota.f - rif;             // 0.3.4: i controllori vedono la quota filtrata
   const float pEquilibrio = p0 + RHO_G * rif;
   switch (esterno) {
     case Esterno::ON_OFF:
-      correzione = controllo::passo(onOff, rif, quota.m);
+      correzione = controllo::passo(onOff, rif, quota.f);
       pVoluta = pEquilibrio + correzione;
       rigaC(tMs, correzione, 0.0f, 0.0f);
       break;
     case Esterno::PID:
-      correzione = controllo::passo(pid, rif, quota.m);
+      correzione = controllo::passo(pid, rif, quota.f);
       pVoluta = pEquilibrio + correzione;
       rigaC(tMs, pid.kp * errore, pid.integrale, pid.derivata);
       break;
     case Esterno::UN_ANELLO: {
-      const float angolo = controllo::passo(unAnello, rif, quota.m, pEquilibrio);
+      const float angolo = controllo::passo(unAnello, rif, quota.f, pEquilibrio);
       siringa::vaiA(static_cast<int>(lroundf((angolo + controllo::valore(disturbo, tMs)) * 10.0f)));
       pVoluta = 0.0f;                             // nessuna pressione voluta: il servo lo comanda la quota
       rigaC(tMs, unAnello.pid.kp * errore, unAnello.pid.integrale, unAnello.pid.derivata);
       break;
     }
   }
-  msErroreGrande = supervisore::aggiornaErroreGrande(msErroreGrande, errore, PERIODO_MS * CICLI_ANELLO_ESTERNO,
+  // Il supervisore resta sulla quota vera, non filtrata: il filtro non deve ritardare il fail-safe.
+  msErroreGrande = supervisore::aggiornaErroreGrande(msErroreGrande, quota.m - rif, PERIODO_MS * CICLI_ANELLO_ESTERNO,
                                                      soglie);
 }
 

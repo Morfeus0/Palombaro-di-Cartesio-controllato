@@ -92,4 +92,22 @@ float valore(const Disturbo& d, uint32_t adessoMs) {
   return adessoMs - d.inizioMs < d.durataMs ? d.gradi : 0.0f;   // sottrazione senza segno: regge il giro di millis()
 }
 
+
+void azzera(AlfaBeta& ab) { ab.avviato = false; }
+
+float passo(AlfaBeta& ab, float zM, float dtS) {
+  constexpr float DT_MAX_S = 0.5f;  // oltre (telecamera ferma) la velocità vecchia non vale più: si riparte
+  if (!ab.avviato || dtS <= 0.0f || dtS > DT_MAX_S) {
+    ab.x = zM;
+    ab.v = 0.0f;
+    ab.avviato = true;
+    return ab.x;
+  }
+  const float previsione = ab.x + dtS * ab.v;
+  const float residuo = zM - previsione;
+  ab.x = previsione + ab.alfa * residuo;
+  ab.v += ab.beta / dtS * residuo;
+  return ab.x;
+}
+
 }  // namespace controllo

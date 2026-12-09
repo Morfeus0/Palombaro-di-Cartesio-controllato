@@ -23,3 +23,11 @@
 | 2026-12-07_campagna-onoff-quote-r1-tau2000ms_01.csv | 45,3 mm | non assestato / 179% | 5,4 s | — | 39,9 mm / 8,8 s | ❌ |
 | 2026-12-07_campagna-cascata-spinta-r1-tau2000ms_01.csv | 2,0 mm | — | — | — | — | ✅ |
 | 2026-12-07_campagna-pid-spinta-r1-tau2000ms_01.csv | 6,0 mm | — | — | — | 6,3 mm / 3,4 s | ❌ |
+| 2026-12-07_campagna-pid44-quote-r1-tau2000ms_01.csv | 2,5 mm | 4,7 s / 16% | — | — | 2,3 mm / 4,8 s | ✅ |
+| 2026-12-07_campagna-pid44-spinta-r1-tau2000ms_01.csv | 4,2 mm | — | non recuperato | — | 4,8 mm / 2,9 s | ❌ |
+| 2026-12-07_campagna-pid44-perdita-r1-tau2000ms_01.csv | 3,1 mm | — | — | — | 3,2 mm / 3,6 s | ✅ |
+| 2026-12-07_campagna-pid44-perdita-r1-tau2000ms_02.csv | 28,0 mm | — | non recuperato | — | 3,1 mm / 5,6 s | ❌ |
+| 2026-12-07_campagna-pid-perdita-r1-tau2000ms_01.csv | 3,0 mm | — | 2,7 s | — | 3,3 mm / 3,4 s | ✅ |
+| 2026-12-07_campagna-cascata-quote-r1-tau2000ms_01.csv | 2,0 mm | 8,0 s / 39% | — | — | — | ❌ |
+| 2026-12-07_campagna-pid-quote-r1-tau2000ms_01.csv | 3,6 mm | non assestato / 32% | — | — | 2,7 mm / 4,8 s | ❌ |
+| 2026-12-07_campagna-cascata-spinta-r1-tau2000ms_02.csv | — | — | — | — | — | — |

@@ -1,0 +1,175 @@
+% !TEX root = ../main.tex
+% Sezione «Supervisore a eventi discreti». Guida: docs/guida-report-accademico.md, § 2.
+% Fonti: relazione/06, firmware/src/palombaro/supervisore.*, principale.cpp, analisi/supervisore.py.
+% Il modello formale (analisi/supervisore.py) è allineato al firmware 0.3.4 dal 9 dicembre.
+\section{Supervisore a eventi discreti}
+\label{sec:supervisore}
+
+\subsection{Stati e condizioni di sicurezza}
+\label{sec:supervisore-stati}
+Sopra i due anelli, un supervisore a eventi discreti decide in quale modo di
+funzionamento si trova il banco. Gira nel microcontrollore a ogni ciclo di
+\SI{10}{ms} e non dipende dall'elaboratore: se questo si ferma, è la scheda a
+portare il sistema in sicurezza. Gli stati sono cinque: MANUALE, in cui il
+servo è comandato a mano; CALIBRAZIONE, una rampa di pressione che trova
+l'equilibrio $\hat p_0$ usato in \eqref{eq:anticipo}; HOLD, in cui la cascata
+tiene una quota fissa; TRACKING, in cui il riferimento segue un profilo
+prestabilito; SAFE, in cui il servo va in una posizione fissa che aumenta la
+pressione e porta il palombaro sul fondo, tranne in caso di sovrapressione,
+quando si ferma dove si trova.
+
+Negli stati automatici (CALIBRAZIONE, HOLD, TRACKING) si entra solo con il
+sensore funzionante, il servo attivo e una quota misurata da poco; in HOLD e
+TRACKING serve anche $\hat p_0$ noto. Da SAFE si esce solo verso MANUALE e solo
+con un comando dell'operatore: il banco non si rimette mai in moto da solo. Le
+cause che portano in SAFE sono riassunte in Tab.~\ref{tab:safe}; in MANUALE
+contano solo quelle che riguardano il sensore e la pressione. Le soglie di
+pressione sono riferite alla pressione della stanza misurata all'accensione,
+così che restino valide a qualunque quota
+(Sezione~\ref{sec:sistema-condizioni}).
+
+\begin{table}[!t]
+\centering
+\caption{Cause di ingresso in SAFE}
+\label{tab:safe}
+\footnotesize
+\begin{tabular}{@{}l p{0.52\columnwidth}@{}}
+\toprule
+Causa & Condizione \\
+\midrule
+Sensore guasto & nessuna lettura valida, oppure più di \SI{6}{kPa} sotto la stanza \\
+Sovrapressione & più di \SI{5}{kPa} sopra la stanza \\
+Elaboratore muto & nessun messaggio per \SI{2}{s} \\
+Telecamera muta & nessuna quota nuova per \SI{2,5}{s} \\
+Palombaro perso & non trovato nell'immagine \\
+Errore persistente & errore di quota oltre \SI{6}{cm} per più di \SI{5}{s} \\
+Calibrazione & equilibrio non trovato, o pressione di partenza troppo bassa \\
+Emergenza & comando dell'operatore \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tre descrizioni formali}
+\label{sec:supervisore-formale}
+Il supervisore è descritto in tre forme, ciascuna con uno scopo. Il
+diagramma funzionale sequenziale (SFC) è vicino all'implementazione e si legge
+come il codice; il suo diagramma degli stati è in Fig.~\ref{fig:stati}.
+L'automa fissa la logica degli stati in forma matematica. La rete di Petri vi
+aggiunge le condizioni come posti, così che le guardie diventino parte della
+struttura e le proprietà si possano verificare sul grafo di raggiungibilità
+(Sezione~\ref{sec:supervisore-proprieta}).
+
+L'automa è $G=(X,E,f,x_0)$, con $X$ i cinque stati e $x_0=$ MANUALE. Gli
+eventi $E$ sono di tre classi: comandi dell'operatore o dell'elaboratore,
+eventi interni (calibrazione riuscita o fallita, fine del profilo) e guasti. La
+funzione di transizione $f$ è parziale: un comando non previsto in uno stato
+viene rifiutato e lo stato non cambia.
+
+La rete di Petri ha un posto per ogni stato, con un solo gettone, e due posti
+complementari per ciascuna delle quattro condizioni lette dalle guardie:
+sensore funzionante o guasto, servo attivo o spento, quota fresca o vecchia,
+$\hat p_0$ noto o ignoto. Una condizione letta senza cambiarla è un arco in
+ingresso e uno in uscita sullo stesso posto. Quattro transizioni
+\emph{d'ambiente} (sensore perso o ritrovato, telecamera ferma o ripartita)
+rappresentano ciò che il supervisore non controlla. La marcatura iniziale è
+MANUALE, sensore funzionante, servo spento, quota vecchia e $\hat p_0$ ignoto.
+La rete completa, con 13 posti e 53 transizioni, è generata dallo stesso
+programma che ne verifica le proprietà ed è disponibile nel
+repository\footnote{\url{https://github.com/Morfeus0/Palombaro-di-Cartesio-controllato/blob/main/analisi/figure/rete_petri.svg}}.
+Le soglie temporali della Tab.~\ref{tab:safe} vi compaiono come eventi già
+accaduti: il modello descrive la logica, non la velocità di reazione.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, x=1mm, y=1mm,
+  stato/.style={draw, rounded corners=3pt, fill=gray!10, minimum height=7mm,
+                minimum width=18mm, align=center},
+  >={Stealth[length=1.8mm]}]
+\node[stato] (M) at (0,0) {MANUALE};
+\node[stato] (C) at (33,0) {CALIBRAZIONE};
+\node[stato] (H) at (33,-18) {HOLD};
+\node[stato] (T) at (60,-18) {TRACKING};
+\node[stato, minimum width=80mm, fill=gray!25] (S) at (30,-38) {SAFE \quad {\scriptsize (guasto o emergenza)}};
+\draw[->] (M) -- node[above] {comando} (C);
+\draw[->] (M) -- node[sloped, above, pos=0.35] {$\hat p_0$ noto} (H);
+\draw[->] (C) -- node[left] {$\hat p_0$ trovato} (H);
+\draw[->] (H) to[bend left=25] node[above] {profilo} (T);
+\draw[->] (T) to[bend left=25] node[below] {fine} (H);
+\draw[->] ([xshift=-3mm]M.south) -- ([xshift=-3mm]M.south |- S.north);
+\draw[->] ([xshift=3mm]M.south |- S.north) -- node[right, align=left, pos=0.45]
+  {operatore,\\ sensore ok} ([xshift=3mm]M.south);
+\draw[->] (H.south) -- (H.south |- S.north);
+\draw[->] (T.south) -- (T.south |- S.north);
+\draw[->] (C.east) -| ($(S.east)+(5,0)$) -- (S.east);
+\end{tikzpicture}
+\caption{Diagramma degli stati del supervisore. Verso SAFE si va da ogni stato
+per un guasto della Tab.~\ref{tab:safe} o per emergenza; da SAFE si esce solo
+verso MANUALE. Non sono disegnati i comandi che riportano a MANUALE e quelli
+fra stati automatici.}
+\label{fig:stati}
+\end{figure}
+
+\subsection{Proprietà verificate}
+\label{sec:supervisore-proprieta}
+Il grafo di raggiungibilità della rete, costruito a partire dalla marcatura
+iniziale, ha 48 marcature. Su di esso sono state verificate le sette proprietà
+della Tab.~\ref{tab:proprieta}. P1 viene per prima perché rende possibili le
+altre: una rete 1-limitata ha un grafo di raggiungibilità finito, che si può
+esplorare tutto. P7 ha una sfumatura voluta: nelle 8 marcature in cui il
+sistema è in SAFE con il sensore guasto, si torna a MANUALE solo dopo che il
+sensore ha ripreso a rispondere. Non è un blocco, perché le transizioni
+d'ambiente restano abilitate e P2 vale anche lì.
+
+La verifica non è a vuoto. Due test di mutazione modificano apposta il
+modello: un'uscita da SAFE verso HOLD fa fallire P4 e P5, e l'eliminazione
+della guardia su $\hat p_0$ fa fallire P5. Altri test controllano che le
+guardie del modello siano quelle del firmware usato e che il gioco dei
+gettoni sulla rete disegnata raggiunga le stesse marcature del modello
+verificato.
+
+Il modello ha due limiti. Non contiene il tempo, quindi garantisce che la
+reazione a un guasto sia quella giusta ma non che sia abbastanza rapida; la
+rapidità dipende dalle soglie della Tab.~\ref{tab:safe} e dal periodo di
+\SI{10}{ms} del supervisore. Inoltre è scritto a mano leggendo il codice e non
+estratto in modo automatico: le proprietà valgono per il firmware nella misura
+in cui il modello lo rispecchia, ed è per questo che la corrispondenza è
+controllata dai test.
+
+\begin{table}[!t]
+\centering
+\caption{Proprietà verificate sul grafo di raggiungibilità (48 marcature)}
+\label{tab:proprieta}
+\footnotesize
+\begin{tabular}{@{}l p{0.62\columnwidth} c@{}}
+\toprule
+ & Proprietà & Esito \\
+\midrule
+P1 & rete 1-limitata, con un solo stato marcato & sì \\
+P2 & nessun blocco: in ogni marcatura c'è una transizione abilitata & sì \\
+P3 & SAFE raggiungibile da ogni marcatura, in un passo dagli altri stati & sì \\
+P4 & da SAFE si esce solo verso MANUALE & sì \\
+P5 & stati automatici solo con servo attivo; HOLD e TRACKING solo con $\hat p_0$ noto & sì \\
+P6 & ogni stato è raggiungibile & sì \\
+P7 & da ogni marcatura si può tornare a MANUALE & sì \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Il fail-safe sul banco}
+\label{sec:supervisore-banco}
+Nella prova di accettazione del supervisore le cause della
+Tab.~\ref{tab:safe} sono state provocate una per una (palombaro perso,
+telecamera muta, elaboratore muto, errore persistente, emergenza): ogni volta il
+palombaro è andato sul fondo e si è ripartiti da MANUALE. La stessa prova ha
+rivelato un difetto che il modello formale non poteva trovare: entrando in
+SAFE, il servo veniva mandato alla posizione di sicurezza anche se non aveva
+mai ricevuto un comando, e all'accensione dell'alimentatore sarebbe scattato
+senza rampa. Il difetto riguardava l'azione associata allo stato, non la
+logica degli stati, ed è stato corretto con la regola descritta nella
+Sezione~\ref{sec:supervisore-stati}. Durante le prove successive il supervisore
+è intervenuto anche senza essere provocato, per un sensore che smetteva di
+rispondere, per il palombaro uscito dall'inquadratura e per un errore
+persistente dell'On-Off; in tutti i casi il palombaro è stato portato sul fondo
+senza danni \daroma{[conteggio aggiornato con la campagna di Roma]}.
+Sovrapressione e pressione di partenza troppo bassa sono state verificate solo
+nei test automatici del firmware, non provocate sul banco.

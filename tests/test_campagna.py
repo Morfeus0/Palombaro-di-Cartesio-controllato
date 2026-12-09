@@ -29,12 +29,25 @@ class Piano(unittest.TestCase):
     def test_prefiltro_mandato_sempre_e_nel_nome_solo_se_acceso(self):
         self.assertEqual(C.piano(["cascata"], ["gradino"], 1)[0].prefiltro, 2.0)   # decisa da Gabriele il 7 dic
         spento = C.piano(["cascata"], ["gradino"], 1, 0.0)[0]
-        self.assertEqual(C.comandi(spento)[-1], "K,F,0")            # un τ rimasto da prima non vale
+        self.assertEqual(C.comandi(spento)[-2], "K,F,0")            # un τ rimasto da prima non vale
         self.assertEqual(spento.nome, "campagna_cascata_gradino_r1")
         acceso = C.piano(["cascata"], ["gradino"], 1, 1.5)[0]
-        self.assertEqual(C.comandi(acceso), [*C.CONTROLLORI["cascata"], "K,F,1.5"])
+        self.assertEqual(C.comandi(acceso), [*C.CONTROLLORI["cascata"], "K,F,1.5", "K,A,1"])
         self.assertEqual(acceso.nome, "campagna_cascata_gradino_r1_tau1500ms")
+        prepara(C.comandi(acceso)[-2])                              # valido per comanda.py
+
+    def test_filtro_alfa_beta_spento_di_base_mandato_sempre(self):
+        spento = C.piano(["pid"], ["spinta"], 1)[0]
+        self.assertEqual(spento.alfa, 1.0)                          # 0.3.4: spento finché Gabriele non decide
+        self.assertEqual(C.comandi(spento)[-1], "K,A,1")            # un α rimasto da una prova prima non vale
+        self.assertNotIn("_a", spento.nome.split("_tau")[-1])
+        acceso = C.piano(["pid"], ["spinta"], 1, 2.0, 0.5)[0]
+        self.assertEqual(C.comandi(acceso)[-1], "K,A,0.5")
+        self.assertEqual(acceso.nome, "campagna_pid_spinta_r1_tau2000ms_a50")
         prepara(C.comandi(acceso)[-1])                              # valido per comanda.py
+        for alfa in (0.0, -0.2, 1.1):
+            with self.assertRaises(ValueError):
+                C.piano(["pid"], ["spinta"], 1, 2.0, alfa)
 
     def test_prefiltro_fuori_limiti(self):
         for tau in (-1.0, 11.0):
@@ -56,13 +69,16 @@ class Guadagni(unittest.TestCase):
         riga = next(r for r in C.CONTROLLORI[controllore] if r.startswith(comando + ","))
         return [float(x) for x in riga.split(",")[2:]]
 
-    def test_pid_su_un_anello_ha_lo_stesso_guadagno_d_anello_della_cascata(self):
+    def test_pid_su_un_anello_quello_prudente_del_7_dicembre(self):
+        # Gabriele, 7 dic: K,U più prudente (44°); integrale e derivata come K,Z / K,G, proporzionale più basso
         kz = self.valori("cascata", "K,Z")
         (kg,) = self.valori("pid", "K,G")
         ku = self.valori("pid", "K,U")
-        for z, u in zip(kz[:3], ku[:3]):
+        self.assertEqual(ku, [13.25, 0.394, 13.25, 10.0])
+        self.assertLess(ku[0], kz[0] / kg)
+        for z, u in zip(kz[1:3], ku[1:3]):
             self.assertAlmostEqual(u, z / kg, delta=0.01 * z / kg)
-        self.assertEqual(ku[3], kz[3])                     # stesso filtro della derivata
+        self.assertEqual(C.CONTROLLORI["pid44"], C.CONTROLLORI["pid"])
 
     def test_pi_della_pressione_del_5_dicembre(self):
         for controllore in ("cascata", "onoff"):

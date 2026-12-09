@@ -22,3 +22,11 @@ ora,prova,controllore,scenario,ripetizione,csv,partenza_assestata,safe
 16:08:01,campagna_onoff_quote_r1_tau2000ms,onoff,quote,1,2026-12-07_campagna-onoff-quote-r1-tau2000ms_01.csv,0,0
 16:13:10,campagna_cascata_spinta_r1_tau2000ms,cascata,spinta,1,2026-12-07_campagna-cascata-spinta-r1-tau2000ms_01.csv,1,0
 16:14:43,campagna_pid_spinta_r1_tau2000ms,pid,spinta,1,2026-12-07_campagna-pid-spinta-r1-tau2000ms_01.csv,1,0
+16:23:02,campagna_pid44_quote_r1_tau2000ms,pid44,quote,1,2026-12-07_campagna-pid44-quote-r1-tau2000ms_01.csv,1,0
+16:24:55,campagna_pid44_spinta_r1_tau2000ms,pid44,spinta,1,2026-12-07_campagna-pid44-spinta-r1-tau2000ms_01.csv,1,0
+16:26:50,campagna_pid44_perdita_r1_tau2000ms,pid44,perdita,1,2026-12-07_campagna-pid44-perdita-r1-tau2000ms_01.csv,1,0
+16:28:50,campagna_pid44_perdita_r1_tau2000ms,pid44,perdita,1,2026-12-07_campagna-pid44-perdita-r1-tau2000ms_02.csv,1,1
+16:34:03,campagna_pid_perdita_r1_tau2000ms,pid,perdita,1,2026-12-07_campagna-pid-perdita-r1-tau2000ms_01.csv,1,0
+16:47:26,campagna_cascata_quote_r1_tau2000ms,cascata,quote,1,2026-12-07_campagna-cascata-quote-r1-tau2000ms_01.csv,1,0
+16:50:11,campagna_pid_quote_r1_tau2000ms,pid,quote,1,2026-12-07_campagna-pid-quote-r1-tau2000ms_01.csv,1,0
+16:52:15,campagna_cascata_spinta_r1_tau2000ms,cascata,spinta,1,2026-12-07_campagna-cascata-spinta-r1-tau2000ms_02.csv,0,0

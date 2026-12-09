@@ -2,6 +2,8 @@
 
 Lavoro della sottofase 5.7, preparato il 19 novembre lontano dal banco. Il modello ricopia le regole del firmware 0.2 (`firmware/src/palombaro/principale.cpp`, `supervisore.cpp`); la verifica è in `analisi/supervisore.py`, con i test in `tests/test_supervisore_modello.py`.
 
+**Allineamento al firmware 0.3.4 (9 dicembre).** Il modello è stato confrontato riga per riga con il firmware caricato. `M,HOLD` e `M,CALIBRAZIONE` erano già modellati da ogni stato tranne SAFE (lo schema SFC qui sotto mostra solo le transizioni principali). Due guardie erano più strette del codice e sono state allargate: P da HOLD controlla solo la quota fresca, S in MANUALE non controlla il sensore. Le proprietà restano tutte verificate (48 marcature); tre test nuovi controllano che le guardie siano quelle del firmware. Ora il programma verifica di base il firmware 0.3.4 con TRACKING; `--senza-tracking` dà la logica della 0.2. Con `--disegno analisi/figure` scrive la rete di Petri completa (`rete_petri.dot`, `.svg`, `.pdf`: 13 posti, 53 transizioni, colori per tipo); un test controlla che il gioco dei gettoni su quella rete raggiunga esattamente le 48 marcature del modello.
+
 ## 6.1 SFC
 
 ```mermaid
@@ -31,7 +33,7 @@ flowchart TD
 
 ## 6.3 Proprietà verificate sul grafo di raggiungibilità
 
-| proprietà | firmware 0.2 | con TRACKING |
+| proprietà | firmware 0.2 | firmware 0.3.4, con TRACKING |
 |---|---|---|
 | P1 rete 1-limitata, un solo stato marcato | verificata (44 marcature) | verificata (48) |
 | P2 nessun blocco: in ogni marcatura c'è una transizione abilitata | verificata | verificata |

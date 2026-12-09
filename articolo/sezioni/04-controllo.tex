@@ -1,0 +1,84 @@
+% !TEX root = ../main.tex
+% Sezione «Progetto del controllo». Guida: docs/guida-report-accademico.md, § 2.
+% Fonti: relazione/05, analisi/guadagni-platania.md, analisi/margini_platania.m. Niente comandi seriali.
+% Si scrive fino a 4.B; 4.C-4.E dopo i dati ufficiali della campagna di Roma (Gabriele, 9 dic).
+\section{Progetto del controllo}
+\label{sec:controllo}
+
+\subsection{Architettura in cascata}
+\label{sec:controllo-architettura}
+Il controllo è diviso in due anelli, entrambi eseguiti dal microcontrollore
+(Fig.~\ref{fig:schema}). L'anello interno, ogni \SI{10}{ms}, è un PI che porta
+la pressione misurata al valore richiesto muovendo il servo. L'anello esterno,
+ogni \SI{30}{ms} e con la quota misurata dalla telecamera, sceglie quale
+pressione richiedere.
+
+La scelta della cascata segue dal modello. Tutto ciò che sta fra il servo e la
+pressione, cioè il cedimento delle pareti, l'asimmetria, il gioco e la perdita
+della Sezione~\ref{sec:modello-pneumatica}, ma anche una compressione della
+bottiglia dall'esterno, resta dentro l'anello veloce: il sensore lo rileva
+subito, prima che il palombaro si muova, e il termine integrale lo compensa.
+L'anello esterno vede così un impianto vicino a \eqref{eq:ghp}, invece
+dell'intera catena \eqref{eq:catena}. Un PID su un solo anello, che comanda il
+servo direttamente dalla quota, si accorge dello stesso disturbo soltanto dalla
+telecamera, quando il palombaro è già in moto: la Sezione~\ref{sec:risultati}
+mette alla prova questa differenza.
+
+L'anello esterno non parte da zero. La pressione richiesta è
+\begin{equation}
+p_\mathrm{rif} = \hat p_0 + \rho g\,h_\mathrm{rif} + \Delta p,
+\qquad |\Delta p| \le \SI{2}{kPa},
+\label{eq:anticipo}
+\end{equation}
+dove i primi due termini sono la retta di equilibrio \eqref{eq:equilibrio}
+calcolata alla quota voluta, con $\hat p_0$ stimato dalla procedura di
+calibrazione automatica (Sezione~\ref{sec:supervisore}). Questo anticipo fa
+quasi tutto il lavoro: la correzione $\Delta p$, prodotta dalla legge di
+controllo sull'errore di quota, deve solo stabilizzare il polo instabile e
+compensare l'errore di stima di $p_0$. Il limite su $\Delta p$ evita che un
+errore grande di quota porti la pressione lontano dall'equilibrio.
+
+\subsection{Anello interno della pressione}
+\label{sec:controllo-interno}
+Fra l'angolo del servo e la pressione non c'è un integratore: per la
+Sezione~\ref{sec:modello-pneumatica} il legame è un guadagno statico
+$K_vK_s$, con il ritardo e il limite di velocità del servo e un errore di
+guadagno lento dovuto a cedimento, asimmetria e gioco. Per un impianto di
+questo tipo la legge naturale è un PI,
+\begin{equation}
+\theta = \theta_0 + K_{p,p}\,e_p + K_{i,p}\!\int e_p\,\mathrm{d}t,
+\qquad e_p = p_\mathrm{rif}-p,
+\label{eq:pi}
+\end{equation}
+in cui il termine integrale annulla proprio l'errore di guadagno lento.
+
+Un primo progetto sul modello lineare
+($K_{p,p}=\SI{0,02}{\degree\per\pascal}$,
+$K_{i,p}=\SI{0,4}{\degree\per\pascal\per\second}$, \SI{78}{\degree} di
+margine di fase) ha dato sul banco sovraelongazioni del 38--\SI{70}{\percent}:
+l'integrale forte eccita il cedimento delle pareti, che il modello lineare non
+contiene. I guadagni sono stati quindi tarati sul banco, confrontando cinque
+coppie su gradini di \SI{\pm 391}{Pa} con il criterio di un assestamento sotto
+\SI{0,5}{s} in tutti i gradini. La coppia scelta,
+$K_{p,p}=\SI{0,03}{\degree\per\pascal}$ e
+$K_{i,p}=\SI{0,2}{\degree\per\pascal\per\second}$, ha
+\daroma{\SI{69}{\degree}} di margine di fase sul modello con il servo
+identificato e si assesta in \daroma{0,17--\SI{0,20}{s}} con il
+\daroma{5--\SI{9}{\percent}} di sovraelongazione.
+
+La banda dell'anello interno, circa \daroma{\SI{12}{rad/s}}, è circa
+\daroma{sette volte} quella dell'anello esterno: nel progetto di quest'ultimo
+(Sezione~\ref{sec:controllo-esterno}) l'anello interno chiuso si può
+sostituire con un primo ordine di costante di tempo \daroma{\SI{80}{ms}}.
+
+\subsection{Anello esterno della quota}
+\label{sec:controllo-esterno}
+\dascrivere{criterio di Routh ($K_p>\rho g$) e limiti col ritardo; progetto in frequenza, margini e margine di ritardo; eventuale figura della regione di stabilità. Dopo la campagna di Roma.}
+
+\subsection{Leggi di confronto e prefiltro}
+\label{sec:controllo-confronto}
+\dascrivere{PID su un anello con lo stesso guadagno d'anello, On-Off con isteresi e ampiezza, prefiltro del riferimento. Dopo la campagna di Roma.}
+
+\subsection{Discretizzazione e saturazioni}
+\label{sec:controllo-discreto}
+\dascrivere{Tustin per il derivativo filtrato, integrale a rettangoli, anti-windup, limiti del servo; tabella dei guadagni con le unità. Dopo la campagna di Roma.}

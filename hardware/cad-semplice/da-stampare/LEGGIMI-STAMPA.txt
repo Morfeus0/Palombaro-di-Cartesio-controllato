@@ -1,0 +1,39 @@
+PALOMBARO - SUPPORTO SERVO-SIRINGA SEMPLIFICATO (V2 SNELLA)
+FILE PRONTI PER LA STAMPA 3D
+
+6 file STL in MILLIMETRI, da importare a SCALA 100 %.
+Tutti i pezzi sono GIA' ORIENTATI per la stampa: NON vanno ruotati.
+TUTTI E 6 I PEZZI STANNO SU UN UNICO PIATTO CIRCOLARE DA 200 mm (circa 112 g totali di PLA).
+
+ELENCO PEZZI (1 copia ciascuno; facoltativa 1 copia di riserva per braccio/biella/clip):
+  01-blocco-servo.stl         76,8 x 60,0 x 32,0 mm   (~21 g PLA)  - base servo
+  02-blocco-siringa.stl      113,8 x 73,0 x 59,5 mm   (~60 g PLA)  - culla siringa + fessura flangia
+  03-dima-allineamento.stl   112,5 x 28,3 x  8,5 mm   (~ 5 g PLA)  - dima rimovibile (stampata capovolta)
+  04-braccio.stl              67,0 x 18,0 x  6,5 mm   (~ 5 g PLA)  - braccio con spallamento integrato
+  05-biella.stl              104,0 x 12,0 x  5,0 mm   (~ 7 g PLA)  - biella rigida
+  06-clip-stantuffo.stl       28,5 x 35,0 x 39,0 mm   (~14 g PLA)  - clip disco stantuffo
+
+Raggio massimo singolo pezzo: 61,4 mm (ampiamente entro il piatto Ø200 mm).
+Volume/peso stimato totale: ~112 g di PLA (~125 g con brim e spurghi).
+
+IMPOSTAZIONI DI STAMPA CONSIGLIATE:
+  - Materiale: PLA basic
+  - Ugello: 0,4 mm | Altezza strato: 0,2 mm
+  - SUPPORTI: NESSUNO (tutti e 6 i pezzi sono verificati senza isole sospese)
+  - Per i 2 blocchi e la dima (01, 02, 03):
+      3 pareti, 5 strati pieni sopra/sotto, riempimento 20 %
+  - Per i 3 pezzi della trasmissione (04, 05, 06):
+      4 pareti, 5 strati pieni sopra/sotto, riempimento 40 %
+      (se stampati tutti sullo stesso piatto, va benissimo un profilo unico:
+       3-4 pareti e riempimento 25-30 % su tutto il piatto!)
+  - Brim: 4-5 mm consigliato solo su 02-blocco-siringa e 05-biella (facoltativo sugli altri).
+
+VERIFICHE RAPIDE NELLO SLICER:
+  - 02-blocco-siringa: ha due piccoli ponti da 8 mm sotto le selle (tunnel passafascetta)
+    e una scanalatura verticale da 2,4 mm per la flangia: devono restare vuoti (niente supporti).
+  - 03-dima-allineamento: poggia piatta con la barra sul piatto e i 2 pioli quadrati verso l'alto.
+  - 06-clip-stantuffo: poggia sul piatto con l'apertura del disco verso il basso; i due fianchi
+    toccano il piatto dal primo strato e sotto l'orecchia del perno ci sono due mensole a 45 gradi.
+  - I fori da 2,6 mm (pilastrini servo, perni su braccio e clip, viti retro clip) sono
+    volutamente stretti perché le viti M3x16 vi si filettano da sole: NON allargarli.
+  - I due fori da 3,3 mm sulla biella sono pronti per scorrere sul gambo M3 senza trapano.

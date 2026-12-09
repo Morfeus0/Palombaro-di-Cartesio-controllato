@@ -44,3 +44,14 @@ dati/2026-12-07/2026-12-07_bridge.log
 
 # Scene delle anteprime del supporto del telefono: le rigenera esporta-telefono.cjs
 hardware/supporto-telefono/da-stampare/scena-*.json
+
+# Articolo LaTeX (file intermedi; il PDF resta versionato)
+articolo/*.aux
+articolo/*.log
+articolo/*.out
+articolo/*.bbl
+articolo/*.blg
+articolo/*.fls
+articolo/*.fdb_latexmk
+articolo/*.synctex.gz
+articolo/sezioni/*.aux

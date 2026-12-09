@@ -95,4 +95,20 @@ void avvia(Disturbo& d, float gradi, uint32_t adessoMs, uint32_t durataMs);
 void ferma(Disturbo& d);
 float valore(const Disturbo& d, uint32_t adessoMs);  // gradi da sommare adesso: 0 fuori dalla finestra
 
+
+// Filtro α-β sulla quota della telecamera (0.3.4, sottofase 5.3; provato offline in pc/filtro_ab.py). A ogni fotogramma
+// nuovo, con T il tempo dal fotogramma precedente: x⁻ = x + T·v; r = z − x⁻; x = x⁻ + α·r; v = v + (β/T)·r.
+// Toglie al PID i «buchi» di qualche millimetro della quota (3 mm × 475 Pa/cm ≈ 140 Pa di proporzionale, molto di più
+// sul derivativo) al prezzo di un po' di ritardo. α = 1, β = 0: filtro spento, x = z, identico alla 0.3.3.
+struct AlfaBeta {
+  float alfa = 1.0f;
+  float beta = 0.0f;
+  float x = 0.0f;          // m, quota filtrata
+  float v = 0.0f;          // m/s, velocità stimata
+  bool avviato = false;
+};
+
+void azzera(AlfaBeta& ab);                          // il prossimo fotogramma riparte da capo: x = z, v = 0
+float passo(AlfaBeta& ab, float zM, float dtS);     // quota filtrata [m]
+
 }  // namespace controllo

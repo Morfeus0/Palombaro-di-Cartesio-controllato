@@ -1,0 +1,232 @@
+% !TEX root = ../main.tex
+% Sezione «Il sistema sperimentale». Guida: docs/guida-report-accademico.md, § 2.
+% Fonti: relazione/02, relazione/03 (§ 3.2-3.3), hardware/*.md, hardware/cad-base/README.md.
+% In arancione (\daroma) i valori misurati a 750 m da rimisurare a Roma prima della campagna.
+% Budget: circa 1,25 pagine, figure comprese. Solo la configurazione finale
+% (supporto stampato, limiti 26-156, centro 91): niente date, luoghi, versioni.
+\section{Il sistema sperimentale}
+\label{sec:sistema}
+
+\subsection{Panoramica}
+\label{sec:sistema-panoramica}
+Il sistema studiato è un diavoletto di Cartesio, nel seguito \emph{palombaro}:
+un piccolo corpo cavo e zavorrato che trattiene una bolla d'aria e si trova in
+una bottiglia chiusa, piena d'acqua tranne un volume d'aria sotto il tappo. Un
+aumento della pressione di quest'aria comprime la bolla, riduce la spinta di
+Archimede e fa scendere il palombaro; una diminuzione lo fa salire. L'equilibrio
+a mezz'acqua è instabile: uno spostamento verso il basso aumenta la pressione
+idrostatica sulla bolla, che si comprime ulteriormente, e viceversa
+(Sezione~\ref{sec:modello}). La quota può quindi essere mantenuta solo in
+retroazione.
+
+La catena di misura e di attuazione è riportata in Fig.~\ref{fig:schema}. Una
+telecamera riprende la bottiglia; un elaboratore stima dalle immagini la quota
+del palombaro e la invia a un microcontrollore, che esegue due anelli di
+controllo in cascata: quello esterno, sulla quota, ogni \SI{30}{ms}, e quello
+interno, sulla pressione misurata da un sensore nel tappo, ogni \SI{10}{ms}.
+L'anello interno comanda un servomotore che muove lo stantuffo di una siringa
+collegata alla bottiglia. Il banco è mostrato in Fig.~\ref{fig:banco}; le
+Sezioni~\ref{sec:sistema-pneumatica}--\ref{sec:sistema-condizioni} ne
+descrivono gli elementi.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blocco/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt},
+  freccia/.style={-{Stealth[length=2mm]}, semithick},
+  etichetta/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  % Riga in alto: misura ed elaborazione
+  \node[blocco, minimum width=15mm] (cam) {Telecamera\\\SI{60}{fps}};
+  \node[blocco, minimum width=17mm, right=11mm of cam] (pc) {Elaboratore\\stima di $h$};
+  \node[blocco, minimum width=27mm, right=6mm of pc, fill=gray!12] (mcu)
+    {Microcontrollore\\anello di $h$: \SI{30}{ms}\\anello di $p$: \SI{10}{ms}};
+  % Riga in basso: impianto
+  \node[blocco, minimum width=15mm, below=12mm of cam] (pal) {Palombaro};
+  \node[blocco, minimum width=15mm, right=5mm of pal] (bot) {Bottiglia\\(aria)};
+  \node[blocco, minimum width=13mm, right=5mm of bot] (sir) {Siringa};
+  \node[blocco, minimum width=13mm, right=5mm of sir] (ser) {Servo};
+  % Collegamenti
+  \draw[freccia] (cam) -- node[etichetta, above=1pt]{immagini} (pc);
+  \draw[freccia] (pc) -- node[etichetta, above=1pt]{$h$} (mcu);
+  \draw[freccia] (mcu.south -| ser) -- node[etichetta, right=1pt]{$\theta$} (ser);
+  \draw[freccia] (ser) -- (sir);
+  \draw[freccia] (sir) -- node[etichetta, below=2pt]{$V_\mathrm{sir}$} (bot);
+  \draw[freccia] (bot) -- node[etichetta, below=2pt]{$p$} (pal);
+  \draw[freccia, dashed] (pal) -- node[etichetta, left=1pt]{quota} (cam);
+  \draw[freccia] (bot.north) -- ++(0,4.5mm) -| node[etichetta, pos=0.25]{$p$ (sensore)}
+    ($(mcu.south west)!0.25!(mcu.south east)$);
+\end{tikzpicture}
+\caption{Schema a blocchi del sistema. L'elaboratore stima la quota $h$ del
+palombaro dalle immagini; il microcontrollore esegue l'anello esterno sulla
+quota e quello interno sulla pressione $p$ dell'aria nella bottiglia, e comanda
+l'angolo $\theta$ del servomotore, che sposta il volume $V_\mathrm{sir}$ della siringa.}
+\label{fig:schema}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\fbox{\parbox[c][35mm][c]{0.9\columnwidth}{\centering
+\dascrivere{foto frontale del banco, da scattare durante la campagna finale;
+etichette su bottiglia, palombaro, siringa, servo, sensore e telecamera.}}}
+\caption{Il banco sperimentale.}
+\label{fig:banco}
+\end{figure}
+
+\subsection{Circuito pneumatico e palombaro}
+\label{sec:sistema-pneumatica}
+La bottiglia, in PET da \SI{1,5}{L}, è riempita d'acqua fino alla spalla e
+chiusa da un tappo che ospita il sensore di pressione, sigillato con resina
+epossidica. Una siringa da \SI{20}{ml} è collegata al tappo con un unico tubo di
+\SI{4}{mm} di diametro interno e \SI{65}{cm} di lunghezza. Il circuito trattiene
+il \daroma{\SI{98,9}{\percent}} della sovrapressione dopo \SI{10}{min}: la perdita è
+trascurabile sulla durata di una prova.
+
+Le pareti della bottiglia non sono rigide. Sotto pressione si deformano, e il
+guadagno tra volume spostato e pressione risulta molto inferiore a quello di un
+recipiente rigido con lo stesso volume d'aria, come se il circuito contenesse
+fra 210 e \SI{235}{ml} d'aria in più. Dopo ogni spostamento dello stantuffo la
+pressione cala ancora del 10--\SI{13}{\percent} per il cedimento viscoelastico
+delle pareti, che inoltre cedono più facilmente quando la pressione interna
+scende sotto quella esterna. Questi effetti rendono non lineare il circuito e
+sono quantificati nella Sezione~\ref{sec:modello}.
+
+Il palombaro è ricavato da una pipetta da \SI{3}{ml} accorciata a circa
+\SI{6}{cm}, zavorrata con filo di rame da \SI{0,8}{mm} e munita in cima di un
+marcatore rosso per la telecamera; contiene una bolla d'aria di circa
+\SI{2}{ml}. La sua sensibilità è elevata: una variazione di \SI{1}{kPa} cambia
+la spinta di circa \SI{0,2}{mN}, il peso di \SI{0,02}{g}, meno di una goccia
+d'acqua; la regolazione fine si ottiene quindi accorciando la zavorra.
+
+Quando la punta del palombaro emerge, la tensione superficiale lo trattiene con
+una forza fino a circa \SI{3}{mN}, superiore a quella che la siringa può
+compensare. Per ridurla si depongono sulla punta e sul pelo dell'acqua alcune
+gocce di una soluzione di acqua e detersivo per piatti; il controllo deve
+comunque impedire che il palombaro raggiunga la superficie. Infine, la pressione
+atmosferica, la temperatura (circa \SI{0,5}{kPa} per \si{\celsius}) e la lenta
+dissoluzione dell'aria della bolla nell'acqua spostano la pressione di
+equilibrio di 1--\SI{2}{kPa} da un giorno all'altro. Per questo la taratura è
+riferita alla pressione ambiente e il sistema ricalibra il punto di lavoro a
+ogni avvio (Sezioni~\ref{sec:sistema-condizioni} e~\ref{sec:supervisore}).
+
+\subsection{Attuatore}
+\label{sec:sistema-attuatore}
+Lo stantuffo della siringa è mosso da un servomotore commerciale MG996R
+attraverso un manovellismo: un braccio di \SI{35}{mm} sull'albero del servo e una
+biella rigida di \SI{90,15}{mm} con perni a vite, collegata allo stantuffo da una
+pinza che ne abbraccia il disco senza gioco (Tab.~\ref{tab:attuatore}). Servo e
+siringa sono fissati a un supporto stampato in 3D che li vincola nei due versi
+di carico: il servo è appeso per le alette e la siringa poggia su due selle a V,
+con la flangia stretta da una testata. Il supporto è stato progettato in CAD
+parametrico, con una verifica automatica delle interferenze fra tutti i pezzi
+lungo l'intera corsa.
+
+Il gioco a ogni inversione del moto è di circa \SI{2,3}{\degree}, pari a circa
+\daroma{\SI{80}{Pa}}. Una prima trasmissione, con un braccio prolungato per incollaggio e
+un'asticella di filo d'acciaio, ne presentava circa \SI{22}{\degree}, dieci
+volte di più: è la ragione principale del supporto stampato.
+
+Il servo ruota di circa l'\SI{85}{\percent} dell'angolo comandato. I comandi
+utili vanno da \SI{26}{\degree} a \SI{156}{\degree}, con il centro meccanico a
+\SI{91}{\degree}, e spostano lo stantuffo di \SI{58}{mm}, pari a circa
+\SI{16,6}{ml}; a circuito chiuso questa corsa produce un'escursione di pressione
+di \daroma{\SI{3,62}{kPa}}. La relazione fra comando e pressione non è lineare: la
+pendenza media è di \daroma{\SI{30,2}{\pascal\per\degree}}, ma vale
+\daroma{34--\SI{40}{\pascal\per\degree}} al centro della corsa e solo
+\daroma{7--\SI{20}{\pascal\per\degree}} agli estremi, per la geometria del manovellismo e
+la cedevolezza delle pareti. La dinamica del servo, identificata nella
+Sezione~\ref{sec:modello}, si riassume in un ritardo di \SI{0,06}{s} e in una
+velocità massima di \SI{80}{\degree\per\second}.
+
+\begin{table}[!t]
+\caption{Caratteristiche dell'attuatore}
+\label{tab:attuatore}
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Grandezza & Valore \\
+\midrule
+Braccio del servo & \SI{35}{mm} \\
+Biella & \SI{90,15}{mm} \\
+Comando: centro / limiti & \SI{91}{\degree} / 26--\SI{156}{\degree} \\
+Corsa dello stantuffo & \SI{58}{mm} ($\approx$\,\SI{16,6}{ml}) \\
+Escursione di pressione & \daroma{\SI{3,62}{kPa}} \\
+Pendenza pressione/comando (media) & \daroma{\SI{30,2}{\pascal\per\degree}} \\
+Gioco all'inversione & \SI{2,3}{\degree} ($\approx$\,\daroma{\SI{80}{Pa}}) \\
+Ritardo del servo & \SI{0,06}{s} \\
+Velocità massima del servo & \SI{80}{\degree\per\second} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sensori}
+\label{sec:sistema-sensori}
+La pressione dell'aria sopra l'acqua è misurata da un sensore barometrico
+BMP280 montato nel tappo, collegato al microcontrollore in I\textsuperscript{2}C
+e letto 100 volte al secondo con sovracampionamento doppio. A pressione costante
+il rumore è di \SI{2,5}{Pa} (deviazione standard), pari a circa \SI{0,25}{mm}
+di quota equivalente (Sezione~\ref{sec:modello}). Il firmware scarta le letture
+fisicamente impossibili e riconfigura il sensore se questo si riavvia
+(Sezione~\ref{sec:supervisore}).
+
+La quota è misurata da uno smartphone iPhone 15 Pro usato come webcam
+dell'elaboratore, che riprende la bottiglia a $1920\times1080$ pixel e circa
+\SI{60}{fps}; il dispositivo può scendere a \SI{30}{fps}, condizione che il
+programma segnala all'avvio. In ogni fotogramma, entro la regione della colonna
+d'acqua, si selezionano i pixel rossi del marcatore nello spazio colore HSV e si
+prende il baricentro della regione connessa più estesa. Sono scartate le regioni
+troppo piccole o troppo grandi e gli spostamenti incompatibili con la dinamica
+del palombaro; le perdite fino a \SI{0,25}{s} sono coperte con l'ultima
+posizione valida. L'elaborazione richiede circa \SI{1,3}{ms} per fotogramma.
+
+La bottiglia si comporta come una lente con ingrandimento variabile lungo la
+verticale: \SI{2}{cm} di quota corrispondono a un numero di pixel compreso fra 46
+e 106. La conversione da pixel a millimetri usa una tabella ricavata una sola
+volta riprendendo un'asta graduata immersa nella bottiglia; a ogni sessione si
+stimano soltanto lo zero e la scala, dalla posizione e dall'altezza apparente
+del marcatore fermo sul fondo, così che la telecamera possa essere
+riposizionata. In corrispondenza delle costole della bottiglia il baricentro del
+marcatore salta di 35--47 pixel da un fotogramma all'altro: è un rumore di
+misura che motiva il filtro descritto nella Sezione~\ref{sec:controllo}.
+
+Le prestazioni dei due sensori sono riassunte in Tab.~\ref{tab:sensori}. Il
+ritardo della telecamera, misurato riprendendo lo schermo dell'elaboratore che
+lampeggia in istanti noti, è il principale limite dell'anello della quota
+(Sezione~\ref{sec:temporeale}).
+
+\begin{table}[!t]
+\caption{Caratteristiche dei sensori}
+\label{tab:sensori}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Pressione & Quota \\
+\midrule
+Frequenza & \SI{100}{Hz} & $\approx$\,\SI{60}{Hz} \\
+Rumore a riposo & \SI{2,5}{Pa} & \SI{0,32}{mm} \\
+Errore massimo & --- & \SI{1,3}{mm} (12 quote note) \\
+Ritardo mediano & $\leq$\,\SI{10}{ms} & \SI{156}{ms} \\
+Ritardo minimo--massimo & --- & 138--\SI{266}{ms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Elettronica e condizioni operative}
+\label{sec:sistema-condizioni}
+Il microcontrollore è un ESP32 su scheda di sviluppo, collegato all'elaboratore
+con un cavo USB che lo alimenta e trasporta la comunicazione seriale. Il
+servomotore ha un alimentatore separato da \SI{5}{V} e \SI{3}{A}, con un
+condensatore da \SI{1000}{\micro\farad} e la massa in comune con il
+microcontrollore, così che gli assorbimenti del servo non provochino cadute di
+tensione sulla logica.
+
+Poiché l'equilibrio del palombaro dipende dalla pressione assoluta, tutte le
+soglie del sistema sono definite rispetto alla pressione ambiente, misurata a
+ogni avvio: il limite di sicurezza in sovrapressione è posto \SI{5}{kPa} sopra
+di essa, il palombaro è tarato in modo da staccarsi dal fondo circa
+0,6--\SI{0,75}{kPa} sotto di essa, e da questi valori si ricava l'angolo del
+servo a cui chiudere il circuito (Sezioni~\ref{sec:supervisore}
+e~\ref{sec:protocollo}). Lo sviluppo si è svolto a circa \SI{750}{m} di
+altitudine, con una pressione ambiente di \SI{93,7}{kPa}; le prove riportate
+nella Sezione~\ref{sec:risultati} sono state eseguite con lo stesso banco, senza
+modifiche, a una pressione ambiente di \daroma{[valore misurato a Roma]}.

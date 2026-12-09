@@ -1,6 +1,6 @@
 # MEMORIA del progetto: Palombaro di Cartesio controllato
 
-> **Ultimo aggiornamento: lunedì 7 dicembre 2026, sera** (M5 dichiarata, firmware 0.3.3, On-Off sistemato).
+> **Ultimo aggiornamento: mercoledì 9 dicembre 2026** (articolo: sezioni 2, 3, 4.A–4.B e 6 scritte, 7 divisa; supervisore allineato al firmware 0.3.4).
 >
 > **Per Claude, a ogni nuova chat:** leggi **solo questo file** per ripartire. Non rileggere diario, piano, relazione o guide per intero: aprili **solo** se il compito lo richiede, e solo la sezione indicata nella «Mappa» (§ 8). Alla fine di ogni lavoro **aggiorna questo file** seguendo le regole del § 9.
 
@@ -28,6 +28,7 @@
 9. **Aggiornare solo i `.md`**, mai rigenerare i PDF se non richiesto.
 10. **MATLAB:** `matlab -batch` con uscita su file, **mai** in una pipe (`| tail` si blocca).
 11. **Bollettino serale:** quando Gabriele manda il diario della sera si aggiorna **solo** `landing/progresso-dati.js` (pagina Avanzamento); la procedura è nel commento in cima a quel file.
+12. **Articolo LaTeX (8 dic): lo compila Gabriele** in VS Code (cartella `articolo/`, file principale `main.tex`); Claude modifica solo i `.tex` e **non compila mai, nemmeno in copie di prova** (risparmio di token): se c'è un errore lo dice Gabriele.
 
 ## 3. Stato attuale
 
@@ -62,6 +63,9 @@
 ## 4. Prossimi passi (in ordine)
 
 1. **7 dic, fatto:** F5 al banco con la cascata e il PID su un anello (diario del 7 dic): RMS, onda (5.4), 5.5, gradino ✅ con il prefiltro τ = 2 s (0.3.2), colpetti col guanto (P1 entro ±3 mm), **5.2 con il disturbo dal firmware** (0.3.3, `spinta`: cascata 1,4 mm, PID su un anello 13 mm e oscillazione), **On-Off sistemato** (ricalibrazione prima di ogni prova e centro p0 + 250 Pa: 120 s senza SAFE). M5 dichiarata.
+1b. **7 dic sera, in corso (Claude):** firmware **0.3.4 caricata alle 16:42** (filtro α-β sulla quota, `K,A,<α>`, spento di base; campagna `--alfa`, 59 test firmware, 242 Python). Confronto al banco lanciato (cascata e pid, `quote` e `spinta`, α = 1 poi 0,5: CSV `…_a50`): da leggere con `pc/metriche.py` e far decidere a Gabriele. **5.6 fatta al computer:** `pc/tempo_reale.py` (età quota 3 ms mediana, 7 cicli in ritardo in tutto il 7 dic, calcolo medio 1,98 ms = 20 % di carico) e `analisi/tempo_reale.m`/`.txt` (PM cascata 40,7° col ritardo tipico 174 ms, 39,1° a 190; un anello 46,4°; margine di ritardo circa 400 ms; il filtro α = 0,5 toglie solo 0,1°). Da scrivere nella relazione e nel diario; restano campagna 6.1, 6.2, demo 6.6, commit di fine giornata.
+1b2. **Articolo, prossima sessione:** proporre il contenuto di 7.A (scenari), 7.B (ripetizioni, ordine, condizioni iniziali), 7.C (metriche e criteri, con tabella); poi sezione 5 (tempo reale, numeri del 7 dic in arancione) e introduzione con bibliografia verificata. 4.C–4.E, 8–10 e abstract dopo la campagna di Roma.
+1c. **A Roma, prima della campagna: seguire `docs/misure-roma.md`** (circa 1,5 h: stanza e temperatura, ritaratura di P1 e H, `pc/scala_pressione.py`, gradini di pressione per il servo, 12 fughe con `pc/anello_aperto.py`, latenza facoltativa). `pc/anello_aperto.py` già aggiornato (8 dic: limiti 26–156, `--pa-grado`, `--chiusura`, arresto in SAFE; 242 test Python). Poi Claude rifà identificazione, modello, gemello e margini con i dati di Roma e sostituisce i valori arancioni (`\daroma{…}`) nell'articolo. Se la pendenza cambia molto da 30,2 Pa/°, aggiornare `K,G`.
 2. Ad ogni avvio della scheda: `K,P,0.03,0.2` e `K,Z,475,11.9,400,10`, poi CALIBRAZIONE (con il circuito chiuso all'avvio: `K,S,<stanza>` e P1 sul fondo con `S,1460` prima). Chiudere il tubo A toccando **solo il tubo**. Colonna della telecamera larga quanto tutta la bottiglia più un dito per lato.
 3. **Prima della campagna:** il PID su un anello oscilla (6,3 mm, 3,4 s dopo la spinta): provare `K,U,13.25,0.394,13.25,10` (44°) su `quote` e `spinta`, poi decide Gabriele quali guadagni mettere in `pc/campagna.py`.
 4. Filo rosso 3V3 del sensore (spiegato il 7 dic): niente nastro che lega i quattro fili separati; un nastro sulla **guaina** a circa 10 cm dalla breadboard e uno **solo sul filo rosso**, sul tavolo a 2–3 cm dal suo foro (colonna 30 riga a), con una curva morbida in mezzo. Poi prova toccando tre punti con la dashboard accesa per capire da che parte si stacca.
@@ -72,16 +76,17 @@
 ## 5. Questioni aperte (da chiedere a Gabriele a una pausa del montaggio; decide lui)
 
 1. **5.3 filtro α-β:** α = 0,5 → rumore sulla velocità 5 volte più basso, 50 ms di ritardo. Dove eseguirlo (proposta: ESP32, a ogni fotogramma) e se metterlo nel firmware 0.3.
-2. **5.7:** rileggere insieme le sette proprietà del supervisore (relazione cap. 6) e decidere se è chiusa.
-3. **5.4–5.5:** TRACKING nel firmware (stati e comando P) e prova del pannello «Controllo» della dashboard al banco.
-4. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
-5. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
-6. Le pause di `pc/telecamera.py` (carico).
-7. **Supporto fisso per l'iPhone** (idea di Gabriele, 5 dic, ci pensa da lunedì 7): stampato su misura (base larga con biadesivo, sede a U con dente) o treppiedino comprato; distanza 50–80 cm, lente a metà colonna. Servono stampante sì/no, altezza, distanza, spessore con la cover.
+2. **5.4–5.5:** TRACKING nel firmware (stati e comando P) e prova del pannello «Controllo» della dashboard al banco.
+3. **4.2:** `PRESSIONE` e `PARTENZA_BASSA` provate solo sul Mac: bastano?
+4. P1: conservazione sospeso nel vasetto; una goccia in meno (è pesante); zero del righello con P1 inclinato.
+5. Le pause di `pc/telecamera.py` (carico).
+6. **Supporto fisso per l'iPhone** (idea di Gabriele, 5 dic, ci pensa da lunedì 7): stampato su misura (base larga con biadesivo, sede a U con dente) o treppiedino comprato; distanza 50–80 cm, lente a metà colonna. Servono stampante sì/no, altezza, distanza, spessore con la cover.
 
-8. **Osservazione (6 dic):** nei dati della 4.5 del 5 dic la quota ha «buchi» rettangolari di circa 4 mm (73–90 s del PID) a cui il controllore reagisce: da guardare se l'RMS della campagna si avvicina a 5 mm.
-9. **Da decidere (6 dic): video** — strada A (solo ffmpeg, basta per il «fatto quando») o B (produzione HyperFrames dell'11 nov, con voce). E se la campagna debba registrare da sola il video di ogni prova: oggi il pulsante «Registra» della telecamera **chiude il CSV della prova in corso** (il ponte tiene un solo esperimento); proposta prudente: no, riprese dopo la campagna.
-10. **PID su un anello vicino all'instabilità (7 dic):** oscilla già prima del disturbo (±3 mm, servo fra 92° e 124°) e dopo la spinta resta a 6,3 mm / 3,4 s. Strada: il K,U più prudente (44° di margine); da provare al banco e decidere.
+7. **Osservazione (6 dic):** nei dati della 4.5 del 5 dic la quota ha «buchi» rettangolari di circa 4 mm (73–90 s del PID) a cui il controllore reagisce: da guardare se l'RMS della campagna si avvicina a 5 mm.
+8. **Da decidere (6 dic): video** — strada A (solo ffmpeg, basta per il «fatto quando») o B (produzione HyperFrames dell'11 nov, con voce). E se la campagna debba registrare da sola il video di ogni prova: oggi il pulsante «Registra» della telecamera **chiude il CSV della prova in corso** (il ponte tiene un solo esperimento); proposta prudente: no, riprese dopo la campagna.
+9. **PID su un anello vicino all'instabilità (7 dic):** oscilla già prima del disturbo (±3 mm, servo fra 92° e 124°) e dopo la spinta resta a 6,3 mm / 3,4 s. Strada: il K,U più prudente (44° di margine); da provare al banco e decidere.
+
+10. **Articolo accademico (8 dic):** guida in `docs/guida-report-accademico.md` (IMRaD, indice per il palombaro, stile, cosa sì / cosa no). **Lingua: italiano** (abstract e parole chiave anche in inglese). **Formato: LaTeX IEEE**, scheletro in `articolo/` (IEEEtran installata l'8 dic, `latexmk -pdf main.tex` compila senza avvisi; 2 pagine di segnaposto in rosso). **Massimo 10–12 pagine in tutto**, una sottosezione alla volta con proposta approvata prima. **Sezione 2 scritta tutta (2.A–2.E)**; **sezione 3 scritta tutta (3.A–3.F)**; **sezione 4 divisa in 4.A–4.E, scritte 4.A e 4.B** (4.A cascata e anticipo sull'equilibrio; 4.B PI della pressione: progetto sul modello fallito al banco per il cedimento, taratura 0,03 / 0,2, separazione delle bande); si scrive fino a 4.B, poi 4.C–4.E dopo i dati della campagna di Roma; **sezione 7 divisa in 7.A–7.C** (segnaposto, contenuto da proporre); **sezione 6 scritta tutta (6.A–6.D)** (6.D fail-safe al banco: cause provocate, difetto del servo in SAFE trovato solo al banco, interventi non voluti, conteggio in arancione da Roma; 6.C Tab. VI delle sette proprietà, mutazioni, limiti; 6.A stati, guardie, Tab. V delle cause di SAFE; 6.B SFC/automa/Petri, Fig. 5 diagramma degli stati in TikZ, link in nota al disegno completo `analisi/figure/rete_petri.svg`, generato da `analisi/supervisore.py --disegno analisi/figure`: 13 posti, 53 transizioni; il repository è privato, il link funziona solo se lo si rende pubblico); `analisi/supervisore.py` allineato al firmware 0.3.4 il 9 dic (guardie di P e S come nel codice; P1–P7 verificate, 48 marcature; 247 test Python) (3.B con la derivazione in quattro passi e la forma di stato; 3.C con il cedimento delle pareti come modello del primo ordine, α 0,10–0,13, collegato al termine integrale della sezione 4; 3.D con retta di equilibrio, rigidezza negativa, polo instabile λ 0,33, sensibilità e validità del modello lineare; 3.E con fughe, soluzione esatta, valle piatta lungo β, servo e Fig. 3 segnaposto; 3.F con Tab. IV dei blocchi del gemello e Fig. 4 in TikZ, l'esportazione Simulink in `articolo/figure/gemello_simulink.pdf` come alternativa) (Tab. III dei parametri con provenienza; impostazione a scatola grigia); in arancione i valori di Platania da rimisurare a Roma. Fatte e approvate **2.A** (con lo schema a blocchi in TikZ); foto del banco (Fig. 2) da scattare durante la campagna finale; **costo del banco omesso**; **modello matematico in evidenza** (corso di Modellistica e simulazione): **2,25 pagine**, le altre sezioni restano come previsto; se alla fine si sfora, si accorcia. Scritte e approvate anche **2.B, 2.C (Tab. I) e 2.D (Tab. II, iPhone 15 Pro nominato, mezza riga sui 30 fps)**; il filo rosso del sensore va nei limiti della discussione. Da decidere: dove pubblicarlo; i Metodi si possono scrivere già ora dalla `relazione/`.
 
 Quando una questione è decisa: toglierla da qui e scriverla nel registro delle decisioni (§ 7).
 
@@ -99,6 +104,14 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 
 ## 7. Registro delle decisioni (le più recenti in cima, una riga ciascuna, massimo 15)
 
+- **9 dic** — **5.7 chiusa** (Gabriele): approvate le sette proprietà del supervisore (P1–P7, 48 marcature, modello allineato al firmware 0.3.4) nella sezione 6.C dell'articolo.
+- **9 dic** — articolo, sezione 4: si scrive fino a 4.B; 4.C–4.E (Routh, margini, leggi di confronto, guadagni) dopo i dati ufficiali della campagna di Roma (Gabriele).
+- **8 dic** — modello coerente con la campagna (Gabriele): a Roma si rifanno taratura, scala, servo e fughe prima della campagna (`docs/misure-roma.md`).
+- **8 dic** — **campagna finale a Roma** (Gabriele, in viaggio l'8 dic): tutti i valori dei test e della campagna nell'articolo vengono da Roma.
+- **8 dic** — articolo: costo del banco omesso; modello matematico in evidenza (Modellistica e simulazione); lo compila Gabriele in VS Code (Gabriele).
+- **8 dic** — articolo di **massimo 10–12 pagine in tutto** (Gabriele), introduzione, bibliografia e appendici comprese; si scrive **una sottosezione alla volta**, con il contenuto proposto e approvato prima di scriverlo.
+- **8 dic** — articolo in **LaTeX con la classe IEEE** (Gabriele), in `articolo/`.
+- **8 dic** — articolo accademico **in italiano** (Gabriele), con titolo, abstract e parole chiave anche in inglese.
 - **7 dic** — **M5 dichiarata** (Gabriele).
 - **7 dic** — 5.2 con il disturbo dal firmware, strada A (Gabriele): firmware 0.3.3, scenario `spinta` al posto di `schiaccia`.
 - **7 dic** — On-Off: ricalibrazione prima di ogni prova e centro a p0 + 250 Pa (provato: 120 s senza SAFE); niente più prove della F5 senza On-Off.
@@ -106,14 +119,6 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 - **7 dic** — On-Off della campagna a **±1000 Pa** (Gabriele): l'unica ampiezza che stacca P1 dal fondo con la quota a 10 cm (servono 978 Pa); ciclo di circa ±4,5 cm.
 - **5 dic** — **M4 dichiarata** (Gabriele): 4.5 superata con PID e PD col supporto stampato; i 60 fps si sistemano un'altra volta.
 - **5 dic** — 4.4 superata con il PI 0,03 / 0,2 (tutti e sei i gradini sotto 0,5 s).
-- **5 dic** — limiti del servo allargati a 26–156 (Gabriele), provati senza urti; SAFE resta a 146.
-- **5 dic** — croce rimessa in fase rimontandola con il servo fermo a 91 (scartata la ricerca di un centro nuovo: avrebbe cambiato limiti e SAFE).
-- **5 dic** — banco a Platania (93,7 kPa); il progetto deve funzionare a qualsiasi quota: limiti del firmware relativi alla stanza (0.3.1), taratura di P1 relativa.
-- **5 dic** — Gabriele vuole chiudere il progetto in giornata, esclusi relazione e presentazione: piano agile in `docs/piano-chiusura-5-dicembre.md`.
-- **4 dic** — croce in fase con il centro meccanico a comando 91 (non 86).
-- **2 dic** — misure della siringa sbagliate: pinza ridisegnata (T04); base siringa confermata.
-- **30 nov** — servo di riserva e siringa nuova definitivi; banco vecchio montato fino al passo 11.
-- **24 nov** — perni con sole M3×20 e dadi normali; tutto in stampa da `hardware/cad-base/da-stampare definitivo/`.
 
 ## 8. Mappa: dove trovare cosa (aprire solo la sezione che serve)
 
@@ -137,6 +142,7 @@ Quando una questione è decisa: toglierla da qui e scriverla nel registro delle 
 | Presentazione, video finale, checklist di consegna | `docs/presentazione/README.md` · `docs/video-finale.md` · `docs/checklist-consegna.md` |
 | Sito e bollettino | `landing/` (`progresso-dati.js` per il bollettino serale) · test con `node --test tests/` |
 | Hardware, taratura, collegamenti | `hardware/*.md` |
+| Articolo accademico (struttura, stile, cosa sì / no) | `docs/guida-report-accademico.md` · sorgenti LaTeX in `articolo/` · misure da rifare a Roma: `docs/misure-roma.md` |
 
 I vecchi `docs/prompt-ripresa-*.md` sono superati da questo file: non servono più per ripartire.
 

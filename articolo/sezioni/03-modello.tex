@@ -1,0 +1,387 @@
+% !TEX root = ../main.tex
+% Sezione «Modello del sistema». Guida: docs/guida-report-accademico.md, § 2.
+% In evidenza per il corso di Modellistica e simulazione: budget 2,25 pagine.
+% Fonti: relazione/04, analisi/modello.m, analisi/parametri.md, analisi/identificazione.m,
+% analisi/crea_gemello.m, analisi/verifica_gemello.m, analisi/guadagni-platania.md.
+% Impostazione: modello a scatola grigia (struttura dai principi primi, parametri incerti dai dati).
+\section{Modello del sistema}
+\label{sec:modello}
+
+\subsection{Grandezze e ipotesi}
+\label{sec:modello-ipotesi}
+Il modello segue un'impostazione a scatola grigia: la struttura delle equazioni
+discende dai principi primi (idrostatica, legge dei gas, equilibrio delle
+forze), mentre i parametri che non si possono misurare direttamente sono
+ricavati dai dati (Sezione~\ref{sec:modello-identificazione}). Il sistema è
+descritto a parametri concentrati dalla quota $h$ del palombaro, misurata dalla
+sua posizione sul fondo e positiva verso l'alto, dalla pressione assoluta $p$
+dell'aria nella bottiglia e dall'angolo $\theta$ del servo, che sposta il volume
+$V_\mathrm{sir}$ della siringa. Le ipotesi sono:
+\begin{enumerate}
+\item acqua incomprimibile, aria e acqua alla stessa temperatura;
+\item trasformazioni isoterme della bolla, perché le variazioni di pressione sono
+lente rispetto allo scambio di calore con l'acqua circostante;
+\item palombaro rigido, con moto solo verticale;
+\item azione dell'acqua descritta da una massa aggiunta, pari alla frazione
+$c_\mathrm{a}$ della massa del palombaro, e da un attrito viscoso lineare,
+adeguato alle velocità di pochi centimetri al secondo;
+\item tensione superficiale trascurabile lontano dalla superficie;
+\item pressione dell'aria indipendente dal moto del palombaro, perché la bolla è
+piccola rispetto al volume d'aria efficace del circuito;
+\item quantità d'aria nella bolla costante per la durata di una prova: la sua
+lenta dissoluzione produce la deriva giornaliera dell'equilibrio, compensata
+dalla ricalibrazione.
+\end{enumerate}
+Simboli e parametri, con la loro provenienza, sono riassunti in
+Tab.~\ref{tab:parametri}.
+
+\begin{table}[!t]
+\caption{Simboli e parametri del modello}
+\label{tab:parametri}
+\centering
+\footnotesize
+\begin{tabular}{@{}l p{3.3cm} l c@{}}
+\toprule
+Simbolo & Significato & Valore & Origine \\
+\midrule
+$\rho$ & densità dell'acqua & \daroma{\SI{997,6}{kg/m^3}} & N \\
+$g$ & accelerazione di gravità & \SI{9,81}{m/s^2} & N \\
+$H$ & profondità della bolla con il palombaro sul fondo & \daroma{\SI{0,20}{m}} & M \\
+$V_\mathrm{b}$ & volume della bolla all'equilibrio & \daroma{\SI{2,1}{ml}} & S \\
+$V_\mathrm{m}$ & volume dei materiali del palombaro & \daroma{\SI{1,0}{ml}} & S \\
+$m$ & massa del palombaro con l'acqua interna & \daroma{\SI{3,09}{g}} & E \\
+$p_\mathrm{b}^{*}$ & pressione nella bolla all'equilibrio & \daroma{\SI{103,60}{kPa}} & M \\
+$c_\mathrm{a}$ & coefficiente di massa aggiunta & \num{0,5} & S \\
+$c$ & coefficiente di attrito viscoso & \daroma{\SI{4,4e-3}{N.s/m}} & I \\
+$\lambda$ & polo instabile & \daroma{\SI{0,326}{rad/s}} & I \\
+$V_\mathrm{eff}$ & volume d'aria efficace del circuito & \daroma{\SI{640}{ml}} & I \\
+$T_\theta$, $\dot\theta_\mathrm{max}$ & ritardo e velocità massima del servo & \daroma{\SI{0,06}{s}}, \daroma{\SI{80}{\degree/s}} & I \\
+$T_\mathrm{d}$ & ritardo della telecamera & \daroma{\SI{0,156}{s}} & M \\
+\bottomrule
+\multicolumn{4}{@{}p{0.95\columnwidth}@{}}{\scriptsize N: noto; M: misurato;
+S: stimato; E: dalla condizione di equilibrio; I: identificato dai dati.}
+\end{tabular}
+\end{table}
+
+\subsection{Modello non lineare del palombaro}
+\label{sec:modello-palombaro}
+Il modello si ricava in quattro passi.
+
+\emph{1) Pressione sulla bolla.} Con il palombaro alla quota $h$, la bolla si
+trova a una profondità $H-h$ sotto il pelo dell'acqua. Per la legge di Stevino
+la sua pressione è quella dell'aria più quella della colonna d'acqua
+sovrastante:
+\begin{equation}
+p_\mathrm{b} = p + \rho g\,(H-h).
+\label{eq:pascal}
+\end{equation}
+
+\emph{2) Volume della bolla.} Per le ipotesi 2 e 7 la bolla segue la legge di
+Boyle a temperatura costante: il prodotto $p_\mathrm{b}V$ non cambia e si può
+valutare all'equilibrio, dove vale $p_\mathrm{b}^{*}V_\mathrm{b}$. Con
+\eqref{eq:pascal} si ottiene
+\begin{equation}
+V(h,p) = \frac{p_\mathrm{b}^{*}\,V_\mathrm{b}}{p + \rho g\,(H-h)} .
+\label{eq:boyle}
+\end{equation}
+
+\emph{3) Equilibrio delle forze.} Lungo la verticale, positiva verso l'alto,
+agiscono la spinta di Archimede sul volume spostato, $\rho g\,(V_\mathrm{m}+V)$,
+il peso $mg$ e l'attrito $-c\dot h$. Accelerando, il palombaro trascina anche
+l'acqua circostante, di cui tiene conto la massa aggiunta $c_\mathrm{a}m$. La
+seconda legge di Newton dà
+\begin{equation}
+m\,(1+c_\mathrm{a})\,\ddot h = \rho g\,\bigl[V_\mathrm{m} + V(h,p)\bigr] - mg - c\,\dot h .
+\label{eq:newton}
+\end{equation}
+
+\emph{4) Forma di stato.} Con lo stato $\mathbf{x}=[h,\ \dot h]^{\mathsf T}$ e
+l'ingresso $p$, sostituendo \eqref{eq:boyle} in \eqref{eq:newton}:
+\begin{equation}
+\begin{aligned}
+\dot x_1 &= x_2,\\
+\dot x_2 &= \frac{1}{m\,(1+c_\mathrm{a})}\left[\rho g\left(V_\mathrm{m}
++ \frac{p_\mathrm{b}^{*}V_\mathrm{b}}{p+\rho g\,(H-x_1)}\right) - mg - c\,x_2\right].
+\end{aligned}
+\label{eq:stato}
+\end{equation}
+
+Il sistema è non lineare del secondo ordine, e la non linearità viene solo
+dalla bolla, l'unico elemento cedevole del palombaro. Per l'ipotesi 6 la
+pressione $p$ entra come ingresso esterno, imposto dal circuito pneumatico
+(Sezione~\ref{sec:modello-pneumatica}). Il modello vale per $0<h<h_\mathrm{max}$:
+il fondo e la superficie sono vincoli, trattati nel gemello digitale come
+arresti (Sezione~\ref{sec:modello-gemello}).
+
+\subsection{Circuito pneumatico e attuatore}
+\label{sec:modello-pneumatica}
+\emph{Aria del circuito.} Il circuito contiene una quantità d'aria fissa. La
+cedevolezza delle pareti si rappresenta con un volume efficace
+$V_\mathrm{eff}$, maggiore di quello geometrico, per cui
+\begin{equation}
+p\,\bigl(V_\mathrm{eff} - V_\mathrm{sir}\bigr) = \text{costante}.
+\label{eq:circuito}
+\end{equation}
+Linearizzando intorno alla pressione di lavoro $\bar p$, con
+$V_\mathrm{sir}\ll V_\mathrm{eff}$,
+\begin{equation}
+\delta p = K_v\,\delta V_\mathrm{sir}, \qquad K_v = \frac{\bar p}{V_\mathrm{eff}} .
+\label{eq:kv}
+\end{equation}
+Il guadagno è proporzionale alla pressione assoluta: a parità di circuito
+cresce del 7--\SI{8}{\percent} passando da \SI{93,7}{kPa} a circa
+\SI{101}{kPa} (Sezione~\ref{sec:sistema-condizioni}). La perdita verso
+l'ambiente riporta la pressione verso quella esterna con una costante di tempo
+di molte ore e aggiunge a \eqref{eq:kv} un fattore $\tau s/(\tau s+1)$,
+unitario sui tempi del controllo.
+
+\emph{Cedimento delle pareti.} Il volume efficace non è costante. Dopo ogni
+spostamento dello stantuffo la pressione cala di un ulteriore
+10--\SI{13}{\percent} nell'arco di alcuni secondi, perché le pareti continuano
+a deformarsi (comportamento viscoelastico). L'effetto non è secondario: per
+mantenere una pressione richiesta l'attuatore deve spostare dall'11 al
+\SI{15}{\percent} di volume in più di quanto preveda \eqref{eq:kv}. Una
+descrizione del primo ordine è
+\begin{equation}
+\delta P(s) = K_v\left(1 - \frac{\alpha}{\tau_\mathrm{c}s + 1}\right)\delta V_\mathrm{sir}(s),
+\label{eq:cedimento}
+\end{equation}
+con $\alpha\approx 0{,}10$--$0{,}13$ e $\tau_\mathrm{c}$ di alcuni secondi: il
+guadagno istantaneo è $K_v$, quello statico $(1-\alpha)K_v$. Le pareti cedono
+inoltre più facilmente in depressione, per cui il guadagno dipende anche dal
+verso del moto.
+
+\emph{Servo e trasmissione.} Il servo è descritto da un ritardo $T_\theta$
+seguito da un limite di velocità $\dot\theta_\mathrm{max}$, con un gioco di
+\SI{2,3}{\degree} a ogni inversione. Il manovellismo converte l'angolo in volume
+con una pendenza $K_s(\theta)=\mathrm{d}V_\mathrm{sir}/\mathrm{d}\theta$,
+massima al centro della corsa. Linearizzando al centro,
+$\delta p = K_v K_s\,\delta\theta$, dove il prodotto $K_vK_s$ corrisponde alla
+pendenza misurata riportata in Tab.~\ref{tab:attuatore}.
+
+Cedimento, asimmetria e gioco restano fuori dal modello lineare: producono un
+errore di guadagno lento e dipendente dalla storia del moto, che l'anello
+interno compensa con il termine integrale (Sezione~\ref{sec:controllo}).
+
+\subsection{Equilibrio e linearizzazione}
+\label{sec:modello-linearizzazione}
+\emph{Equilibrio.} Con $\dot h=\ddot h=0$, l'equazione \eqref{eq:newton}
+impone che la spinta pareggi il peso, cioè che la bolla abbia il volume
+$V_\mathrm{b}$; per \eqref{eq:boyle} ciò accade quando
+$p_\mathrm{b}=p_\mathrm{b}^{*}$, a qualunque quota. Da \eqref{eq:pascal}:
+\begin{equation}
+p_\mathrm{eq}(h) = p_\mathrm{b}^{*} - \rho g\,(H-h).
+\label{eq:equilibrio}
+\end{equation}
+La pressione di equilibrio è una retta della quota con pendenza
+$\rho g\approx\SI{0,098}{\kilo\pascal\per\centi\metre}$, indipendente dal
+palombaro: le sue caratteristiche fissano solo l'intercetta
+$p_\mathrm{b}^{*}$, che è l'unico numero spostato dalla deriva giornaliera e
+ritrovato dalla ricalibrazione. Sul banco la pendenza misurata è
+\daroma{\SI{0,098 \pm 0,010}{\kilo\pascal\per\centi\metre}}
+(Sezione~\ref{sec:risultati}).
+
+\emph{Linearizzazione.} Posto $m_\mathrm{eff}=m\,(1+c_\mathrm{a})$ e
+sviluppando \eqref{eq:newton} al primo ordine intorno a un punto di equilibrio,
+\begin{equation}
+\begin{gathered}
+m_\mathrm{eff}\,\delta\ddot h + c\,\delta\dot h - k\,\delta h = -b_p\,\delta p,\\
+k = \frac{(\rho g)^2 V_\mathrm{b}}{p_\mathrm{b}^{*}},\qquad
+b_p = \frac{\rho g\,V_\mathrm{b}}{p_\mathrm{b}^{*}} .
+\end{gathered}
+\label{eq:lineare}
+\end{equation}
+Il coefficiente $k$ è positivo, cioè una rigidezza negativa: se il palombaro
+sale, l'acqua sopra la bolla diminuisce, la bolla si espande, la spinta cresce
+e il palombaro sale ancora. Il rapporto $k/b_p=\rho g$ coincide con la pendenza
+della retta \eqref{eq:equilibrio}.
+
+\emph{Funzione di trasferimento.} Dalla pressione alla quota,
+\begin{equation}
+G_{hp}(s) = \frac{\delta H(s)}{\delta P(s)} = \frac{-\,b_p}{m_\mathrm{eff}\,s^2 + c\,s - k},
+\label{eq:ghp}
+\end{equation}
+con due poli reali di segno opposto. Il polo instabile è
+\begin{equation}
+\lambda = \frac{-c + \sqrt{c^2 + 4\,m_\mathrm{eff}\,k}}{2\,m_\mathrm{eff}} ,
+\label{eq:lambda}
+\end{equation}
+pari a \daroma{\SI{0,33}{rad/s}} con i parametri di Tab.~\ref{tab:parametri}:
+un errore di quota raddoppia in circa \daroma{\SI{2,1}{s}}. Al variare di
+$c_\mathrm{a}$ fra 0,2 e 1 e di $c$ fra 0 e
+\SI{8e-3}{\newton\second\per\metre}, $\lambda$ va da 0,21 a
+\SI{0,72}{rad/s} e dipende più dall'attrito che dalla massa aggiunta: per questo
+è stimato dai dati (Sezione~\ref{sec:modello-identificazione}).
+
+\emph{Catena completa e validità.} Dall'angolo del servo alla quota misurata,
+\begin{equation}
+G_{h\theta}(s) = G_{hp}(s)\,K_vK_s\,e^{-(T_\theta+T_\mathrm{d})\,s},
+\label{eq:catena}
+\end{equation}
+dove $T_\mathrm{d}$ è il ritardo della telecamera. Fra il fondo e la superficie
+la bolla cambia volume solo del \SI{2}{\percent}: il modello lineare segue
+quello non lineare entro pochi millimetri su tutta la colonna, e un unico
+controllore lineare può servire tutte le quote.
+
+\subsection{Identificazione dei parametri}
+\label{sec:modello-identificazione}
+\emph{Dati.} Il polo instabile è stimato da \daroma{12} fughe in anello
+aperto: \daroma{8} verso l'alto, con il palombaro fermo sul fondo, e
+\daroma{4} verso il basso, partendo dalla superficie. In ogni prova un programma
+porta la pressione poco oltre la soglia di distacco e la tiene costante, mentre
+la telecamera registra la quota; ogni campione è riportato all'istante vero
+della scena togliendo l'età del dato e il ritardo $T_\mathrm{d}$.
+
+\emph{Metodo.} Con $p=p_i$ costante, la soluzione di \eqref{eq:lineare} è
+esatta:
+\begin{equation}
+h(t) = \frac{p_i-p_0}{\rho g} + A_i\,e^{\lambda t} + B_i\,e^{-(\lambda+\beta)t},
+\label{eq:fuga}
+\end{equation}
+dove $\beta=c/m_\mathrm{eff}$, $\lambda$ e $-(\lambda+\beta)$ sono le radici di
+$s^2+\beta s-k/m_\mathrm{eff}$ e $p_0=p_\mathrm{eq}(0)$. Il primo termine non è
+libero: è la quota di equilibrio \eqref{eq:equilibrio} per la pressione
+misurata, con $p_0$ unico per tutte le prove. Fissati $\lambda$ e $\beta$, le
+$A_i$, $B_i$ e $p_0$ si ottengono da un solo sistema lineare ai minimi
+quadrati; resta una ricerca in due dimensioni, su una griglia con
+$\beta\ge 0$ poi rifinita. Due strade più dirette sono state scartate:
+simulare il sistema instabile con la pressione misurata diverge per pochi
+pascal di errore sull'equilibrio, e lasciare libera la quota di equilibrio di
+ogni prova dà un attrito negativo, privo di significato fisico.
+
+\emph{Risultati e identificabilità.} Si ottiene
+$\lambda=\daroma{\SI{0,326}{rad/s}}$, compatibile con i dati fra
+\daroma{0,29} e \daroma{\SI{0,36}{rad/s}}, con $R^2$ fra \daroma{0,981} e
+\daroma{0,999} (Fig.~\ref{fig:fughe}). Il costo ha però una valle piatta
+lungo $\beta$: le fughe fissano la rapidità con cui il palombaro si allontana,
+ma non quanto di essa dipenda dalla rigidezza $k$ e quanto dall'attrito.
+L'attrito $c$ di Tab.~\ref{tab:parametri} è quindi ricavato combinando
+$\lambda$ con il valore di $k/m_\mathrm{eff}$ del modello. Per il controllo
+basta $\lambda$; separare massa aggiunta e attrito richiederebbe prove di
+altro tipo.
+
+\emph{Servo.} Con gradini di pressione di \SI{\pm 391}{Pa} in anello chiuso,
+un modello del servo con ritardo puro di \daroma{\SI{0,06}{s}} e velocità
+massima di \daroma{\SI{80}{\degree\per\second}} riproduce la pressione
+misurata con un errore quadratico medio di \daroma{\SI{26}{Pa}}; il solo
+ritardo, senza limite di velocità, dava \daroma{\SI{61}{Pa}} e una
+sovraelongazione del \daroma{\SI{30}{\percent}} che sul banco non c'è.
+
+\begin{figure}[!t]
+\centering
+\fbox{\parbox[c][40mm][c]{0.9\columnwidth}{\centering
+\dascrivere{fughe misurate (punti) e soluzione identificata
+\eqref{eq:fuga} (linea) per tre prove rappresentative, due verso l'alto e una
+verso il basso; dati di Roma.}}}
+\caption{Identificazione del polo instabile dalle fughe in anello aperto.}
+\label{fig:fughe}
+\end{figure}
+
+\subsection{Gemello digitale e validazione}
+\label{sec:modello-gemello}
+\emph{Struttura.} Il gemello digitale è un modello Simulink generato da uno
+script, con i blocchi di Tab.~\ref{tab:gemello} collegati come in
+Fig.~\ref{fig:gemello}. Il palombaro usa le equazioni non lineari
+\eqref{eq:stato} con i fermi sul fondo e in superficie; aria, servo e sensori
+riprendono la Sezione~\ref{sec:modello-pneumatica} e le Tab.~\ref{tab:attuatore}
+e~\ref{tab:sensori}. Due commutatori scelgono da dove vengono il comando del
+servo (i controllori o un segnale registrato) e la pressione (il circuito o una
+pressione misurata), così che lo stesso modello serva a provare i controllori e
+a confrontarsi con le prove del banco.
+
+\emph{Integrazione.} Il modello è ibrido: le parti continue sono integrate con
+ode45 e passo massimo di \SI{5}{ms}, metà del periodo più breve, per non
+saltare le variazioni rapide del servo e dei fermi; i controllori sono
+discreti, con i periodi di \SI{10}{ms} e \SI{30}{ms} del firmware.
+
+\emph{Validazione.} Con la pressione misurata, il gemello rifà le fughe della
+Sezione~\ref{sec:modello-identificazione} con $R^2$ fra \daroma{0,83} e
+\daroma{0,99}; il confronto parte \daroma{\SI{3}{cm}} sopra il fondo, perché un
+sistema instabile simulato senza retroazione amplifica un errore iniziale di
+circa \daroma{5 volte in \SI{5}{s}}. Con i comandi del servo registrati, la
+pressione simulata segue quella misurata con $R^2=\daroma{0,89}$; in
+depressione quella vera scende fino a \daroma{\SI{0,4}{kPa}} più in basso, per
+il cedimento delle pareti \eqref{eq:cedimento}, che il gemello non contiene.
+
+\emph{Limiti e uso.} Sull'anello della pressione il gemello è prudente: si
+assesta in \daroma{\SI{0,31}{s}} con il \daroma{15--\SI{18}{\percent}} di
+sovraelongazione, contro \daroma{0,17--\SI{0,20}{s}} e
+\daroma{5--\SI{9}{\percent}} sul banco. Sull'anello della quota è ottimista:
+non riproduce l'oscillazione lenta del banco (\daroma{\SI{4}{mm}},
+\daroma{\SI{8}{s}}) e dà un errore quadratico medio a regime di
+\daroma{\SI{0,7}{mm}} contro \daroma{\SI{2,5}{mm}}. Mancano il menisco in
+superficie, l'adesione al fondo e gli scalini della quota misurata vicino al
+fondo. Il gemello serve quindi a confrontare i controllori fra loro, non a
+prevedere i valori assoluti della campagna: per questo la
+Sezione~\ref{sec:risultati} riporta sempre gemello e banco insieme.
+
+\begin{table}[!t]
+\centering
+\caption{Blocchi del gemello digitale}
+\label{tab:gemello}
+\footnotesize
+\begin{tabular}{@{}l p{0.66\columnwidth}@{}}
+\toprule
+Blocco & Contenuto e parametri \\
+\midrule
+Servo & comando a passi di \SI{1}{\degree}, rampa del firmware
+\SI{200}{\degree\per\second}, ritardo \daroma{\SI{0,06}{s}}, velocità massima
+\daroma{\SI{80}{\degree\per\second}}, gioco \daroma{\SI{2,3}{\degree}}, limiti
+26--\SI{156}{\degree} \\
+Siringa e aria & Boyle su $V_\mathrm{eff}=\daroma{\SI{640}{ml}}$,
+$K_s=\SI{0,16}{ml\per\degree}$, perdita con costante di tempo di
+\daroma{\SI{90}{min}}, disturbo in volume \\
+Palombaro & equazioni \eqref{eq:stato}, fermi sul fondo e in superficie,
+$\lambda$ e $p_0$ da \eqref{eq:fuga} \\
+Sensore di pressione & \SI{100}{Hz}, rumore \SI{2,5}{Pa}, risoluzione
+\SI{1}{Pa} \\
+Telecamera & 60 o \SI{30}{fps}, ritardo \daroma{\SI{156}{ms}}, rumore
+\SI{0,32}{mm} \\
+Controllori & discreti a \SI{10}{ms} e \SI{30}{ms}: cascata, PID su un anello
+oppure On-Off \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  blocco/.style={draw, rounded corners=2pt, align=center, minimum height=8mm,
+                 minimum width=12mm, inner sep=2pt},
+  discreto/.style={blocco, fill=gray!15},
+  sel/.style={circle, draw, inner sep=1.4pt},
+  freccia/.style={-{Stealth[length=1.8mm]}},
+  >={Stealth[length=1.8mm]}]
+\node[blocco] (servo) {Servo};
+\node[sel, left=5mm of servo] (selu) {};
+\node[blocco, right=7mm of servo] (sir) {Siringa\\e aria};
+\node[sel, right=7mm of sir] (selp) {};
+\coordinate[right=3mm of selp] (b);
+\node[blocco, right=10mm of b] (pal) {Palom-\\baro};
+\node[discreto, below=6mm of b] (sens) {Sensore\\di $p$};
+\node[discreto, below=6mm of pal] (cam) {Tele-\\camera};
+\path (selu.west) -- coordinate[midway] (mezzo) (pal.east);
+\node[discreto, text width=62mm, anchor=north] (ctrl) at ($(mezzo |- cam.south) + (0,-7mm)$)
+  {Controllori discreti: cascata (quota ogni \SI{30}{ms}, pressione ogni
+   \SI{10}{ms}), PID su un anello oppure On-Off};
+\draw[freccia] (selu) -- (servo);
+\draw[freccia] (servo) -- node[above] {$\theta$} (sir);
+\draw[freccia] (sir) -- node[above] {$p$} (selp);
+\draw (selp) -- (b);
+\draw[freccia] (b) -- (pal);
+\fill (b) circle (0.5pt);
+\draw[freccia] (b) -- (sens);
+\draw[freccia] (pal) -- node[right] {$h$} (cam);
+\draw[freccia] (sens.south) -- (sens.south |- ctrl.north);
+\draw[freccia] (cam.south) -- node[right, pos=0.45] {$h_\mathrm{mis}$} (cam.south |- ctrl.north);
+\draw[freccia] (ctrl.west) -| node[pos=0.75, left] {$u$} (selu.south);
+\draw[freccia] ($(sir.north)+(0,5mm)$) node[above] {disturbo} -- (sir.north);
+\draw[freccia] ($(selp.north)+(0,5mm)$) node[above] {$p$ registrata} -- (selp.north);
+\draw[freccia] ($(selu.north)+(0,5mm)$) node[above] {$u$ registrato} -- (selu.north);
+\draw[freccia] ($(ctrl.south)+(0,-4mm)$) node[below] {$h_\mathrm{rif}$} -- (ctrl.south);
+\end{tikzpicture}
+\caption{Struttura del gemello digitale. In grigio le parti a tempo discreto;
+i cerchi sono i commutatori fra segnali simulati e registrati.}
+\label{fig:gemello}
+\end{figure}

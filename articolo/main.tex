@@ -1,0 +1,98 @@
+% Articolo accademico del progetto «Palombaro di Cartesio controllato».
+% Guida alla scrittura: docs/guida-report-accademico.md
+% Compilare con:  latexmk -pdf main.tex   (dalla cartella articolo/)
+\documentclass[journal,a4paper]{IEEEtran}
+
+% --- Lingua e caratteri ------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[english,italian]{babel}   % lingua principale: l'ultima (italiano)
+\usepackage{csquotes}                 % «virgolette» con \enquote{...}
+\usepackage{microtype}
+
+% --- Matematica, unità, tabelle, figure ---------------------------------------
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker = {,}, group-separator = {\,}, per-mode = symbol}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{figure/}}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage[italian,noabbrev]{cleveref}
+
+% --- Segnaposto: testo ancora da scrivere (rosso nel PDF) ----------------------
+\newcommand{\dascrivere}[1]{\textcolor{red}{[Da scrivere: #1]}}
+% Valori misurati a 750 m (pressione ambiente 93,7 kPa) da rimisurare a Roma prima della campagna (arancione nel PDF).
+\newcommand{\daroma}[1]{\textcolor{orange}{#1}}
+
+% --- Nomi in italiano per la classe IEEE --------------------------------------
+\renewcommand{\IEEEkeywordsname}{Parole chiave}
+\addto\captionsitalian{\renewcommand{\figurename}{Fig.}}% come nello stile IEEE
+
+\begin{document}
+
+\title{Controllo in cascata della quota di un diavoletto di Cartesio con misura visiva e attuazione pneumatica a basso costo}
+% Titolo provvisorio: si rivede per ultimo, insieme all'abstract.
+
+\author{Gabriele~Caruso%
+\thanks{G.~Caruso è studente del corso di Automatica, Sapienza Università di Roma.}%
+}
+
+\maketitle
+
+% --- Abstract in inglese (per essere trovato in rete) --------------------------
+\begin{otherlanguage}{english}
+\renewcommand{\IEEEkeywordsname}{Index Terms}% solo dentro questo blocco
+\begin{abstract}
+\dascrivere{English abstract, 150--250 words, written last.}
+\end{abstract}
+\begin{IEEEkeywords}
+\dascrivere{4--6 keywords, alphabetical order.}
+\end{IEEEkeywords}
+\end{otherlanguage}
+
+% --- Sommario in italiano -------------------------------------------------------
+\begin{abstract}
+\dascrivere{sommario di 150--250 parole, un solo paragrafo, senza citazioni,
+sigle non spiegate, formule o tabelle. Contesto, problema, che cosa si è fatto,
+risultati con i numeri, significato. Si scrive per ultimo.}
+\end{abstract}
+\begin{IEEEkeywords}
+\dascrivere{4--6 parole chiave in ordine alfabetico.}
+\end{IEEEkeywords}
+
+\input{sezioni/01-introduzione}
+\input{sezioni/02-sistema}
+\input{sezioni/03-modello}
+\input{sezioni/04-controllo}
+\input{sezioni/05-tempo-reale}
+\input{sezioni/06-supervisore}
+\input{sezioni/07-protocollo}
+\input{sezioni/08-risultati}
+\input{sezioni/09-discussione}
+\input{sezioni/10-conclusioni}
+
+\section*{Ringraziamenti}
+\dascrivere{prof.\ Alessandro Giuseppi; chi ha prestato attrezzature.}
+
+\section*{Disponibilità di dati e codice}
+\dascrivere{link al repository (ed eventuale DOI Zenodo), licenza, come
+rigenerare tabelle e figure.}
+
+\section*{Uso dell'intelligenza artificiale}
+\dascrivere{dichiarazione: che cosa è stato fatto con l'assistente di IA (codice,
+analisi, revisione del testo); scelte, verifiche al banco e responsabilità del
+contenuto restano dell'autore.}
+
+% Bibliografia: togliere i «%» alle due righe seguenti alla prima voce citata
+% (con il file .bib vuoto BibTeX si ferma con un errore).
+% \bibliographystyle{IEEEtran}
+% \bibliography{bibliografia}
+
+\appendices
+\input{sezioni/appendice}
+
+\end{document}

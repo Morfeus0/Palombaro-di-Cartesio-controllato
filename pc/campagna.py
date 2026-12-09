@@ -12,10 +12,12 @@ L'ordine è per ripetizione: prima tutte le prove della ripetizione 1, poi della
 
 Usa i programmi che girano già: il ponte (pc/bridge.py) con la telecamera (pc/telecamera.py). La dashboard non si tocca.
 Uso:  .venv/bin/python pc/campagna.py dati/<giorno> [--controllori cascata,pid,onoff]
-          [--scenari quote,gradino,onda,colpetto,spinta] [--ripetizioni 3] [--prefiltro 2] [--a-vuoto]
+          [--scenari quote,gradino,onda,colpetto,spinta] [--ripetizioni 3] [--prefiltro 2] [--alfa 1] [--a-vuoto]
 --prefiltro τ (s, firmware 0.3.2): prefiltro del riferimento in HOLD, mandato a ogni prova con K,F (0 = spento);
 di solito 2 s (decisa da Gabriele il 7 dic: gradino all'8 % con la cascata e al 4 % col PID, 35 % e 31 % senza).
 Con τ > 0 il nome della prova finisce con _tau<ms>ms.
+--alfa α (firmware 0.3.4): filtro α-β sulla quota, mandato a ogni prova con K,A (β = α²/(2 − α)); 1 = spento,
+come prima. Con α < 1 il nome della prova finisce con _a<α in centesimi> (es. _a50).
 I guadagni sono quelli del 6 dicembre (analisi/guadagni-platania.md): dopo le prove D vanno confermati qui.
 """
 from __future__ import annotations
@@ -41,7 +43,11 @@ from protocollo import analizza
 # confronta solo lo schema. Se il PID su un anello oscilla: K,U,13.25,0.394,13.25,10 (44°).
 CONTROLLORI: dict[str, list[str]] = {
     "onoff": ["K,P,0.03,0.2", "K,O,5,1000"],               # isteresi 5 mm, ±1000 Pa (decisa da Gabriele il 7 dic)
-    "pid": ["K,G,30.2", "K,U,15.73,0.394,13.25,10"],       # PID su un anello (firmware 0.3)
+    # PID su un anello: dal 7 dic quello più prudente (44° di margine, scelto da Gabriele): con K,U = K,Z / K,G
+    # (15,73) oscillava (6,3 mm dopo la spinta, 3 mm a quota ferma); così 4,8 mm e 2,3 mm. pid44 = lo stesso, col nome
+    # delle prove del 7 dic.
+    "pid": ["K,G,30.2", "K,U,13.25,0.394,13.25,10"],
+    "pid44": ["K,G,30.2", "K,U,13.25,0.394,13.25,10"],
     "cascata": ["K,P,0.03,0.2", "K,Z,475,11.9,400,10"],    # PI della 4.4 + PID della quota della M4
 }
 
@@ -61,6 +67,11 @@ SCENARI: dict[str, Scenario] = {
     # 0.3.3, sottofase 5.2 (strada A scelta da Gabriele il 7 dic): disturbo sempre uguale al posto della stretta a
     # mano, +15° sul servo per 2 s (circa +450 Pa). Entra nell'anello della pressione: la cascata lo toglie col PI.
     "spinta": Scenario(700, 60, ((20, "D,150,2000"),)),
+    # 5.1 (7 dic): quota ferma a 7 cm, Gabriele fa uscire un po' d'aria dal tappo per 3 s e richiude: dopo, alla
+    # bottiglia manca aria per sempre (un disturbo a gradino). Fatto quando l'errore torna a zero con il servo più
+    # avanti di prima: è l'integrale. Una perdita lasciata aperta è una rampa: con un solo integratore l'errore resta
+    # (7 dic: 43 Pa/s, servo a fine corsa in 30 s, P1 2 cm sopra). Non è nella campagna finale: --scenari perdita.
+    "perdita": Scenario(700, 120, ((15, "!apri il tappo mezzo giro, conta fino a tre e richiudi"),)),
 }
 
 FASCIA_PARTENZA_MM = 5.0
@@ -85,6 +96,7 @@ _P0 = re.compile(r"^(\d{2}:\d{2}:\d{2}\.\d{3}) # calibrazione fatta: p0 = (\d+) 
 
 PREFILTRO_MAX_S = 10.0          # come il firmware 0.3.2 (K,F)
 PREFILTRO_S = 2.0               # τ della campagna (Gabriele, 7 dic, dai gradini con τ = 0, 1, 2 s)
+ALFA = 1.0                      # filtro α-β della quota (firmware 0.3.4, K,A): 1 = spento finché Gabriele non decide
 
 
 class Prova(NamedTuple):
@@ -92,29 +104,34 @@ class Prova(NamedTuple):
     scenario: str
     ripetizione: int
     prefiltro: float = 0.0       # s, τ del prefiltro del riferimento (firmware 0.3.2); 0 = spento
+    alfa: float = 1.0            # filtro α-β sulla quota (firmware 0.3.4); 1 = spento
 
     @property
     def nome(self) -> str:
         coda = f"_tau{self.prefiltro * 1000:.0f}ms" if self.prefiltro > 0 else ""
+        coda += f"_a{self.alfa * 100:.0f}" if self.alfa < 1 else ""
         return f"campagna_{self.controllore}_{self.scenario}_r{self.ripetizione}{coda}"
 
 
 def comandi(prova: Prova) -> list[str]:
-    """Guadagni del controllore più il prefiltro, sempre mandato: così un τ rimasto da una prova prima non vale."""
-    return [*CONTROLLORI[prova.controllore], f"K,F,{prova.prefiltro:g}"]
+    """Guadagni, prefiltro e filtro α-β, sempre mandati: così un valore rimasto da una prova prima non vale."""
+    return [*CONTROLLORI[prova.controllore], f"K,F,{prova.prefiltro:g}", f"K,A,{prova.alfa:g}"]
 
 
 class Fermata(Exception):
     """Il banco è andato in SAFE o non risponde: decide una persona."""
 
 
-def piano(controllori: list[str], scenari: list[str], ripetizioni: int, prefiltro: float = PREFILTRO_S) -> list[Prova]:
+def piano(controllori: list[str], scenari: list[str], ripetizioni: int, prefiltro: float = PREFILTRO_S,
+          alfa: float = ALFA) -> list[Prova]:
     sconosciuti = [c for c in controllori if c not in CONTROLLORI] + [s for s in scenari if s not in SCENARI]
     if sconosciuti:
         raise ValueError(f"sconosciuti: {', '.join(sconosciuti)}")
     if not 0.0 <= prefiltro <= PREFILTRO_MAX_S:
         raise ValueError(f"--prefiltro fra 0 e {PREFILTRO_MAX_S:g} s")
-    return [Prova(c, s, r, prefiltro) for r in range(1, ripetizioni + 1) for s in scenari for c in controllori]
+    if not 0.0 < alfa <= 1.0:
+        raise ValueError("--alfa fra 0 (escluso) e 1 (1 = filtro spento)")
+    return [Prova(c, s, r, prefiltro, alfa) for r in range(1, ripetizioni + 1) for s in scenari for c in controllori]
 
 
 def ultima_t(testo: str) -> tuple[str, str] | None:
@@ -366,11 +383,13 @@ def main(argomenti: list[str]) -> int:
     parser.add_argument("--prefiltro", type=float, default=PREFILTRO_S,
                         help=f"τ in secondi del prefiltro del riferimento (firmware 0.3.2, K,F; di solito "
                              f"{PREFILTRO_S:g}); 0 = spento")
+    parser.add_argument("--alfa", type=float, default=ALFA,
+                        help="α del filtro α-β sulla quota (firmware 0.3.4, K,A); 1 = spento")
     parser.add_argument("--registro", type=Path, help="registro del ponte, se non è <giorno>_bridge.log")
     parser.add_argument("--a-vuoto", action="store_true", help="stampa la sequenza senza mandare niente")
     a = parser.parse_args(argomenti)
     try:
-        prove = piano(a.controllori.split(","), a.scenari.split(","), a.ripetizioni, a.prefiltro)
+        prove = piano(a.controllori.split(","), a.scenari.split(","), a.ripetizioni, a.prefiltro, a.alfa)
     except ValueError as errore:
         parser.error(str(errore))
     if a.a_vuoto:

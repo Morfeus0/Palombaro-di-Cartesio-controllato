@@ -15,6 +15,7 @@ Comandi del firmware 0.2 (e, segnati 0.3, quelli aggiunti il 5 dicembre):
   K,G,<Pa per grado>                              0.3: pendenza comando → pressione per il PID su un anello
   K,S,<Pa>                                        0.3.1: pressione della stanza (di solito la misura da sola)
   K,F,<tau s>                                     0.3.2: prefiltro del riferimento in HOLD (0 = spento, max 10)
+  K,A,<alfa>                                      0.3.4: filtro α-β sulla quota (0 < α ≤ 1, 1 = spento)
   P,GRADINI|ONDA,<centro dmm>,<ampiezza dmm>,<periodo ms>   0.3: profilo, da HOLD entra in TRACKING
   D,<decimi di grado>,<ms>                        0.3.3: disturbo di prova sul servo, solo in HOLD (±300, 100–10000 ms)
   S,<decimi di grado> | E | V                     servo in MANUALE, emergenza, versione
@@ -28,7 +29,7 @@ from protocollo import componi
 
 TIPI = {"M", "R", "K", "S", "E", "V", "P", "D"}
 STATI = {"MANUALE", "CALIBRAZIONE", "HOLD", "SAFE"}
-ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1, "U": 4, "G": 1, "S": 1, "F": 1}  # numeri di ogni K (U, G: 0.3; S: 0.3.1; F: 0.3.2)
+ANELLI = {"P": 2, "Z": 4, "O": 2, "E": 1, "U": 4, "G": 1, "S": 1, "F": 1, "A": 1}  # numeri di ogni K (U, G: 0.3; S: 0.3.1; F: 0.3.2; A: 0.3.4)
 PROFILI = {"GRADINI", "ONDA"}                                     # P (firmware 0.3, sottofase 5.4)
 
 
